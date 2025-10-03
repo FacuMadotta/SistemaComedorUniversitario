@@ -27,12 +27,28 @@ public class User implements UserDetails, UserCredentials {
     private String password;
 
     @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private String surname;
+
+    @Column(nullable = false)
+    private int age;
+
+    @Column(nullable = false)
+    private String direction;
+
+    @Column(nullable = false)
     private String role;
 
-    public User(String username, String password, String role) {
+    public User(String username, String password, String role, String name, String surname, int age, String direction) {
         this.username = username;
         this.password = password;
         this.role = role;
+        this.name = name;
+        this.surname = surname;
+        this.age = age;
+        this.direction = direction;
     }
 
     @Override
@@ -58,6 +74,14 @@ public class User implements UserDetails, UserCredentials {
     public String getRole() {
         return role;
     }
+
+    public String getName() { return name; }
+
+    public String getSurname() { return surname; }
+
+    public int getAge() { return age; }
+
+    public String getDirection() { return direction; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

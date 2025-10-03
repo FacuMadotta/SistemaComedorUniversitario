@@ -1,15 +1,37 @@
 package ar.uba.fi.ingsoft1.product_example.user;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 
 import java.util.function.Function;
 
 public record UserCreateDTO(
-        @NotBlank String username,
-        @NotBlank String password,
-        @NotBlank String role
+        @NotBlank
+        @Email
+            String username,
+        @NotBlank
+            String password,
+        @NotBlank
+            String name,
+        @NotBlank
+            String surname,
+        @Min(value = 0)
+        @Max(value = 120)
+            int age,
+        @NotBlank
+            String direction,
+        @NotBlank
+            String role
 ) implements UserCredentials {
     public User asUser(Function<String, String> encryptPassword) {
-        return new User(username, encryptPassword.apply(password), role);
+        return new User(username,
+                encryptPassword.apply(password),
+                role,
+                name,
+                surname,
+                age,
+                direction);
     }
 }

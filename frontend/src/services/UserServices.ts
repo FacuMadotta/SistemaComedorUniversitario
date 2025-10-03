@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { BASE_API_URL } from "@/config/app-query-client";
 import { AuthResponseSchema, LoginRequest, SignupRequest } from "@/models/Login";
 import { useToken } from "@/services/TokenContext";
+import { handleAuthError, handleNetworkError } from "@/services/AuthErrors";
 
 export function useLogin() {
   const [, setToken] = useToken();
@@ -27,18 +28,22 @@ export function useSignup() {
 }
 
 async function auth(endpoint: string, data: LoginRequest | SignupRequest) {
-  const response = await fetch(BASE_API_URL + endpoint, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
+  try {
+    const response = await fetch(BASE_API_URL + endpoint, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
 
-  if (response.ok) {
-    return AuthResponseSchema.parse(await response.json());
-  } else {
-    throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
+    if (response.ok) {
+      return AuthResponseSchema.parse(await response.json());
+    } else {
+      handleAuthError(response);
+    }
+  } catch (error) {
+    handleNetworkError(error);
   }
 }
