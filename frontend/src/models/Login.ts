@@ -8,6 +8,7 @@ export const SignupRequestSchema = z.object({
     age: z.number().min(0, "Age must not be negative").max(120, "Age must not be more than 120"),
     direction: z.string().min(1, "Direction must not be empty"),
   role: z.string(),
+    profile_image: z.string(),
 });
 
 export type SignupRequest = z.infer<typeof SignupRequestSchema>;

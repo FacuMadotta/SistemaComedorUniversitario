@@ -23,7 +23,8 @@ public record UserCreateDTO(
         @NotBlank
             String direction,
         @NotBlank
-            String role
+            String role,
+            String profile_image
 ) implements UserCredentials {
     public User asUser(Function<String, String> encryptPassword) {
         return new User(username,
@@ -32,6 +33,7 @@ public record UserCreateDTO(
                 name,
                 surname,
                 age,
-                direction);
+                direction,
+                profile_image);
     }
 }

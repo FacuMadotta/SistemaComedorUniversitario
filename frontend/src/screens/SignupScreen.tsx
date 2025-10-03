@@ -2,7 +2,7 @@ import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useAppForm } from "@/config/use-app-form";
 import { SignupRequestSchema } from "@/models/Login";
 import { useSignup } from "@/services/UserServices";
-import { NumberField } from "@/components/form-components/InputFields/InputFields";
+import {ImageField, NumberField} from "@/components/form-components/InputFields/InputFields";
 
 export const SignupScreen = () => {
   const { mutate, error } = useSignup();
@@ -16,6 +16,7 @@ export const SignupScreen = () => {
         age:0,
         direction:"",
         role: "ROLE_USER",
+        profile_image:"",
     },
     validators: {
       onChange: SignupRequestSchema,
@@ -34,6 +35,16 @@ export const SignupScreen = () => {
             <formData.AppField name="surname" children={(field) => <field.TextField label="Surname" />} />
             <formData.AppField name="age" children={() => <NumberField label="Age" />} />
             <formData.AppField name="direction" children={(field) => <field.TextField label="Direction" />} />
+            <formData.AppField
+                name="profile_image"
+                children={(field) => (
+                    <ImageField
+                        label="ProfileImage"
+                        value={field.state.value}
+                        onChange={field.handleChange}
+                    />
+                )}
+            />
           <formData.AppField
             name="role"
             children={(field) => (

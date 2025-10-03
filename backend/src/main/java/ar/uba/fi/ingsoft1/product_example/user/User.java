@@ -41,7 +41,10 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String role;
 
-    public User(String username, String password, String role, String name, String surname, int age, String direction) {
+    @Column(columnDefinition = "TEXT")
+    private String profile_image;
+
+    public User(String username, String password, String role, String name, String surname, int age, String direction, String profileImage) {
         this.username = username;
         this.password = password;
         this.role = role;
@@ -49,6 +52,7 @@ public class User implements UserDetails, UserCredentials {
         this.surname = surname;
         this.age = age;
         this.direction = direction;
+        this.profile_image = profileImage;
     }
 
     @Override
@@ -71,9 +75,7 @@ public class User implements UserDetails, UserCredentials {
         return this.password;
     }
 
-    public String getRole() {
-        return role;
-    }
+    public String getRole() { return role; }
 
     public String getName() { return name; }
 
@@ -82,6 +84,8 @@ public class User implements UserDetails, UserCredentials {
     public int getAge() { return age; }
 
     public String getDirection() { return direction; }
+
+    public String getProfile_image() { return profile_image; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

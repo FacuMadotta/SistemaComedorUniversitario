@@ -30,7 +30,7 @@ class UserServiceTest {
         when(userRepository.findByUsername(anyString()))
                 .thenReturn(Optional.empty());
         when(userRepository.findByUsername(USERNAME))
-                .thenReturn(Optional.of(new User(USERNAME, passwordHash, "ROLE_USER", "Test", "User", 25, "Test Address")));
+                .thenReturn(Optional.of(new User(USERNAME, passwordHash, "ROLE_USER", "Test", "User", 25, "Test Address", "")));
 
         var key = "0".repeat(64);
         userService = new UserService(
