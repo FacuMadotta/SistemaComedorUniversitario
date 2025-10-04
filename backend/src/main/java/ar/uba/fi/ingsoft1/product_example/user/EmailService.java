@@ -17,7 +17,7 @@ public class EmailService {
         SimpleMailMessage mailMessage = new SimpleMailMessage();
         mailMessage.setTo(destiny);
         mailMessage.setSubject("Confirma tu cuenta - Cafeteria universidad");
-        mailMessage.setText("Hace click en el siguiente link para verificar tu cuenta:\n" + frontendUrl + "/verify-email?token=" + verificationToken);
+        mailMessage.setText("Hace click en el siguiente link para verificar tu cuenta:\n" + frontendUrl + "verify-email?token=" + verificationToken);
         mailSender.send(mailMessage);
     }
 }

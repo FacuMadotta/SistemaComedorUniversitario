@@ -121,4 +121,25 @@ public class User implements UserDetails, UserCredentials {
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));
     }
+
+    // Metodos para que Spring Security maneje el login por si mismo
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return email_verified; // Solo permite login si el email está verificado
+    }
 }

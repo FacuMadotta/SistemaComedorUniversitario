@@ -52,7 +52,7 @@ class UserRestController {
         }
     }
 
-    @GetMapping("/verify")
+    @PatchMapping("/verification")
     @Operation(summary = "Verify user email")
     ResponseEntity<?> verifyEmail(@RequestParam String token) {
         Optional<User> userOpt = userService.findByVerificationToken(token);
@@ -80,7 +80,7 @@ class UserRestController {
                 .body("{\"message\": \"Email verificado correctamente. Ya puedes iniciar sesión.\"}");
     }
 
-    @PostMapping("/resend-verification")
+    @PatchMapping("/resend-verification")
     @Operation(summary = "Resend verification email")
     ResponseEntity<?> resendVerification(@RequestParam String email) {
         Optional<User> userOpt = userService.findByUsername(email);
