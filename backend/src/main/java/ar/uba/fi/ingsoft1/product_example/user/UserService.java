@@ -12,7 +12,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @Transactional
@@ -56,6 +58,16 @@ class UserService implements UserDetailsService {
         }
     }
 
+    Optional<User> createUserUnverified(UserCreateDTO data) {
+        if (userRepository.findByUsername(data.username()).isPresent()) {
+            return Optional.empty();
+        } else {
+            var user = data.asUser(passwordEncoder::encode);
+            userRepository.save(user);
+            return Optional.of(user);
+        }
+    }
+
     Optional<TokenDTO> loginUser(UserCredentials data) {
         Optional<User> maybeUser = userRepository.findByUsername(data.username());
         return maybeUser
@@ -68,6 +80,28 @@ class UserService implements UserDetailsService {
                 .map(RefreshToken::user)
                 .map(this::generateTokens);
     }
+
+    Optional<User> findByVerificationToken(String token){
+        return userRepository.findByVerificationToken(token);
+    }
+
+    Optional<User> findByUsername(String username){
+        return userRepository.findByUsername(username);
+    }
+
+    void verifyUser(User user) {
+        user.setEmailVerified(true);
+        user.setVerificationToken(null);
+        user.setVerificationTokenExpires(null);
+        userRepository.save(user);
+    }
+
+    void regenerateVerificationToken(User user) {
+        user.setVerificationToken(UUID.randomUUID().toString());
+        user.setVerificationTokenExpires(LocalDateTime.now().plusHours(24));
+        userRepository.save(user);
+    }
+
 
     private TokenDTO generateTokens(User user) {
         String accessToken = jwtService.createToken(new JwtUserDetails(
