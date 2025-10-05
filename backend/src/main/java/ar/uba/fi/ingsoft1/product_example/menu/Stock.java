@@ -1,22 +1,21 @@
-package ar.uba.fi.ingsoft1.product_example.products;
+package ar.uba.fi.ingsoft1.product_example.menu;
 
-import ar.uba.fi.ingsoft1.product_example.brands.Brand;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import jakarta.persistence.Column;
-import Menu;
-import Ingredient;
 
 @Entity
+@Table(name = "stock")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Stock {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
     @ManyToOne
     @JoinColumn(name = "ingredient_id", nullable = false)
     private Ingredient ingredient;
@@ -28,9 +27,9 @@ public class Stock {
     @Column(nullable = false)
     private Long quantity;
 
-    public Stock(Long id_ingredient, Long id_menu, Long quantity) {
-        this.id_ingredient = id_ingredient;
-        this.id_menu = id_menu;
+    public Stock(Ingredient ingredient, Menu menu, Long quantity) {
+        this.ingredient = ingredient;
+        this.menu = menu;
         this.quantity = quantity;
     }
 }

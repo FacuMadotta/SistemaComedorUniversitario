@@ -1,25 +1,22 @@
-package ar.uba.fi.ingsoft1.product_example.products;
+package ar.uba.fi.ingsoft1.product_example.menu;
 
-import ar.uba.fi.ingsoft1.product_example.brands.Brand;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import jakarta.persistence.Column;
+
+import java.math.BigDecimal;
 import java.time.LocalTime;
-import Menu;
 
 @Entity
+@Table(name = "orders")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Order {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne
@@ -30,20 +27,22 @@ public class Order {
     private String status = "Orden Tomada"; // Orden Tomada / Preparando / Para Retirar / Entregado
 
     @Column(nullable = false)
-    private Long price;
+    private BigDecimal price;
+
+    //reemplazar por relación cuando se cree la entidad Client
+    @Column(name = "client_id", nullable = false)
+    private Long clientId;
+
+    private LocalTime timeAprox;
 
     @Column(nullable = false)
-    private Long id_client; // Falta hacer el Client para hacer  @JoinColumn(name = "client_id", nullable = false)
+    private LocalTime timeOrdered = LocalTime.now();
 
-    private Time timeAprox;
+    private LocalTime timeDelivered;
 
-    @Column(nullable = false)
-    private Time timeOrdered;
-
-    private Time timeDelivered;
-
-    public Order(Long id_menu, Long id_client) {
-        this.id_menu = id_menu;
-        this.id_client = id_client;
+    public Order(Menu menu, Long clientId) {
+        this.menu = menu;
+        this.clientId = clientId;
+        this.timeOrdered = LocalTime.now();
     }
 }
