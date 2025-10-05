@@ -29,6 +29,9 @@ export const Navigation = () => {
           <Route path="/">
             <MainScreen />
           </Route>
+          <Route>
+            <Redirect href="/" />
+          </Route>
         </Switch>
       );
     case "LOGGED_OUT":

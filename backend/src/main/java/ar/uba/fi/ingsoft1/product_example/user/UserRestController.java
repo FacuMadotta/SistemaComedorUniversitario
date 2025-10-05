@@ -65,6 +65,10 @@ class UserRestController {
         User user = userOpt.get();
 
         if (user.isVerificationTokenExpired()) {
+            
+            userService.regenerateVerificationToken(user);
+            emailService.sendVerificationMail(user.getUsername(), user.getVerificationToken());
+
             return ResponseEntity.badRequest()
                     .body("{\"message\": \"Token expirado\"}");
         }
