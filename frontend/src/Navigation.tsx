@@ -7,6 +7,7 @@ import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { useToken } from "@/services/TokenContext";
+import MenuListScreen from "@/screens/MenuListScreen";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -21,7 +22,13 @@ export const Navigation = () => {
           <Route path="/brands/new">
             <BrandCreateScreen />
           </Route>
-          <Route path="/brands/:id">{({ id }) => <BrandDetailScreen id={id} />}</Route>
+          <Route path="/brands/:id">
+            {({ id }) => <BrandDetailScreen id={id} />}
+          </Route>
+
+          <Route path="/menu">
+            <MenuListScreen />
+          </Route>
           <Route path="/">
             <MainScreen />
           </Route>
@@ -45,7 +52,7 @@ export const Navigation = () => {
         </Switch>
       );
     default:
-      // Make the compiler check this is unreachable
+          // Make the compiler check this is unreachable
       return tokenState satisfies never;
   }
 };
