@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
+import { BASE_API_URL } from "@/config/app-query-client";
 
 export const VerifyEmailScreen = () => {
     const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
@@ -18,7 +19,7 @@ export const VerifyEmailScreen = () => {
 
         const verifyEmail = async () => {
             try {
-                const apiUrl = `${import.meta.env.VITE_BASE_API_URL}/users/verification?token=${token}`;
+                const apiUrl = `${BASE_API_URL}/users/verification?token=${token}`;
                 const response = await fetch(apiUrl, {
                     method: "PATCH",
                     headers: {

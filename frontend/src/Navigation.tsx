@@ -7,6 +7,8 @@ import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { VerifyEmailScreen } from "@/screens/VerifyEmailScreen";
+import { ForgotPasswordScreen } from "@/screens/ForgotPasswordScreen";
+import { ResetPasswordScreen } from "@/screens/ResetPasswordScreen";
 import { useToken } from "@/services/TokenContext";
 
 export const Navigation = () => {
@@ -45,6 +47,12 @@ export const Navigation = () => {
           </Route>
           <Route path="/signup">
             <SignupScreen />
+          </Route>
+          <Route path="/forgot-password">
+            <ForgotPasswordScreen />
+          </Route>
+          <Route path="/reset-password">
+            <ResetPasswordScreen />
           </Route>
           <Route path="/">
             <Redirect href="/signup" />

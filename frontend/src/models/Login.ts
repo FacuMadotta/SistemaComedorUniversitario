@@ -26,3 +26,16 @@ export const AuthResponseSchema = z.object({
 });
 
 export type AuthResponse = z.infer<typeof AuthResponseSchema>;
+
+export const ForgotPasswordRequestSchema = z.object({
+  email: z.string().min(1, "Email must not be empty").email("Must be a valid email address"),
+});
+
+export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequestSchema>;
+
+export const ResetPasswordRequestSchema = z.object({
+  token: z.string().min(1, "Token must not be empty"),
+  newPassword: z.string().min(8, "Password must be at least 8 characters"),
+});
+
+export type ResetPasswordRequest = z.infer<typeof ResetPasswordRequestSchema>;
