@@ -16,6 +16,13 @@ import java.util.Optional;
 @RequestMapping("/users")
 @Tag(name = "1 - Users")
 class UserRestController {
+    // Constantes para mensajes
+    private static final String INVALID_TOKEN_MSG = "Este enlace ya no es válido.";
+    private static final String EXPIRED_TOKEN_MSG = "Este enlace ha expirado. Solicita un nuevo enlace de recuperación.";
+    private static final String EMAIL_NOT_VERIFIED_MSG = "Debes verificar tu email antes de poder cambiar tu contraseña. Revisa tu bandeja de entrada y haz clic en el enlace de verificación.";
+    private static final String UNEXPECTED_ERROR_MSG = "Error inesperado al procesar la solicitud.";
+    private static final String INTERNAL_SERVER_ERROR_MSG = "Error interno del servidor";
+    
     private final UserService userService;
     private final EmailService emailService;
 
@@ -23,6 +30,31 @@ class UserRestController {
     UserRestController(UserService userService, EmailService emailService) {
         this.userService = userService;
         this.emailService = emailService;
+    }
+    
+    // Métodos helper para respuestas
+    private ResponseEntity<?> createSuccessResponse(String message) {
+        return ResponseEntity.ok().body("{\"message\":\"" + message + "\"}");
+    }
+    
+    private ResponseEntity<?> createErrorResponse(String message) {
+        return ResponseEntity.badRequest().body("{\"message\":\"" + message + "\"}");
+    }
+    
+    private ResponseEntity<?> createInternalErrorResponse() {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("{\"message\": \"" + INTERNAL_SERVER_ERROR_MSG + "\"}");
+    }
+    
+    // Método helper para manejar tokens de password reset
+    private ResponseEntity<?> handleTokenValidationResult(UserService.TokenValidationResult result, String successMessage) {
+        return switch (result) {
+            case VALID -> createSuccessResponse(successMessage);
+            case INVALID_TOKEN -> createErrorResponse(INVALID_TOKEN_MSG);
+            case EXPIRED_TOKEN -> createErrorResponse(EXPIRED_TOKEN_MSG);
+            case EMAIL_NOT_VERIFIED -> createErrorResponse(EMAIL_NOT_VERIFIED_MSG);
+            default -> createErrorResponse(UNEXPECTED_ERROR_MSG);
+        };
     }
 
     @PostMapping(produces = "application/json")
@@ -107,5 +139,66 @@ class UserRestController {
 
         return ResponseEntity.ok()
                 .body("{\"message\": \"Email de verificación reenviado\"}");
+    }
+
+    @PostMapping("/password-reset-request")
+    @Operation(summary = "Request password reset")
+    ResponseEntity<?> requestPasswordReset(
+            @Valid @NonNull @RequestBody PasswordResetRequestDTO data
+    ) {
+        try {
+            UserService.PasswordResetRequestResult result = userService.requestPasswordReset(data.email());
+            
+            if (result == UserService.PasswordResetRequestResult.SUCCESS) {
+                // Solo enviar email si el resultado es SUCCESS (usuario existe y email verificado)
+                Optional<User> userOpt = userService.findByUsername(data.email());
+                if (userOpt.isPresent()) {
+                    User user = userOpt.get();
+                    emailService.sendPasswordResetMail(user.getUsername(), user.getPasswordResetToken());
+                }
+                return createSuccessResponse("Si el email existe y está verificado, recibirás un enlace para restablecer tu contraseña");
+            }
+            
+            return switch (result) {
+                case USER_NOT_FOUND -> createErrorResponse("Usuario no encontrado");
+                case EMAIL_NOT_VERIFIED -> createErrorResponse(EMAIL_NOT_VERIFIED_MSG);
+                default -> createErrorResponse(UNEXPECTED_ERROR_MSG);
+            };
+                    
+        } catch (Exception e) {
+            return createInternalErrorResponse();
+        }
+    }
+
+    @GetMapping("/password-reset/validate-token")
+    @Operation(summary = "Validate password reset token")
+    ResponseEntity<?> validatePasswordResetToken(@RequestParam String token) {
+        try {
+            UserService.TokenValidationResult result = userService.validatePasswordResetToken(token);
+            return handleTokenValidationResult(result, "Token válido");
+        } catch (Exception e) {
+            return createInternalErrorResponse();
+        }
+    }
+
+    @PostMapping("/password-reset")
+    @Operation(summary = "Reset password with token")
+    ResponseEntity<?> resetPassword(
+            @Valid @NonNull @RequestBody PasswordResetDTO data
+    ) {
+        try {
+            UserService.PasswordResetResult result = userService.resetPassword(data.token(), data.newPassword());
+            
+            return switch (result) {
+                case SUCCESS -> createSuccessResponse("Contraseña actualizada correctamente");
+                case INVALID_TOKEN -> createErrorResponse(INVALID_TOKEN_MSG);
+                case EXPIRED_TOKEN -> createErrorResponse(EXPIRED_TOKEN_MSG);
+                case EMAIL_NOT_VERIFIED -> createErrorResponse(EMAIL_NOT_VERIFIED_MSG);
+                default -> createErrorResponse(UNEXPECTED_ERROR_MSG);
+            };
+                    
+        } catch (Exception e) {
+            return createInternalErrorResponse();
+        }
     }
 }

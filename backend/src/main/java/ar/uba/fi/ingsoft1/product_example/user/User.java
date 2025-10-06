@@ -55,6 +55,12 @@ public class User implements UserDetails, UserCredentials {
     @Column
     private LocalDateTime token_expiration;
 
+    @Column
+    private String password_reset_token;
+
+    @Column
+    private LocalDateTime password_reset_token_expiration;
+
     public User(String username, String password, String role, String name, String surname, int age, String direction, String profileImage) {
         this.username = username;
         this.password = password;
@@ -141,5 +147,29 @@ public class User implements UserDetails, UserCredentials {
     @Override
     public boolean isEnabled() {
         return email_verified; // Solo permite login si el email está verificado
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getPasswordResetToken() { 
+        return password_reset_token; 
+    }
+
+    public void setPasswordResetToken(String passwordResetToken) { 
+        this.password_reset_token = passwordResetToken; 
+    }
+
+    public LocalDateTime getPasswordResetTokenExpiration() { 
+        return password_reset_token_expiration; 
+    }
+
+    public void setPasswordResetTokenExpiration(LocalDateTime passwordResetTokenExpiration) { 
+        this.password_reset_token_expiration = passwordResetTokenExpiration; 
+    }
+
+    public boolean isPasswordResetTokenExpired() {
+        return password_reset_token_expiration != null && LocalDateTime.now().isAfter(password_reset_token_expiration);
     }
 }

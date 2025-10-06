@@ -11,4 +11,7 @@ interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM users u WHERE u.verification_token = :token")
     Optional<User> findByVerificationToken(@Param("token") String token);
+
+    @Query("SELECT u FROM users u WHERE u.password_reset_token = :token")
+    Optional<User> findByPasswordResetToken(@Param("token") String token);
 }

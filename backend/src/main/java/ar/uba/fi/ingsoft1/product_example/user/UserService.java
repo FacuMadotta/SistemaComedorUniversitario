@@ -112,4 +112,102 @@ class UserService implements UserDetailsService {
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
     }
+
+    public enum PasswordResetRequestResult {
+        SUCCESS,
+        USER_NOT_FOUND,
+        EMAIL_NOT_VERIFIED
+    }
+
+    // Solicitar restablecimiento de contraseña
+    public PasswordResetRequestResult requestPasswordReset(String email) {
+        Optional<User> userOpt = userRepository.findByUsername(email);
+        
+        if (userOpt.isEmpty()) {
+            return PasswordResetRequestResult.USER_NOT_FOUND;
+        }
+        
+        User user = userOpt.get();
+        
+        if (!user.isEmailVerified()) {
+            return PasswordResetRequestResult.EMAIL_NOT_VERIFIED;
+        }
+        
+        // Generar token de recuperación
+        String resetToken = UUID.randomUUID().toString();
+        user.setPasswordResetToken(resetToken);
+        user.setPasswordResetTokenExpiration(LocalDateTime.now().plusHours(1)); // Expira en 1 hora
+        
+        userRepository.save(user);
+        
+        return PasswordResetRequestResult.SUCCESS;
+    }
+
+    // Buscar usuario por token de restablecimiento de contraseña
+    public Optional<User> findByPasswordResetToken(String token) {
+        return userRepository.findByPasswordResetToken(token);
+    }
+
+    public enum TokenValidationResult {
+        VALID,
+        INVALID_TOKEN,
+        EXPIRED_TOKEN,
+        EMAIL_NOT_VERIFIED
+    }
+
+    // Validar token de restablecimiento de contraseña
+    public TokenValidationResult validatePasswordResetToken(String token) {
+        Optional<User> userOpt = findByPasswordResetToken(token);
+        
+        if (userOpt.isEmpty()) {
+            return TokenValidationResult.INVALID_TOKEN;
+        }
+        
+        User user = userOpt.get();
+        
+        if (!user.isEmailVerified()) {
+            return TokenValidationResult.EMAIL_NOT_VERIFIED;
+        }
+
+        if (user.isPasswordResetTokenExpired()) {
+            return TokenValidationResult.EXPIRED_TOKEN;
+        }
+        
+        return TokenValidationResult.VALID;
+    }
+
+    public enum PasswordResetResult {
+        SUCCESS,
+        INVALID_TOKEN,
+        EXPIRED_TOKEN,
+        EMAIL_NOT_VERIFIED
+    }
+
+    // Restablecer contraseña usando el token
+    public PasswordResetResult resetPassword(String token, String newPassword) {
+        Optional<User> userOpt = findByPasswordResetToken(token);
+        
+        if (userOpt.isEmpty()) {
+            return PasswordResetResult.INVALID_TOKEN;
+        }
+        
+        User user = userOpt.get();
+        
+        if (!user.isEmailVerified()) {
+            return PasswordResetResult.EMAIL_NOT_VERIFIED;
+        }
+
+        if (user.isPasswordResetTokenExpired()) {
+            return PasswordResetResult.EXPIRED_TOKEN;
+        }
+        
+        // Actualizar contraseña
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setPasswordResetToken(null);
+        user.setPasswordResetTokenExpiration(null);
+        
+        userRepository.save(user);
+        
+        return PasswordResetResult.SUCCESS;
+    }
 }
