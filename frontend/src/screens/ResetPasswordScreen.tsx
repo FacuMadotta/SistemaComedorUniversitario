@@ -18,19 +18,19 @@ export const ResetPasswordScreen = () => {
   const urlParams = new URLSearchParams(window.location.search);
   const token = urlParams.get('token');
 
-  // Si no hay token, redirigir al login
-  if (!token) {
-    navigate("/login");
-    return null;
-  }
-
   // Validar token al cargar la página
   useEffect(() => {
+    // Si no hay token, redirigir al login
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
     validateToken(token, {
       onSuccess: () => setIsTokenValid(true),
       onError: () => setIsTokenValid(false)
     });
-  }, [token, validateToken]);
+  }, [token, validateToken, navigate]);
 
   // Se muestra loading mientras valida
   if (isValidating || isTokenValid === null) {
@@ -68,7 +68,7 @@ export const ResetPasswordScreen = () => {
         isLoading={isPending}
         isSuccess={isSuccess}
         onBackToLogin={handleBackToLogin}
-        token={token}
+        token={token!}
       />
     </CommonLayout>
   );

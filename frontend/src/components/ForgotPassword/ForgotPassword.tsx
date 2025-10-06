@@ -43,7 +43,7 @@ export function ForgotPassword({ onSubmit, submitError, isLoading, isSuccess, on
         <formData.FormContainer extraError={submitError} showSubmitButton={false}>
           <formData.AppField 
             name="email" 
-            children={(field: any) => <field.TextField label="Email" type="email" />} 
+            children={(field) => <field.TextField label="Email"/>} 
           />
           <button type="submit" disabled={isLoading}>
             {isLoading ? "Enviando..." : "Enviar Enlace de Restablecimiento"}

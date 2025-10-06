@@ -44,7 +44,7 @@ export function ResetPassword({ onSubmit, submitError, isLoading, isSuccess, onB
         <formData.FormContainer extraError={submitError} showSubmitButton={false}>
           <formData.AppField
             name="newPassword"
-            children={(field: any) => <field.PasswordField label="Nueva Contraseña" />}
+            children={(field) => <field.PasswordField label="Nueva Contraseña" />}
           />
           <button type="submit" disabled={isLoading}>
             {isLoading ? "Restableciendo..." : "Restablecer Contraseña"}

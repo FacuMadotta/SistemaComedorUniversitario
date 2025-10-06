@@ -24,8 +24,8 @@ export function Login({ onSubmit, submitError, onForgotPassword }: Props) {
       <h1>Log In</h1>
       <formData.AppForm>
         <formData.FormContainer extraError={submitError}>
-          <formData.AppField name="username" children={(field: any) => <field.TextField label="Username" />} />
-          <formData.AppField name="password" children={(field: any) => <field.PasswordField label="Password" />} />
+          <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
+          <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
         </formData.FormContainer>
       </formData.AppForm>
       <div className="auth-links">
