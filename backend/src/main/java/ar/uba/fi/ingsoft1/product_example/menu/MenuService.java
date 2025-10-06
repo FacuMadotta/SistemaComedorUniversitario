@@ -17,13 +17,28 @@ public class MenuService {
 
     public Menu getMenuById(Long id) {
         return menuRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Menu not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException("Menu not found with id " + id));
     }
 
     public List<Menu> getAvailableMenus() {
-    return menuRepository.findAll()
-                         .stream()
-                         .filter(Menu::hasStock)
-                         .toList();
+        return menuRepository.findByDisponibilityTrue();
+    }
+
+    public Menu createMenu(Menu menu) {
+        return menuRepository.save(menu);
+    }
+
+    public Menu updateMenu(Long id, Menu updatedMenu) {
+        Menu existing = getMenuById(id);
+        existing.setName(updatedMenu.getName());
+        existing.setDescription(updatedMenu.getDescription());
+        existing.setPrice(updatedMenu.getPrice());
+        existing.setDisponibility(updatedMenu.isDisponibility());
+        existing.setTimeToCook(updatedMenu.getTimeToCook());
+        return menuRepository.save(existing);
+    }
+
+    public void deleteMenu(Long id) {
+        menuRepository.deleteById(id);
     }
 }
