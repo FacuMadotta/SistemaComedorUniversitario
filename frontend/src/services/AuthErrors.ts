@@ -3,7 +3,7 @@
  */
 export const AUTH_ERROR_MESSAGES = {
   400: "Los datos enviados son inválidos. Verifica los campos.",
-  401: "Usuario o contraseña incorrectos.",
+  401: "Usuario o contraseña incorrectos / Email no verificado.",
   403: "No tienes permisos para realizar esta acción.",
   409: "El nombre de usuario ya existe.",
   500: "Error interno del servidor. Intenta nuevamente.",

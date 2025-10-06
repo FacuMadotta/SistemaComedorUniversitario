@@ -10,26 +10,23 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: async (req: LoginRequest) => {
-      const tokens = await auth("/sessions", req);
+      const tokens = await auth(req);
       setToken({ state: "LOGGED_IN", tokens });
     },
   });
 }
 
 export function useSignup() {
-  const [, setToken] = useToken();
-
   return useMutation({
     mutationFn: async (req: SignupRequest) => {
-      const tokens = await auth("/users", req);
-      setToken({ state: "LOGGED_IN", tokens });
+      return await signup(req);
     },
   });
 }
 
-async function auth(endpoint: string, data: LoginRequest | SignupRequest) {
+async function auth(data: LoginRequest) {
   try {
-    const response = await fetch(BASE_API_URL + endpoint, {
+    const response = await fetch(BASE_API_URL + "/sessions", {
       method: "POST",
       headers: {
         Accept: "application/json",
@@ -40,6 +37,28 @@ async function auth(endpoint: string, data: LoginRequest | SignupRequest) {
 
     if (response.ok) {
       return AuthResponseSchema.parse(await response.json());
+    } else {
+      handleAuthError(response);
+    }
+  } catch (error) {
+    handleNetworkError(error);
+  }
+}
+
+async function signup(data: SignupRequest) {
+  try {
+    const response = await fetch(BASE_API_URL + "/users", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      // Para signup, retornamos el mensaje directamente sin parsing
+      return await response.json();
     } else {
       handleAuthError(response);
     }

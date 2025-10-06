@@ -72,6 +72,7 @@ class UserService implements UserDetailsService {
         Optional<User> maybeUser = userRepository.findByUsername(data.username());
         return maybeUser
                 .filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
+                .filter(User::isEnabled) // Verificar que el usuario esté habilitado (email verificado)
                 .map(this::generateTokens);
     }
 

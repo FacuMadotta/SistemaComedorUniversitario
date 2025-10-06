@@ -5,7 +5,7 @@ import { useSignup } from "@/services/UserServices";
 import {ImageField, NumberField} from "@/components/form-components/InputFields/InputFields";
 
 export const SignupScreen = () => {
-  const { mutate, error } = useSignup();
+  const { mutate, error, isSuccess, data } = useSignup();
 
   const formData = useAppForm({
     defaultValues: {
@@ -23,6 +23,19 @@ export const SignupScreen = () => {
     },
     onSubmit: async ({ value }) => mutate(value),
   });
+
+  // Mostrar mensaje de éxito si el registro fue exitoso
+  if (isSuccess && data) {
+    return (
+      <CommonLayout>
+        <h1>Registro Exitoso</h1>
+        <p>{data.message || "Usuario creado exitosamente. Revisa tu email para confirmar la cuenta."}</p>
+        <p>
+          <a href="/login">Ir al Login</a>
+        </p>
+      </CommonLayout>
+    );
+  }
 
   return (
     <CommonLayout>
