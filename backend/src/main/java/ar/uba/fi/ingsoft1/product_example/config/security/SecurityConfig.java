@@ -26,6 +26,9 @@ public class SecurityConfig {
         "/users", 
         "/users/verification", 
         "/users/resend-verification", 
+        "/users/password-reset-request",
+        "/users/password-reset",
+        "/users/password-reset/validate-token",
         "/sessions"
     };
 

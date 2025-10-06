@@ -20,4 +20,15 @@ public class EmailService {
         mailMessage.setText("Hace click en el siguiente link para verificar tu cuenta:\n" + frontendUrl + "/verify-email?token=" + verificationToken);
         mailSender.send(mailMessage);
     }
+
+    public void sendPasswordResetMail(String destiny, String resetToken) {
+        SimpleMailMessage mailMessage = new SimpleMailMessage();
+        mailMessage.setTo(destiny);
+        mailMessage.setSubject("Recuperación de contraseña - Cafeteria universidad");
+        mailMessage.setText("Hace clic en el siguiente enlace para restablecer tu contraseña:\n" + 
+                        frontendUrl + "/reset-password?token=" + resetToken + 
+                        "\n\nEste enlace expirará en 1 hora.\n\n" +
+                        "Si no solicitaste este cambio, ignora este email.");
+        mailSender.send(mailMessage);
+    }
 }
