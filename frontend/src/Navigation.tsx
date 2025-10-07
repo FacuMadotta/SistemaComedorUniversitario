@@ -6,16 +6,23 @@ import { BrandListScreen } from "@/screens/BrandListScreen";
 import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
+import { VerifyEmailScreen } from "@/screens/VerifyEmailScreen";
+import { ForgotPasswordScreen } from "@/screens/ForgotPasswordScreen";
+import { ResetPasswordScreen } from "@/screens/ResetPasswordScreen";
 import { useToken } from "@/services/TokenContext";
 import MenuListScreen from "@/screens/MenuListScreen";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
+  
   switch (tokenState.state) {
     case "LOGGED_IN":
     case "REFRESHING":
       return (
         <Switch>
+          <Route path="/verify-email">
+            <VerifyEmailScreen />
+          </Route>
           <Route path="/brands">
             <BrandListScreen />
           </Route>
@@ -40,13 +47,22 @@ export const Navigation = () => {
     case "LOGGED_OUT":
       return (
         <Switch>
+          <Route path="/verify-email">
+            <VerifyEmailScreen />
+          </Route>
           <Route path="/login">
             <LoginScreen />
           </Route>
           <Route path="/signup">
             <SignupScreen />
           </Route>
-          <Route>
+          <Route path="/forgot-password">
+            <ForgotPasswordScreen />
+          </Route>
+          <Route path="/reset-password">
+            <ResetPasswordScreen />
+          </Route>
+          <Route path="/">
             <Redirect href="/signup" />
           </Route>
         </Switch>

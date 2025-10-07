@@ -1,8 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { BASE_API_URL } from "@/config/app-query-client";
-import { AuthResponseSchema, LoginRequest, SignupRequest } from "@/models/Login";
+import { AuthResponseSchema, LoginRequest, SignupRequest, ForgotPasswordRequest, ResetPasswordRequest } from "@/models/Login";
 import { useToken } from "@/services/TokenContext";
+import { handleAuthError, handleNetworkError } from "@/services/AuthErrors";
 
 export function useLogin() {
   const [, setToken] = useToken();
@@ -38,12 +39,33 @@ export function useRefresh() {
 }
 
 export function useSignup() {
-  const [, setToken] = useToken();
-
   return useMutation({
     mutationFn: async (req: SignupRequest) => {
-      const tokens = await auth("POST", "/users", req);
-      setToken({ state: "LOGGED_IN", tokens });
+      return await signup(req);
+    },
+  });
+}
+
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: async (req: ForgotPasswordRequest) => {
+      return await forgotPassword(req);
+    },
+  });
+}
+
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: async (req: ResetPasswordRequest) => {
+      return await resetPassword(req);
+    },
+  });
+}
+
+export function useValidateResetToken() {
+  return useMutation({
+    mutationFn: async (token: string) => {
+      return await validateResetToken(token);
     },
   });
 }
@@ -62,5 +84,98 @@ async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
     return AuthResponseSchema.parse(await response.json());
   } else {
     throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
+  }
+}
+
+async function signup(data: SignupRequest) {
+  try {
+    const response = await fetch(BASE_API_URL + "/users", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      // Para signup, retornamos el mensaje directamente sin parsing
+      return await response.json();
+    } else {
+      handleAuthError(response);
+    }
+  } catch (error) {
+    handleNetworkError(error);
+  }
+}
+
+async function forgotPassword(data: ForgotPasswordRequest) {
+  try {
+    const response = await fetch(BASE_API_URL + "/users/password-reset-request", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      return await response.json();
+    } else {
+      // Leer el mensaje específico del servidor
+      const errorData = await response.json();
+      throw new Error(errorData.message || "Error al solicitar recuperación de contraseña");
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    handleNetworkError(error);
+  }
+}
+
+async function resetPassword(data: ResetPasswordRequest) {
+  try {
+    const response = await fetch(BASE_API_URL + "/users/password-reset", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      return await response.json();
+    } else {
+      handleAuthError(response);
+    }
+  } catch (error) {
+    handleNetworkError(error);
+  }
+}
+
+async function validateResetToken(token: string) {
+  try {
+    const response = await fetch(BASE_API_URL + `/users/password-reset/validate-token?token=${encodeURIComponent(token)}`, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+    });
+
+    if (response.ok) {
+      return await response.json();
+    } else {
+      // Si no es ok, se lanza error con el mensaje del servidor
+      const errorData = await response.json();
+      throw new Error(errorData.message || "Token inválido");
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Error de red al validar token");
   }
 }

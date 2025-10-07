@@ -4,9 +4,10 @@ import { LoginRequest, LoginRequestSchema } from "@/models/Login";
 type Props = {
   onSubmit: (value: LoginRequest) => void;
   submitError: Error | null;
+  onForgotPassword: () => void;
 };
 
-export function Login({ onSubmit, submitError }: Props) {
+export function Login({ onSubmit, submitError, onForgotPassword }: Props) {
   const formData = useAppForm({
     defaultValues: {
       username: "",
@@ -27,6 +28,11 @@ export function Login({ onSubmit, submitError }: Props) {
           <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
         </formData.FormContainer>
       </formData.AppForm>
+      <div className="auth-links">
+        <button type="button" onClick={onForgotPassword}>
+          Forgot your password?
+        </button>
+      </div>
     </>
   );
 }
