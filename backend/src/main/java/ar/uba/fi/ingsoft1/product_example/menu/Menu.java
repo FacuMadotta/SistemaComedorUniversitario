@@ -31,9 +31,9 @@ public class Menu {
     private boolean disponibility;
 
     @Column(nullable = false)
-    private Time timeToCook;
+    private String timeToCook;
 
-    public Menu(String name, String description, Long price, boolean disponibility, Time timeToCook) {
+    public Menu(String name, String description, Long price, boolean disponibility, String timeToCook) {
         this.name = name;
         this.description = description;
         this.price = price;
