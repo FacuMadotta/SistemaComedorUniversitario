@@ -1,11 +1,46 @@
 .input {
   margin-left: 1rem;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .label {
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+  display: block;
 }
 
 .dataContainer {
   display: flex;
   flex-direction: column;
+}
+
+/* Media queries para dispositivos móviles */
+@media (max-width: 768px) {
+  .input {
+    margin-left: 0.5rem;
+    padding: 0.75rem; /* Más padding para toques en móvil */
+    font-size: 1rem;
+  }
+  
+  .label {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .input {
+    margin-left: 0;
+    padding: 0.75rem;
+    font-size: 1rem; /* Tamaño mínimo para evitar zoom en iOS */
+  }
+  
+  .label {
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+  }
 }

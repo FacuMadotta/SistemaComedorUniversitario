@@ -17,7 +17,7 @@ import static org.mockito.Mockito.when;
 class UserServiceTest {
 
     private UserService userService;
-
+    private UserRepository userRepository = mock(UserRepository.class);
     private static final String USERNAME = "user";
     private static final String PASSWORD = "password";
 
@@ -26,7 +26,6 @@ class UserServiceTest {
         var passwordEncoder = new BCryptPasswordEncoder();
         var passwordHash = passwordEncoder.encode(PASSWORD);
 
-        UserRepository userRepository = mock();
         when(userRepository.findByUsername(anyString()))
                 .thenReturn(Optional.empty());
         
@@ -46,44 +45,28 @@ class UserServiceTest {
     }
 
     @Test
-    void loginUser() {
+    void whenLoginWithValidCredentialsAndVerifiedEmailShouldReturnToken() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
         assertNotNull(response.orElseThrow());
     }
 
     @Test
-    void loginWithWrongPassword() {
+    void whenLoginWithWrongPasswordShouldFail() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD + "_wrong"));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
-    void loginNonexistentUser() {
+    void whenLoginWithNonExistentUserShouldFail() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME + "_wrong", PASSWORD));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
-    void loginWithUnverifiedEmail() {
-        // Crear usuario con email NO verificado
-        var passwordEncoder = new BCryptPasswordEncoder();
-        var passwordHash = passwordEncoder.encode(PASSWORD);
-        User unverifiedUser = new User("unverified", passwordHash, "ROLE_USER", "Test", "User", 25, "Test Address", "");
-        // email_verified queda false por defecto
-        
-        UserRepository userRepository = mock();
-        when(userRepository.findByUsername("unverified"))
-                .thenReturn(Optional.of(unverifiedUser));
-        
-        var key = "0".repeat(64);
-        var userServiceForTest = new UserService(
-                new JwtService(key, 1L),
-                new BCryptPasswordEncoder(),
-                userRepository,
-                new RefreshTokenService(1L, 20, mock())
-        );
-        
-        var response = userServiceForTest.loginUser(new UserLoginDTO("unverified", PASSWORD));
+    void whenLoginWithUnverifiedEmailShouldFail() {
+        Optional<User> test_user = userRepository.findByUsername(USERNAME);
+        test_user.ifPresent(u -> u.setEmailVerified(false)); // desactivar email para el test
+        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
         assertEquals(Optional.empty(), response); // Debe fallar porque email no está verificado
     }
 }

@@ -3,7 +3,6 @@ import { useMutation } from "@tanstack/react-query";
 import { BASE_API_URL } from "@/config/app-query-client";
 import { AuthResponseSchema, LoginRequest, SignupRequest, ForgotPasswordRequest, ResetPasswordRequest } from "@/models/Login";
 import { useToken } from "@/services/TokenContext";
-import { handleAuthError, handleNetworkError } from "@/services/AuthErrors";
 
 export function useLogin() {
   const [, setToken] = useToken();
@@ -83,7 +82,9 @@ async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
   if (response.ok) {
     return AuthResponseSchema.parse(await response.json());
   } else {
-    throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
+    // Obtener el mensaje específico del backend
+    const errorData = await response.json().catch(() => ({ message: "Error desconocido" }));
+    throw new Error(errorData.message || `Error ${response.status}`);
   }
 }
 
@@ -102,10 +103,17 @@ async function signup(data: SignupRequest) {
       // Para signup, retornamos el mensaje directamente sin parsing
       return await response.json();
     } else {
-      handleAuthError(response);
+      // Obtener el mensaje específico del backend
+      const errorData = await response.json().catch(() => ({ message: "Error desconocido" }));
+      throw new Error(errorData.message || `Error ${response.status}`);
     }
   } catch (error) {
-    handleNetworkError(error);
+    // Si es un error de red, manejarlo apropiadamente
+    if (error instanceof TypeError && error.message.includes('fetch')) {
+      throw new Error("No se pudo conectar con el servidor. Verifica tu conexión.");
+    }
+    // Re-lanzar el error si ya tiene un mensaje específico
+    throw error;
   }
 }
 
@@ -124,14 +132,19 @@ async function forgotPassword(data: ForgotPasswordRequest) {
       return await response.json();
     } else {
       // Leer el mensaje específico del servidor
-      const errorData = await response.json();
+      const errorData = await response.json().catch(() => ({ message: "Error desconocido" }));
       throw new Error(errorData.message || "Error al solicitar recuperación de contraseña");
     }
   } catch (error) {
+    // Si es un error de red, manejarlo apropiadamente
+    if (error instanceof TypeError && error.message.includes('fetch')) {
+      throw new Error("No se pudo conectar con el servidor. Verifica tu conexión.");
+    }
+    // Re-lanzar el error si ya tiene un mensaje específico
     if (error instanceof Error) {
       throw error;
     }
-    handleNetworkError(error);
+    throw new Error("Error inesperado");
   }
 }
 
@@ -149,10 +162,17 @@ async function resetPassword(data: ResetPasswordRequest) {
     if (response.ok) {
       return await response.json();
     } else {
-      handleAuthError(response);
+      // Obtener el mensaje específico del backend
+      const errorData = await response.json().catch(() => ({ message: "Error desconocido" }));
+      throw new Error(errorData.message || `Error ${response.status}`);
     }
   } catch (error) {
-    handleNetworkError(error);
+    // Si es un error de red, manejarlo apropiadamente
+    if (error instanceof TypeError && error.message.includes('fetch')) {
+      throw new Error("No se pudo conectar con el servidor. Verifica tu conexión.");
+    }
+    // Re-lanzar el error si ya tiene un mensaje específico
+    throw error;
   }
 }
 
