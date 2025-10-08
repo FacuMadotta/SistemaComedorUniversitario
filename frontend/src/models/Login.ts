@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const SignupRequestSchema = z.object({
   username: z.string().min(1, "Username must not be empty").email("Username must be an email address"),
-  password: z.string().min(1, "Password must not be empty"),
+  password: z.string().min(8, "Password must not have 8 characters"),
     name: z.string().min(1, "Name must not be empty"),
     surname: z.string().min(1, "Surname must not be empty"),
     age: z.number().min(0, "Age must not be negative").max(120, "Age must not be more than 120"),

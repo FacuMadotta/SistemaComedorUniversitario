@@ -19,7 +19,9 @@ export const FormContainer = ({ extraError, children, showSubmitButton = true }:
       }}
     >
       {children}
-      {extraError && <ErrorContainer errors={[extraError]} />}
+      <div className={styles.errorSection}>
+        {extraError ? <ErrorContainer errors={[extraError]} /> : <div className={styles.errorPlaceholder}></div>}
+      </div>
       {showSubmitButton && <SubmitButton />}
     </form>
   );
