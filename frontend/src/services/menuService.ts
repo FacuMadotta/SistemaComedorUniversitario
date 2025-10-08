@@ -9,3 +9,20 @@ export async function getMenus(): Promise<Menu[]> {
   }
   return response.json();
 }
+
+export async function createMenu(menu: Omit<Menu, "id">): Promise<Menu> {
+  const response = await fetch(`${API_URL}/menu`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(menu),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Error creating menu: ${response.statusText}`);
+  }
+
+  return response.json();
+}
+

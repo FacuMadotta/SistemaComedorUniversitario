@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
-import java.sql.Time;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
