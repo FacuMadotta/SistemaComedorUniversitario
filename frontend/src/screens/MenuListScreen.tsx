@@ -1,13 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import { getMenus } from "@/services/menuService";
-import { Menu } from "@/models/Menu";
+import { useMenuList } from "@/services/menuService";
 import MenuForm from "@/components/MenuForm/MenuForm";
 
 export default function MenuListScreen() {
-  const { data: menus, isLoading, error } = useQuery<Menu[]>({
-    queryKey: ["menus"],
-    queryFn: getMenus,
-  });
+  const { data: menus, isLoading, error } = useMenuList();
 
   if (isLoading) return <p>Cargando menús...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar los menús.</p>;
@@ -26,7 +21,6 @@ return (
               <p>{menu.description}</p>
               <p><strong>Precio:</strong> ${menu.price}</p>
               <p><strong>Disponible:</strong> {menu.disponibility ? "Sí" : "No"}</p>
-              <p><strong>Tiempo de preparación:</strong> {menu.timeToCook}</p>
             </li>
           ))}
         </ul>

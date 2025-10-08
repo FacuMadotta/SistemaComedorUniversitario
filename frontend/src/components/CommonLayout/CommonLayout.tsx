@@ -44,6 +44,12 @@ const LoggedInLinks = () => {
       <li>
         <Link href="/under-construction">Main Page</Link>
       </li>
+      <li>
+        <Link href="/menu">Menús</Link>
+      </li>
+      <li>
+        <Link href="/ingredients">Ingredientes</Link>
+      </li>
       <li>Products</li>
       <li>
         <Link href="/brands">Brands</Link>

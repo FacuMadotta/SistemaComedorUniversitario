@@ -1,28 +1,90 @@
-import { Menu } from "../models/Menu";
+import { useMutation, useQuery } from "@tanstack/react-query";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:20300/api";
+import { BASE_API_URL } from "@/config/app-query-client";
+import { Menu, Ingredient } from "../models/Menu";
+import { useAccessTokenGetter, useHandleResponse } from "./TokenContext";
 
-export async function getMenus(): Promise<Menu[]> {
-  const response = await fetch(`${API_URL}/menu`);
-  if (!response.ok) {
-    throw new Error(`Error fetching menus: ${response.statusText}`);
-  }
-  return response.json();
+// ========== HOOKS DE MENU ==========
+
+export function useMenuList() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useQuery({
+    queryKey: ["menus"],
+    queryFn: async (): Promise<Menu[]> => {
+      const response = await fetch(`${BASE_API_URL}/menu`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+      });
+
+      return handleResponse(response, (json) => json as Menu[]);
+    },
+  });
 }
 
-export async function createMenu(menu: Omit<Menu, "id">): Promise<Menu> {
-  const response = await fetch(`${API_URL}/menu`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
+export function useMenuCreate() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useMutation({
+    mutationFn: async (menu: Omit<Menu, "id">): Promise<Menu> => {
+      const response = await fetch(`${BASE_API_URL}/menu`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+        body: JSON.stringify(menu),
+      });
+
+      return handleResponse(response, (json) => json as Menu);
     },
-    body: JSON.stringify(menu),
   });
+}
 
-  if (!response.ok) {
-    throw new Error(`Error creating menu: ${response.statusText}`);
-  }
+// ========== HOOKS DE INGREDIENTES ==========
 
-  return response.json();
+export function useIngredientList() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useQuery({
+    queryKey: ["ingredients"],
+    queryFn: async (): Promise<Ingredient[]> => {
+      const response = await fetch(`${BASE_API_URL}/ingredients`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+      });
+
+      return handleResponse(response, (json) => json as Ingredient[]);
+    },
+  });
+}
+
+export function useIngredientCreate() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useMutation({
+    mutationFn: async (ingredient: Omit<Ingredient, "id">): Promise<Ingredient> => {
+      const response = await fetch(`${BASE_API_URL}/ingredients`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+        body: JSON.stringify(ingredient),
+      });
+
+      return handleResponse(response, (json) => json as Ingredient);
+    },
+  });
 }
 

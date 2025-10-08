@@ -1,35 +1,16 @@
 import { useState } from "react";
-import { createMenu } from "@/services/menuService";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMenuCreate } from "@/services/menuService";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function MenuForm() {
   const queryClient = useQueryClient();
+  const mutation = useMenuCreate();
 
   const [formData, setFormData] = useState({
     name: "",
     description: "",
     price: "",
     disponibility: true,
-    timeToCook: "",
-  });
-
-  const mutation = useMutation({
-    mutationFn: createMenu,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["menus"] });
-      setFormData({
-        name: "",
-        description: "",
-        price: "",
-        disponibility: true,
-        timeToCook: "",
-      });
-      alert("Menú creado correctamente ✅");
-    },
-    onError: (error) => {
-      console.error(error);
-      alert("Error al crear el menú ❌");
-    },
   });
 
   const handleChange = (
@@ -58,7 +39,21 @@ export default function MenuForm() {
       description: formData.description,
       price: Number(formData.price),
       disponibility: formData.disponibility,
-      timeToCook: formData.timeToCook,
+    }, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["menus"] });
+        setFormData({
+          name: "",
+          description: "",
+          price: "",
+          disponibility: true
+        });
+        alert("Menú creado correctamente ✅");
+      },
+      onError: (error) => {
+        console.error(error);
+        alert("Error al crear el menú ❌");
+      },
     });
   };
 
@@ -104,17 +99,6 @@ export default function MenuForm() {
           name="disponibility"
           checked={formData.disponibility}
           onChange={handleChange}
-        />
-      </div>
-
-      <div>
-        <label>Tiempo de preparación (HH:mm:ss): </label>
-        <input
-          type="text"
-          name="timeToCook"
-          value={formData.timeToCook}
-          onChange={handleChange}
-          required
         />
       </div>
 
