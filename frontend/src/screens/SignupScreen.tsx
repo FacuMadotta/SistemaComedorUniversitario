@@ -2,9 +2,11 @@ import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useAppForm } from "@/config/use-app-form";
 import { SignupRequestSchema } from "@/models/Login";
 import { useSignup } from "@/services/UserServices";
-import {ImageField, NumberField} from "@/components/form-components/InputFields/InputFields";
+import {ImageField} from "@/components/form-components/InputFields/InputFields";
+import { ErrorContainer } from "@/components/form-components/ErrorContainer/ErrorContainer";
 
 import styles from "./SignupScreen.module.css";
+import inputStyles from "@/components/form-components/InputFields/InputFields.module.css";
 
 export const SignupScreen = () => {
   const { mutate, error, isSuccess, data } = useSignup();
@@ -51,7 +53,27 @@ export const SignupScreen = () => {
             <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
               <formData.AppField name="name" children={(field) => <field.TextField label="Name" />} />
               <formData.AppField name="surname" children={(field) => <field.TextField label="Surname" />} />
-              <formData.AppField name="age" children={() => <NumberField label="Age" />} />
+              <formData.AppField name="age" children={(field) => (
+                  <div style={{ gridColumn: 'span 2', display: 'grid', gridTemplateColumns: '200px 1fr', alignItems: 'stretch', gap: '1rem' }}>
+                    <label htmlFor="age" className={inputStyles.label}>Age</label>
+                    <div className={inputStyles.dataContainer}>
+                      <input
+                        id="age"
+                        name="age"
+                        type="number"
+                        className={inputStyles.input}
+                        value={field.state.value || ""}
+                        min="0"
+                        max="120"
+                        onChange={(e) => field.handleChange(Number(e.target.value) || 0)}
+                        onBlur={field.handleBlur}
+                      />
+                      <ErrorContainer 
+                        errors={field.state.meta.errors.map(error => ({ message: String(error) }))} 
+                      />
+                    </div>
+                  </div>
+              )} />
               <formData.AppField name="direction" children={(field) => <field.TextField label="Direction" />} />
               <formData.AppField
                   name="profile_image"
