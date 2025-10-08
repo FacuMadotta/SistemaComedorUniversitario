@@ -15,6 +15,9 @@ class MenuServiceTest {
     @Mock
     private MenuRepository menuRepository;
 
+    @Mock
+    private StockRepository stockRepository;
+
     @InjectMocks
     private MenuService menuService;
 
@@ -23,7 +26,7 @@ class MenuServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        menu = new Menu(1L, "Milanesa", "Con papas", 2500L, true, "00:15:00");
+        menu = new Menu(1L, "Milanesa", "Con papas", 2500L, true);
     }
 
     @Test
@@ -73,7 +76,7 @@ class MenuServiceTest {
 
     @Test
     void updateMenu_updatesFieldsCorrectly() {
-        Menu updated = new Menu("Pizza", "Con muzzarella", 2000L, true, "00:10:00");
+        Menu updated = new Menu("Pizza", "Con muzzarella", 2000L, true);
         when(menuRepository.findById(1L)).thenReturn(Optional.of(menu));
         when(menuRepository.save(any(Menu.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -85,7 +88,14 @@ class MenuServiceTest {
 
     @Test
     void deleteMenu_callsRepositoryDelete() {
+        // Simular que el menú existe
+        when(menuRepository.existsById(1L)).thenReturn(true);
+        when(stockRepository.findByMenuId(1L)).thenReturn(List.of());
+        
         menuService.deleteMenu(1L);
+        
+        verify(menuRepository, times(1)).existsById(1L);
+        verify(stockRepository, times(1)).findByMenuId(1L);
         verify(menuRepository, times(1)).deleteById(1L);
     }
 }

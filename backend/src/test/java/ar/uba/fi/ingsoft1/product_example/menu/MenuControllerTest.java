@@ -27,7 +27,10 @@ class MenuControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private MenuService menuService; 
+    private MenuService menuService;
+
+    @MockitoBean
+    private StockService stockService; 
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -35,8 +38,8 @@ class MenuControllerTest {
     @Test
     void getAllMenus_returnsList() throws Exception {
         List<Menu> mockMenus = List.of(
-                new Menu(1L, "Milanesa", "Con papas", 1500L, true, "00:15:00"),
-                new Menu(2L, "Ensalada", "Vegetariana", 1000L, true, "00:05:00")
+                new Menu(1L, "Milanesa", "Con papas", 1500L, true),
+                new Menu(2L, "Ensalada", "Vegetariana", 1000L, true)
         );
 
         when(menuService.getAllMenus()).thenReturn(mockMenus);
@@ -49,8 +52,8 @@ class MenuControllerTest {
 
     @Test
     void createMenu_returnsSavedMenu() throws Exception {
-        Menu newMenu = new Menu(null, "Pizza", "Mozzarella", 1800L, true, "00:20:00");
-        Menu savedMenu = new Menu(3L, "Pizza", "Mozzarella", 1800L, true, "00:20:00");
+        Menu newMenu = new Menu(null, "Pizza", "Mozzarella", 1800L, true);
+        Menu savedMenu = new Menu(3L, "Pizza", "Mozzarella", 1800L, true);
 
         when(menuService.createMenu(newMenu)).thenReturn(savedMenu);
 

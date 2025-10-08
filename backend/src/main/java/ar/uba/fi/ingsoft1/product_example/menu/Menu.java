@@ -3,9 +3,16 @@ package ar.uba.fi.ingsoft1.product_example.menu;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.HashSet;
+import java.util.Set;
+
 import jakarta.persistence.Column;
 
 @Entity
@@ -29,15 +36,12 @@ public class Menu {
     @Column(nullable = false)
     private boolean disponibility;
 
-    @Column(nullable = false)
-    private String timeToCook;
 
-    public Menu(String name, String description, Long price, boolean disponibility, String timeToCook) {
+    public Menu(String name, String description, Long price, boolean disponibility) {
         this.name = name;
         this.description = description;
         this.price = price;
         this.disponibility = disponibility;
-        this.timeToCook = timeToCook;
     }
 
     public boolean hasStock(){

@@ -6,9 +6,11 @@ import java.util.List;
 @Service
 public class MenuService {
     private final MenuRepository menuRepository;
+    private final StockRepository stockRepository;
 
-    public MenuService(MenuRepository menuRepository) {
+    public MenuService(MenuRepository menuRepository, StockRepository stockRepository) {
         this.menuRepository = menuRepository;
+        this.stockRepository = stockRepository;
     }
 
     public List<Menu> getAllMenus() {
@@ -25,7 +27,8 @@ public class MenuService {
     }
 
     public Menu createMenu(Menu menu) {
-        return menuRepository.save(menu);
+        Menu savedMenu = menuRepository.save(menu);
+        return savedMenu;
     }
 
     public Menu updateMenu(Long id, Menu updatedMenu) {
@@ -34,11 +37,24 @@ public class MenuService {
         existing.setDescription(updatedMenu.getDescription());
         existing.setPrice(updatedMenu.getPrice());
         existing.setDisponibility(updatedMenu.isDisponibility());
-        existing.setTimeToCook(updatedMenu.getTimeToCook());
-        return menuRepository.save(existing);
+        
+        Menu savedMenu = menuRepository.save(existing);
+        
+        return savedMenu;
     }
 
     public void deleteMenu(Long id) {
+        if (!menuRepository.existsById(id)) {
+            throw new RuntimeException("Menu not found with id: " + id);
+        }
+        
+        // elimina todas las relaciones de stock para este menú
+        List<Stock> stockEntries = stockRepository.findByMenuId(id);
+        if (!stockEntries.isEmpty()) {
+            stockRepository.deleteAll(stockEntries);
+        }
+        
+        // eliminar el menú de la tabla menus
         menuRepository.deleteById(id);
     }
 }

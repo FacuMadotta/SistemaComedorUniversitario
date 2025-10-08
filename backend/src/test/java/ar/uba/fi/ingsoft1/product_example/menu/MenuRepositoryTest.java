@@ -16,8 +16,8 @@ class MenuRepositoryTest {
 
     @Test
     void findByDisponibilityTrue_returnsOnlyAvailableMenus() {
-        Menu m1 = new Menu("Hamburguesa", "Completa", 1800L, true, "00:10:00");
-        Menu m2 = new Menu("Lasaña", "De verdura", 2000L, false, "00:20:00");
+        Menu m1 = new Menu("Hamburguesa", "Completa", 1800L, true);
+        Menu m2 = new Menu("Lasaña", "De verdura", 2000L, false);
 
         menuRepository.saveAll(List.of(m1, m2));
 

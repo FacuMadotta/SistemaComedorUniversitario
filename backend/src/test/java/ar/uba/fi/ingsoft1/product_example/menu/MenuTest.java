@@ -8,7 +8,7 @@ class MenuTest {
 
     @Test
     void hasStock_returnsDisponibility() {
-        Menu menu = new Menu("Prueba", "desc", 100L, true, "00:05:00");
+        Menu menu = new Menu("Prueba", "desc", 100L, true);
         assertThat(menu.hasStock()).isTrue();
 
         menu.setDisponibility(false);
