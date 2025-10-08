@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.user;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -13,22 +14,23 @@ import java.util.Base64;
 import java.util.function.Function;
 
 public record UserCreateDTO(
-        @NotBlank
-        @Email
+        @NotBlank(message = "El nombre de usuario no puede estar vacío")
+        @Email(message = "El nombre de usuario debe ser un email válido")
             String username,
-        @NotBlank
+        @NotBlank(message = "La contraseña no puede estar vacía")
+        @Size(min = 8, message = "La contraseña debe tener al menos 8 caracteres")
             String password,
-        @NotBlank
+        @NotBlank(message = "El nombre no puede estar vacío")
             String name,
-        @NotBlank
+        @NotBlank(message = "El apellido no puede estar vacío")
             String surname,
-        @NotNull
-        @Min(value = 0)
-        @Max(value = 120)
+        @NotNull(message = "La edad no puede estar vacía")
+        @Min(value = 0, message = "La edad debe ser un número positivo")
+        @Max(value = 120, message = "La edad debe ser menor o igual a 120")
             Integer age,
-        @NotBlank
+        @NotBlank(message = "La dirección no puede estar vacía")
             String direction,
-        @NotBlank
+        @NotBlank(message = "El rol no puede estar vacío")
             String role,
             String profile_image
 ) implements UserCredentials {
