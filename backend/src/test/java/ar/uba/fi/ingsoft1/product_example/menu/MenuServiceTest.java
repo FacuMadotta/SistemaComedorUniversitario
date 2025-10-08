@@ -1,0 +1,101 @@
+package ar.uba.fi.ingsoft1.product_example.menu;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.*;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
+
+class MenuServiceTest {
+
+    @Mock
+    private MenuRepository menuRepository;
+
+    @Mock
+    private StockRepository stockRepository;
+
+    @InjectMocks
+    private MenuService menuService;
+
+    private Menu menu;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+        menu = new Menu(1L, "Milanesa", "Con papas", 2500L, true);
+    }
+
+    @Test
+    void getAllMenus_returnsAllMenus() {
+        when(menuRepository.findAll()).thenReturn(List.of(menu));
+
+        List<Menu> result = menuService.getAllMenus();
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).getName()).isEqualTo("Milanesa");
+    }
+
+    @Test
+    void getMenuById_returnsMenu_whenExists() {
+        when(menuRepository.findById(1L)).thenReturn(Optional.of(menu));
+
+        Menu result = menuService.getMenuById(1L);
+
+        assertThat(result).isEqualTo(menu);
+    }
+
+    @Test
+    void getMenuById_throws_whenNotFound() {
+        when(menuRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThrows(RuntimeException.class, () -> menuService.getMenuById(1L));
+    }
+
+    @Test
+    void getAvailableMenus_returnsOnlyAvailable() {
+        when(menuRepository.findByDisponibilityTrue()).thenReturn(List.of(menu));
+
+        List<Menu> result = menuService.getAvailableMenus();
+
+        assertThat(result).containsExactly(menu);
+    }
+
+    @Test
+    void createMenu_savesAndReturnsMenu() {
+        when(menuRepository.save(menu)).thenReturn(menu);
+
+        Menu result = menuService.createMenu(menu);
+
+        verify(menuRepository, times(1)).save(menu);
+        assertThat(result).isEqualTo(menu);
+    }
+
+    @Test
+    void updateMenu_updatesFieldsCorrectly() {
+        Menu updated = new Menu("Pizza", "Con muzzarella", 2000L, true);
+        when(menuRepository.findById(1L)).thenReturn(Optional.of(menu));
+        when(menuRepository.save(any(Menu.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Menu result = menuService.updateMenu(1L, updated);
+
+        assertThat(result.getName()).isEqualTo("Pizza");
+        assertThat(result.getDescription()).isEqualTo("Con muzzarella");
+    }
+
+    @Test
+    void deleteMenu_callsRepositoryDelete() {
+        // Simular que el menú existe
+        when(menuRepository.existsById(1L)).thenReturn(true);
+        when(stockRepository.findByMenuId(1L)).thenReturn(List.of());
+        
+        menuService.deleteMenu(1L);
+        
+        verify(menuRepository, times(1)).existsById(1L);
+        verify(stockRepository, times(1)).findByMenuId(1L);
+        verify(menuRepository, times(1)).deleteById(1L);
+    }
+}

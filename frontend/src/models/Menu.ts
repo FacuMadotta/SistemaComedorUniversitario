@@ -4,5 +4,11 @@ export interface Menu {
   description?: string;
   price: number;
   disponibility: boolean;
-  timeToCook: string; // formato "HH:mm:ss"
+}
+
+// Modelo para ingredientes
+export interface Ingredient {
+  id: number;
+  name: string;
+  quantity: number;
 }

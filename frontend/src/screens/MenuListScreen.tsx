@@ -1,19 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
-import { getMenus } from "@/services/menuService";
-import { Menu } from "@/models/Menu";
+import { useMenuList } from "@/services/menuService";
+import MenuForm from "@/components/MenuForm/MenuForm";
 
 export default function MenuListScreen() {
-  const { data: menus, isLoading, error } = useQuery<Menu[]>({
-    queryKey: ["menus"],
-    queryFn: getMenus,
-  });
+  const { data: menus, isLoading, error } = useMenuList();
 
   if (isLoading) return <p>Cargando menús...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar los menús.</p>;
 
-  return (
+return (
     <div style={{ padding: "1rem" }}>
       <h2>Menú del Comedor</h2>
+
+      <MenuForm /> {/*{user?.role === "ADMIN" && <MenuForm />}*/}
+
       {menus && menus.length > 0 ? (
         <ul>
           {menus.map((menu) => (
@@ -30,4 +29,6 @@ export default function MenuListScreen() {
       )}
     </div>
   );
+
+  
 }

@@ -10,7 +10,8 @@ import { VerifyEmailScreen } from "@/screens/VerifyEmailScreen";
 import { ForgotPasswordScreen } from "@/screens/ForgotPasswordScreen";
 import { ResetPasswordScreen } from "@/screens/ResetPasswordScreen";
 import { useToken } from "@/services/TokenContext";
-import MenuListScreen from "@/screens/MenuListScreen";
+import MenuScreen from "@/screens/MenuScreen";
+import IngredientScreen from "@/screens/IngredientScreen";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -34,7 +35,10 @@ export const Navigation = () => {
           </Route>
 
           <Route path="/menu">
-            <MenuListScreen />
+            <MenuScreen />
+          </Route>
+          <Route path="/ingredients">
+            <IngredientScreen />
           </Route>
           <Route path="/">
             <MainScreen />
