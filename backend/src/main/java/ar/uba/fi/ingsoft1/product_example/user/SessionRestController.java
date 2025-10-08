@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/sessions")
 @Tag(name = "2 - Sessions")
@@ -36,9 +38,29 @@ class SessionRestController {
     public TokenDTO login(
             @Valid @NonNull @RequestBody UserLoginDTO data
     ) throws MethodArgumentNotValidException {
-        return userService
-                .loginUser(data)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        Optional<TokenDTO> result = userService.loginUser(data);
+        
+        if (result.isPresent()) {
+            return result.get();
+        }
+        
+        Optional<User> userOpt = userService.findByUsername(data.username());
+        
+        // Verificamos el motivo para enviar el mensaje especifico
+        if (userOpt.isEmpty()) {
+            // Usuario no existe
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas.");
+        }
+        
+        User user = userOpt.get();
+        
+        if (!user.isEmailVerified()) {
+            // Email no verificado
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Debes verificar tu email.");
+        }
+        
+        // la contraseña es incorrecta
+        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas.");
     }
 
     @PutMapping(produces = "application/json")
