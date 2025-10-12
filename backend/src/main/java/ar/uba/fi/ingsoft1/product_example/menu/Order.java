@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.menu;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,6 +14,7 @@ import java.time.LocalTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Order {
 
     @Id
@@ -40,9 +42,4 @@ public class Order {
 
     private LocalTime timeDelivered;
 
-    public Order(Menu menu, Long clientId) {
-        this.menu = menu;
-        this.clientId = clientId;
-        this.timeOrdered = LocalTime.now();
-    }
 }

@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import jakarta.persistence.Column;
@@ -12,6 +13,7 @@ import jakarta.persistence.Column;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Ingredient {
 
     @Id
@@ -24,8 +26,4 @@ public class Ingredient {
     @Column(nullable = false)
     private Long quantity;
 
-    public Ingredient(String name, Long quantity) {
-        this.name = name;
-        this.quantity = quantity;
-    }
 }

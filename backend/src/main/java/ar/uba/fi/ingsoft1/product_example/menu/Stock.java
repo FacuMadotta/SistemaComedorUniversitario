@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.menu;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -10,6 +11,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Stock {
 
     @Id
@@ -27,9 +29,4 @@ public class Stock {
     @Column(nullable = false)
     private Long quantity;
 
-    public Stock(Ingredient ingredient, Menu menu, Long quantity) {
-        this.ingredient = ingredient;
-        this.menu = menu;
-        this.quantity = quantity;
-    }
 }

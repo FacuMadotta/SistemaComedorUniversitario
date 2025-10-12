@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import lombok.Builder;
 import lombok.NoArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -61,6 +62,7 @@ public class User implements UserDetails, UserCredentials {
     @Column
     private LocalDateTime password_reset_token_expiration;
 
+    @Builder
     public User(String username, String password, String role, String name, String surname, int age, String direction, String profileImage) {
         this.username = username;
         this.password = password;
@@ -146,7 +148,7 @@ public class User implements UserDetails, UserCredentials {
 
     @Override
     public boolean isEnabled() {
-        return email_verified; // Solo permite login si el email está verificado
+        return email_verified;
     }
 
     public void setPassword(String password) {

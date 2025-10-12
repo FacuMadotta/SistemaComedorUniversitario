@@ -45,8 +45,12 @@ public class StockService {
         if (existingStock.isPresent()) {
             throw new RuntimeException("El ingrediente ya está asociado a este menú. Use actualizar cantidad.");
         }
-        
-        Stock newStock = new Stock(ingredient, menu, quantityNeeded);
+
+        Stock newStock = Stock.builder()
+                .ingredient(ingredient)
+                .menu(menu)
+                .quantity(quantityNeeded)
+                .build();
         return stockRepository.save(newStock);
     }
 

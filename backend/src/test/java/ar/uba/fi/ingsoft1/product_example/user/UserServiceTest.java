@@ -30,7 +30,7 @@ class UserServiceTest {
                 .thenReturn(Optional.empty());
         
         User testUser = new User(USERNAME, passwordHash, "ROLE_USER", "Test", "User", 25, "Test Address", "");
-        testUser.setEmailVerified(true); // verificar email para el test
+        testUser.setEmailVerified(true);
         
         when(userRepository.findByUsername(USERNAME))
                 .thenReturn(Optional.of(testUser));
@@ -65,8 +65,8 @@ class UserServiceTest {
     @Test
     void whenLoginWithUnverifiedEmailShouldFail() {
         Optional<User> test_user = userRepository.findByUsername(USERNAME);
-        test_user.ifPresent(u -> u.setEmailVerified(false)); // desactivar email para el test
+        test_user.ifPresent(u -> u.setEmailVerified(false));
         var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
-        assertEquals(Optional.empty(), response); // Debe fallar porque email no está verificado
+        assertEquals(Optional.empty(), response);
     }
 }

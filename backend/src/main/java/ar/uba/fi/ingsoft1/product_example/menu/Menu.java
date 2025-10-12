@@ -9,6 +9,7 @@ import jakarta.persistence.ManyToMany;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Builder;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -19,6 +20,7 @@ import jakarta.persistence.Column;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class Menu {
 
     @Id
@@ -36,13 +38,6 @@ public class Menu {
     @Column(nullable = false)
     private boolean disponibility;
 
-
-    public Menu(String name, String description, Long price, boolean disponibility) {
-        this.name = name;
-        this.description = description;
-        this.price = price;
-        this.disponibility = disponibility;
-    }
 
     public boolean hasStock(){
         return this.disponibility;

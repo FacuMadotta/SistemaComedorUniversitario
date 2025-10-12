@@ -16,8 +16,8 @@ class MenuRepositoryTest {
 
     @Test
     void findByDisponibilityTrue_returnsOnlyAvailableMenus() {
-        Menu m1 = new Menu("Hamburguesa", "Completa", 1800L, true);
-        Menu m2 = new Menu("Lasaña", "De verdura", 2000L, false);
+        Menu m1 = Menu.builder().name("Hamburguesa").description("Completa").price(1800L).disponibility(true).build();
+        Menu m2 = Menu.builder().name("Lasaña").description("De verdura").price(2000L).disponibility(false).build();
 
         menuRepository.saveAll(List.of(m1, m2));
 

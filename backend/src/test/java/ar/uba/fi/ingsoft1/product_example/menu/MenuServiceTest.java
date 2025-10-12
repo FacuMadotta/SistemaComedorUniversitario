@@ -76,7 +76,7 @@ class MenuServiceTest {
 
     @Test
     void updateMenu_updatesFieldsCorrectly() {
-        Menu updated = new Menu("Pizza", "Con muzzarella", 2000L, true);
+        Menu updated = Menu.builder().name("Pizza").description("Con muzzarella").price(2000L).disponibility(true).build();
         when(menuRepository.findById(1L)).thenReturn(Optional.of(menu));
         when(menuRepository.save(any(Menu.class))).thenAnswer(inv -> inv.getArgument(0));
 
