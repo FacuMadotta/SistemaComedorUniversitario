@@ -18,7 +18,6 @@ import java.util.Optional;
 @RequestMapping("/users")
 @Tag(name = "1 - Users")
 class UserRestController {
-    // Constantes para mensajes
     private static final String INVALID_TOKEN_MSG = "Este enlace ya no es válido.";
     private static final String EXPIRED_TOKEN_MSG = "Este enlace ha expirado. Solicita un nuevo enlace de recuperación.";
     private static final String EMAIL_NOT_VERIFIED_MSG = "Debes verificar tu email antes de poder cambiar tu contraseña. Revisa tu bandeja de entrada y haz clic en el enlace de verificación.";
@@ -34,7 +33,6 @@ class UserRestController {
         this.emailService = emailService;
     }
     
-    // Métodos helper para respuestas
     private ResponseEntity<?> createSuccessResponse(String message) {
         return ResponseEntity.ok().body("{\"message\":\"" + message + "\"}");
     }
@@ -48,7 +46,6 @@ class UserRestController {
                 .body("{\"message\": \"" + INTERNAL_SERVER_ERROR_MSG + "\"}");
     }
     
-    // Método helper para manejar tokens de password reset
     private ResponseEntity<?> handleTokenValidationResult(UserService.TokenValidationResult result, String successMessage) {
         return switch (result) {
             case VALID -> createSuccessResponse(successMessage);
@@ -66,7 +63,6 @@ class UserRestController {
             @Valid @NonNull @RequestBody UserCreateDTO data
     ) throws MethodArgumentNotValidException {
         try {
-            // Crea usuario no verificado
             Optional<User> userOpt = userService.createUserUnverified(data);
 
             if (userOpt.isEmpty()) {
@@ -152,7 +148,6 @@ class UserRestController {
             UserService.PasswordResetRequestResult result = userService.requestPasswordReset(data.email());
             
             if (result == UserService.PasswordResetRequestResult.SUCCESS) {
-                // Solo enviar email si el resultado es SUCCESS (usuario existe y email verificado)
                 Optional<User> userOpt = userService.findByUsername(data.email());
                 if (userOpt.isPresent()) {
                     User user = userOpt.get();

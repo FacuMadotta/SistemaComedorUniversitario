@@ -88,7 +88,6 @@ class MenuServiceTest {
 
     @Test
     void deleteMenu_callsRepositoryDelete() {
-        // Simular que el menú existe
         when(menuRepository.existsById(1L)).thenReturn(true);
         when(stockRepository.findByMenuId(1L)).thenReturn(List.of());
         

@@ -65,11 +65,9 @@ public record UserCreateDTO(
                 }
             }
         } catch (IOException e) {
-            // Si hay error cargando la imagen, retornar una imagen por defecto simple
             System.err.println("Error loading default profile image: " + e.getMessage());
         }
         
-        // Imagen por defecto como fallback (un pequeño ícono SVG en base64)
         return "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxjaXJjbGUgY3g9IjUwIiBjeT0iMzciIHI9IjE4IiBmaWxsPSIjOUM4QUE2Ii8+CjxwYXRoIGQ9Ik0yMCA4NEM0OCA2OCA3MiA2OCAxMDAgODRWMTAwSDIwVjg0WiIgZmlsbD0iIzlDOEFBNiIvPgo8L3N2Zz4=";
     }
 }

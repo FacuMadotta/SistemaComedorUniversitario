@@ -37,7 +37,6 @@ public class IngredientService {
     public Ingredient updateIngredient(Long id, Ingredient updatedIngredient) {
         Ingredient existing = getIngredientById(id);
         
-        // Verificar si el nuevo nombre ya existe (excepto para el mismo ingrediente)
         if (!existing.getName().equals(updatedIngredient.getName()) && 
             ingredientRepository.existsByName(updatedIngredient.getName())) {
             throw new RuntimeException("Ingredient with name '" + updatedIngredient.getName() + "' already exists");
@@ -46,7 +45,6 @@ public class IngredientService {
         existing.setName(updatedIngredient.getName());
         existing.setQuantity(updatedIngredient.getQuantity());
         
-        // Actualizar el ingrediente
         Ingredient savedIngredient = ingredientRepository.save(existing);
         
         return savedIngredient;

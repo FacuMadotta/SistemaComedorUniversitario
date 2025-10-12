@@ -65,11 +65,11 @@ export const SignupScreen = () => {
                         value={field.state.value || ""}
                         min="0"
                         max="120"
-                        onChange={(e) => field.handleChange(Number(e.target.value) || 0)}
+                        onChange={(e) => field.handleChange(Number(e.target.value) || -1)}
                         onBlur={field.handleBlur}
                       />
                       <ErrorContainer 
-                        errors={field.state.meta.errors.map(error => ({ message: String(error) }))} 
+                        errors={field.state.meta.errors.map(() => ({ message: "Invalid age" }))} 
                       />
                     </div>
                   </div>

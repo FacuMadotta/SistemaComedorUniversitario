@@ -72,7 +72,7 @@ class UserService implements UserDetailsService {
         Optional<User> maybeUser = userRepository.findByUsername(data.username());
         return maybeUser
                 .filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
-                .filter(User::isEnabled) // Verificar que el usuario esté habilitado (email verificado)
+                .filter(User::isEnabled)
                 .map(this::generateTokens);
     }
 
@@ -119,7 +119,6 @@ class UserService implements UserDetailsService {
         EMAIL_NOT_VERIFIED
     }
 
-    // Solicitar restablecimiento de contraseña
     public PasswordResetRequestResult requestPasswordReset(String email) {
         Optional<User> userOpt = userRepository.findByUsername(email);
         
@@ -132,8 +131,7 @@ class UserService implements UserDetailsService {
         if (!user.isEmailVerified()) {
             return PasswordResetRequestResult.EMAIL_NOT_VERIFIED;
         }
-        
-        // Generar token de recuperación
+
         String resetToken = UUID.randomUUID().toString();
         user.setPasswordResetToken(resetToken);
         user.setPasswordResetTokenExpiration(LocalDateTime.now().plusHours(1)); // Expira en 1 hora
@@ -143,7 +141,6 @@ class UserService implements UserDetailsService {
         return PasswordResetRequestResult.SUCCESS;
     }
 
-    // Buscar usuario por token de restablecimiento de contraseña
     public Optional<User> findByPasswordResetToken(String token) {
         return userRepository.findByPasswordResetToken(token);
     }
@@ -155,7 +152,6 @@ class UserService implements UserDetailsService {
         EMAIL_NOT_VERIFIED
     }
 
-    // Validar token de restablecimiento de contraseña
     public TokenValidationResult validatePasswordResetToken(String token) {
         Optional<User> userOpt = findByPasswordResetToken(token);
         
@@ -183,7 +179,6 @@ class UserService implements UserDetailsService {
         EMAIL_NOT_VERIFIED
     }
 
-    // Restablecer contraseña usando el token
     public PasswordResetResult resetPassword(String token, String newPassword) {
         Optional<User> userOpt = findByPasswordResetToken(token);
         
@@ -201,7 +196,6 @@ class UserService implements UserDetailsService {
             return PasswordResetResult.EXPIRED_TOKEN;
         }
         
-        // Actualizar contraseña
         user.setPassword(passwordEncoder.encode(newPassword));
         user.setPasswordResetToken(null);
         user.setPasswordResetTokenExpiration(null);

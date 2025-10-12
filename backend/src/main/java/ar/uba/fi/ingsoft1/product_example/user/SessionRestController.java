@@ -46,20 +46,16 @@ class SessionRestController {
         
         Optional<User> userOpt = userService.findByUsername(data.username());
         
-        // Verificamos el motivo para enviar el mensaje especifico
         if (userOpt.isEmpty()) {
-            // Usuario no existe
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas.");
         }
         
         User user = userOpt.get();
         
         if (!user.isEmailVerified()) {
-            // Email no verificado
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Debes verificar tu email.");
         }
         
-        // la contraseña es incorrecta
         throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas.");
     }
 

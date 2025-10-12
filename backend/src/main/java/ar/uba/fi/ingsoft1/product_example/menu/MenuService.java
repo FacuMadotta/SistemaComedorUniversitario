@@ -48,13 +48,11 @@ public class MenuService {
             throw new RuntimeException("Menu not found with id: " + id);
         }
         
-        // elimina todas las relaciones de stock para este menú
         List<Stock> stockEntries = stockRepository.findByMenuId(id);
         if (!stockEntries.isEmpty()) {
             stockRepository.deleteAll(stockEntries);
         }
         
-        // eliminar el menú de la tabla menus
         menuRepository.deleteById(id);
     }
 }

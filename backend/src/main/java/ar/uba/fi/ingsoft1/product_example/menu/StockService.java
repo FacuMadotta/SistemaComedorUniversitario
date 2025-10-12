@@ -37,14 +37,10 @@ public class StockService {
         return stockRepository.findByMenuIdAndIngredientId(menuId, ingredientId);
     }
     
-    /**
-     * Agregar un ingrediente a un menú con la cantidad necesaria para prepararlo
-     */
     public Stock addIngredientToMenu(Long menuId, Long ingredientId, Long quantityNeeded) {
         Menu menu = menuService.getMenuById(menuId);
         Ingredient ingredient = ingredientService.getIngredientById(ingredientId);
         
-        // Verificar si ya existe la relación
         Optional<Stock> existingStock = getStockByMenuAndIngredient(menuId, ingredientId);
         if (existingStock.isPresent()) {
             throw new RuntimeException("El ingrediente ya está asociado a este menú. Use actualizar cantidad.");
@@ -54,9 +50,6 @@ public class StockService {
         return stockRepository.save(newStock);
     }
 
-    /**
-     * Actualizar la cantidad necesaria de un ingrediente para un menú
-     */
     public Stock updateRequiredQuantity(Long menuId, Long ingredientId, Long newQuantityNeeded) {
         Stock stock = getStockByMenuAndIngredient(menuId, ingredientId)
                 .orElseThrow(() -> new RuntimeException("No se encontró la relación menú-ingrediente"));
@@ -65,9 +58,6 @@ public class StockService {
         return stockRepository.save(stock);
     }
 
-    /**
-     * Remover un ingrediente de un menú
-     */
     public void removeIngredientFromMenu(Long menuId, Long ingredientId) {
         Stock stock = getStockByMenuAndIngredient(menuId, ingredientId)
                 .orElseThrow(() -> new RuntimeException("No se encontró la relación menú-ingrediente"));
@@ -75,9 +65,6 @@ public class StockService {
         stockRepository.delete(stock);
     }
 
-    /**
-     * Verificar si hay suficientes ingredientes para preparar un menú
-     */
     public boolean canPrepareMenu(Long menuId, Integer portions) {
         List<Stock> requiredIngredients = getStockByMenuId(menuId);
         
