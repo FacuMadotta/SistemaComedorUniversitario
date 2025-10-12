@@ -51,8 +51,8 @@ class SessionRestController {
         }
         
         User user = userOpt.get();
-        
-        if (!user.isEmailVerified()) {
+
+        if (!user.isEmail_verified()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Debes verificar tu email.");
         }
         

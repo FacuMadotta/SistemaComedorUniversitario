@@ -30,7 +30,7 @@ class UserServiceTest {
                 .thenReturn(Optional.empty());
         
         User testUser = new User(USERNAME, passwordHash, "ROLE_USER", "Test", "User", 25, "Test Address", "");
-        testUser.setEmailVerified(true);
+        testUser.setEmail_verified(true);
         
         when(userRepository.findByUsername(USERNAME))
                 .thenReturn(Optional.of(testUser));
@@ -65,7 +65,7 @@ class UserServiceTest {
     @Test
     void whenLoginWithUnverifiedEmailShouldFail() {
         Optional<User> test_user = userRepository.findByUsername(USERNAME);
-        test_user.ifPresent(u -> u.setEmailVerified(false));
+        test_user.ifPresent(u -> u.setEmail_verified(false));
         var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
         assertEquals(Optional.empty(), response);
     }

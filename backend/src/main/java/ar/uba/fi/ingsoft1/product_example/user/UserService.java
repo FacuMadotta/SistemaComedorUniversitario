@@ -91,15 +91,15 @@ class UserService implements UserDetailsService {
     }
 
     void verifyUser(User user) {
-        user.setEmailVerified(true);
-        user.setVerificationToken(null);
-        user.setVerificationTokenExpires(null);
+        user.setEmail_verified(true);
+        user.setVerification_token(null);
+        user.setToken_expiration(null);
         userRepository.save(user);
     }
 
     void regenerateVerificationToken(User user) {
-        user.setVerificationToken(UUID.randomUUID().toString());
-        user.setVerificationTokenExpires(LocalDateTime.now().plusHours(24));
+        user.setVerification_token(UUID.randomUUID().toString());
+        user.setToken_expiration(LocalDateTime.now().plusHours(24));
         userRepository.save(user);
     }
 
@@ -127,15 +127,15 @@ class UserService implements UserDetailsService {
         }
         
         User user = userOpt.get();
-        
-        if (!user.isEmailVerified()) {
+
+        if (!user.isEmail_verified()) {
             return PasswordResetRequestResult.EMAIL_NOT_VERIFIED;
         }
 
         String resetToken = UUID.randomUUID().toString();
-        user.setPasswordResetToken(resetToken);
-        user.setPasswordResetTokenExpiration(LocalDateTime.now().plusHours(1)); // Expira en 1 hora
-        
+        user.setPassword_reset_token(resetToken);
+        user.setPassword_reset_token_expiration(LocalDateTime.now().plusHours(1)); // Expira en 1 hora
+
         userRepository.save(user);
         
         return PasswordResetRequestResult.SUCCESS;
@@ -160,8 +160,8 @@ class UserService implements UserDetailsService {
         }
         
         User user = userOpt.get();
-        
-        if (!user.isEmailVerified()) {
+
+        if (!user.isEmail_verified()) {
             return TokenValidationResult.EMAIL_NOT_VERIFIED;
         }
 
@@ -188,7 +188,7 @@ class UserService implements UserDetailsService {
         
         User user = userOpt.get();
         
-        if (!user.isEmailVerified()) {
+        if (!user.isEmail_verified()) {
             return PasswordResetResult.EMAIL_NOT_VERIFIED;
         }
 
@@ -197,9 +197,9 @@ class UserService implements UserDetailsService {
         }
         
         user.setPassword(passwordEncoder.encode(newPassword));
-        user.setPasswordResetToken(null);
-        user.setPasswordResetTokenExpiration(null);
-        
+        user.setPassword_reset_token(null);
+        user.setPassword_reset_token_expiration(null);
+
         userRepository.save(user);
         
         return PasswordResetResult.SUCCESS;

@@ -71,7 +71,7 @@ class UserRestController {
 
             User user = userOpt.get();
 
-            emailService.sendVerificationMail(user.getUsername(), user.getVerificationToken());
+            emailService.sendVerificationMail(user.getUsername(), user.getVerification_token());
 
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body("{\"message\": \"Usuario creado. Revisa tu email para confirmar la cuenta.\"}");
@@ -97,13 +97,13 @@ class UserRestController {
         if (user.isVerificationTokenExpired()) {
             
             userService.regenerateVerificationToken(user);
-            emailService.sendVerificationMail(user.getUsername(), user.getVerificationToken());
+            emailService.sendVerificationMail(user.getUsername(), user.getVerification_token());
 
             return ResponseEntity.badRequest()
                     .body("{\"message\": \"Token expirado\"}");
         }
 
-        if (user.isEmailVerified()) {
+        if (user.isEmail_verified()) {
             return ResponseEntity.ok()
                     .body("{\"message\": \"Email ya verificado\"}");
         }
@@ -126,14 +126,14 @@ class UserRestController {
 
         User user = userOpt.get();
 
-        if (user.isEmailVerified()) {
+        if (user.isEmail_verified()) {
             return ResponseEntity.badRequest()
                     .body("{\"message\": \"Email ya verificado\"}");
         }
 
         // Generar nuevo token y enviar email
         userService.regenerateVerificationToken(user);
-        emailService.sendVerificationMail(user.getUsername(), user.getVerificationToken());
+        emailService.sendVerificationMail(user.getUsername(), user.getVerification_token());
 
         return ResponseEntity.ok()
                 .body("{\"message\": \"Email de verificación reenviado\"}");
@@ -151,7 +151,7 @@ class UserRestController {
                 Optional<User> userOpt = userService.findByUsername(data.email());
                 if (userOpt.isPresent()) {
                     User user = userOpt.get();
-                    emailService.sendPasswordResetMail(user.getUsername(), user.getPasswordResetToken());
+                    emailService.sendPasswordResetMail(user.getUsername(), user.getPassword_reset_token());
                 }
                 return createSuccessResponse("Si el email existe y está verificado, recibirás un enlace para restablecer tu contraseña");
             }

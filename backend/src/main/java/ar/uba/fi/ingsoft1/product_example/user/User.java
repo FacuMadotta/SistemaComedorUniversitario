@@ -5,7 +5,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,10 +20,13 @@ import java.util.UUID;
 
 @Entity(name = "users")
 @NoArgsConstructor
+@Getter
+@Setter
 public class User implements UserDetails, UserCredentials {
 
     @Id
     @GeneratedValue
+    @Setter(lombok.AccessLevel.NONE)
     private Long id;
 
     @Column(unique = true, nullable = false)
@@ -87,40 +93,6 @@ public class User implements UserDetails, UserCredentials {
         return this.password;
     }
 
-    @Override
-    public String getUsername() {
-        return this.username;
-    }
-
-    @Override
-    public String getPassword() {
-        return this.password;
-    }
-
-    public String getRole() { return role; }
-
-    public String getName() { return name; }
-
-    public String getSurname() { return surname; }
-
-    public int getAge() { return age; }
-
-    public String getDirection() { return direction; }
-
-    public String getProfile_image() { return profile_image; }
-
-    public boolean isEmailVerified() { return email_verified; }
-
-    public void setEmailVerified(boolean emailVerified) { this.email_verified = emailVerified; }
-
-    public String getVerificationToken() { return verification_token; }
-
-    public void setVerificationToken(String verificationToken) { this.verification_token = verificationToken; }
-
-    public LocalDateTime getVerificationTokenExpires() { return token_expiration; }
-
-    public void setVerificationTokenExpires(LocalDateTime verificationTokenExpires) { this.token_expiration = verificationTokenExpires; }
-
     public boolean isVerificationTokenExpired() {
         return token_expiration != null && LocalDateTime.now().isAfter(token_expiration);
     }
@@ -149,26 +121,6 @@ public class User implements UserDetails, UserCredentials {
     @Override
     public boolean isEnabled() {
         return email_verified;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public String getPasswordResetToken() { 
-        return password_reset_token; 
-    }
-
-    public void setPasswordResetToken(String passwordResetToken) { 
-        this.password_reset_token = passwordResetToken; 
-    }
-
-    public LocalDateTime getPasswordResetTokenExpiration() { 
-        return password_reset_token_expiration; 
-    }
-
-    public void setPasswordResetTokenExpiration(LocalDateTime passwordResetTokenExpiration) { 
-        this.password_reset_token_expiration = passwordResetTokenExpiration; 
     }
 
     public boolean isPasswordResetTokenExpired() {

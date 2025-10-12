@@ -63,9 +63,9 @@ export const SignupScreen = () => {
                         type="number"
                         className={inputStyles.input}
                         value={field.state.value || ""}
-                        min="0"
+                        min="1"
                         max="120"
-                        onChange={(e) => field.handleChange(Number(e.target.value) || -1)}
+                        onChange={(e) => field.handleChange(Number(e.target.value) || 0)}
                         onBlur={field.handleBlur}
                       />
                       <ErrorContainer 
