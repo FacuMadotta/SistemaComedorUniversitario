@@ -1,6 +1,10 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
 import org.springframework.stereotype.Service;
+
+import ar.uba.fi.ingsoft1.product_example.common.exception.IngredientAlreadyAssociatedException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.NotRelationshipException;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -43,7 +47,7 @@ public class StockService {
         
         Optional<Stock> existingStock = getStockByMenuAndIngredient(menuId, ingredientId);
         if (existingStock.isPresent()) {
-            throw new RuntimeException("El ingrediente ya está asociado a este menú. Use actualizar cantidad.");
+            throw new IngredientAlreadyAssociatedException(ingredientId, menuId);
         }
 
         Stock newStock = Stock.builder()
@@ -56,7 +60,7 @@ public class StockService {
 
     public Stock updateRequiredQuantity(Long menuId, Long ingredientId, Long newQuantityNeeded) {
         Stock stock = getStockByMenuAndIngredient(menuId, ingredientId)
-                .orElseThrow(() -> new RuntimeException("No se encontró la relación menú-ingrediente"));
+                .orElseThrow(() -> new NotRelationshipException(ingredientId, menuId));
         
         stock.setQuantity(newQuantityNeeded);
         return stockRepository.save(stock);
@@ -64,7 +68,7 @@ public class StockService {
 
     public void removeIngredientFromMenu(Long menuId, Long ingredientId) {
         Stock stock = getStockByMenuAndIngredient(menuId, ingredientId)
-                .orElseThrow(() -> new RuntimeException("No se encontró la relación menú-ingrediente"));
+                .orElseThrow(() -> new NotRelationshipException(ingredientId, menuId));
         
         stockRepository.delete(stock);
     }

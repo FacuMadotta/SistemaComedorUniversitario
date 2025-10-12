@@ -1,6 +1,9 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
 import org.springframework.stereotype.Service;
+
+import ar.uba.fi.ingsoft1.product_example.common.exception.MenuNotFoundException;
+
 import java.util.List;
 
 @Service
@@ -19,7 +22,7 @@ public class MenuService {
 
     public Menu getMenuById(Long id) {
         return menuRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Menu not found with id " + id));
+                .orElseThrow(() -> new MenuNotFoundException(id));
     }
 
     public List<Menu> getAvailableMenus() {
@@ -45,7 +48,7 @@ public class MenuService {
 
     public void deleteMenu(Long id) {
         if (!menuRepository.existsById(id)) {
-            throw new RuntimeException("Menu not found with id: " + id);
+            throw new MenuNotFoundException(id);
         }
         
         List<Stock> stockEntries = stockRepository.findByMenuId(id);

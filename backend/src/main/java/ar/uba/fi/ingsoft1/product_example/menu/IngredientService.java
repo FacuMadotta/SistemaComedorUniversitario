@@ -1,6 +1,11 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
 import org.springframework.stereotype.Service;
+
+import ar.uba.fi.ingsoft1.product_example.common.exception.IngredientAlreadyExistsException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.IngredientNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.IngredientUsedInMenuException;
+
 import java.util.List;
 
 @Service
@@ -20,7 +25,7 @@ public class IngredientService {
 
     public Ingredient getIngredientById(Long id) {
         return ingredientRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Ingredient not found with id: " + id));
+                .orElseThrow(() -> new IngredientNotFoundException(id));
     }
 
     public List<Ingredient> searchIngredientsByName(String name) {
@@ -29,7 +34,7 @@ public class IngredientService {
 
     public Ingredient createIngredient(Ingredient ingredient) {
         if (ingredientRepository.existsByName(ingredient.getName())) {
-            throw new RuntimeException("Ingredient with name '" + ingredient.getName() + "' already exists");
+            throw new IngredientAlreadyExistsException(ingredient.getName());
         }
         return ingredientRepository.save(ingredient);
     }
@@ -39,7 +44,7 @@ public class IngredientService {
         
         if (!existing.getName().equals(updatedIngredient.getName()) && 
             ingredientRepository.existsByName(updatedIngredient.getName())) {
-            throw new RuntimeException("Ingredient with name '" + updatedIngredient.getName() + "' already exists");
+            throw new IngredientAlreadyExistsException(updatedIngredient.getName());
         }
         
         existing.setName(updatedIngredient.getName());
@@ -52,13 +57,12 @@ public class IngredientService {
 
     public void deleteIngredient(Long id) {
         if (!ingredientRepository.existsById(id)) {
-            throw new RuntimeException("Ingredient not found with id: " + id);
+            throw new IngredientNotFoundException(id);
         }
         
-        // Verificar si el ingrediente está siendo usado en menús
         List<Stock> stockEntries = stockRepository.findByIngredientId(id);
         if (!stockEntries.isEmpty()) {
-            throw new RuntimeException("Cannot delete ingredient. It is being used in " + stockEntries.size() + " menu(s). Remove it from menus first.");
+            throw new IngredientUsedInMenuException(id, stockEntries.size());
         }
         
         ingredientRepository.deleteById(id);
