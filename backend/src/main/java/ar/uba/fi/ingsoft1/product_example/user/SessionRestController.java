@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.EmailNotVerifiedException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.IncorrectCredentialsException;
+
 import java.util.Optional;
 
 @RestController
@@ -47,16 +50,16 @@ class SessionRestController {
         Optional<User> userOpt = userService.findByUsername(data.username());
         
         if (userOpt.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas.");
+            throw new IncorrectCredentialsException();
         }
         
         User user = userOpt.get();
 
         if (!user.isEmail_verified()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Debes verificar tu email.");
+            throw new EmailNotVerifiedException();
         }
-        
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas.");
+
+        throw new IncorrectCredentialsException();
     }
 
     @PutMapping(produces = "application/json")

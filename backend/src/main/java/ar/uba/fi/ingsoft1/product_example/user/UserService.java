@@ -134,7 +134,7 @@ class UserService implements UserDetailsService {
 
         String resetToken = UUID.randomUUID().toString();
         user.setPassword_reset_token(resetToken);
-        user.setPassword_reset_token_expiration(LocalDateTime.now().plusHours(1)); // Expira en 1 hora
+        user.setPassword_reset_token_expiration(LocalDateTime.now().plusHours(1));
 
         userRepository.save(user);
         

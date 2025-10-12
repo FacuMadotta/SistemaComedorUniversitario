@@ -11,7 +11,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
@@ -31,14 +30,8 @@ public class GlobalExceptionHandler {
         if (cause instanceof InvalidFormatException invalidFormatException) {
             String fieldName = getFieldName(invalidFormatException);
             Class<?> targetType = invalidFormatException.getTargetType();
-            
-            if (targetType.equals(Integer.class) || targetType.equals(int.class)) {
-                message = "El campo '" + fieldName + "' debe ser un número entero válido.";
-            } else if (targetType.equals(Double.class) || targetType.equals(double.class)) {
-                message = "El campo '" + fieldName + "' debe ser un número decimal válido.";
-            } else if (targetType.equals(Boolean.class) || targetType.equals(boolean.class)) {
-                message = "El campo '" + fieldName + "' debe ser true o false.";
-            }
+
+            message = "El campo '" + fieldName + "' debe ser un valor del tipo " + targetType.getSimpleName() + " válido.";
         }
         
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
@@ -48,10 +41,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidationExceptions(
             MethodArgumentNotValidException ex, WebRequest request) {
-        // Uso string builder para la funcion lambda posterior
         StringBuilder message = new StringBuilder("Errores de validación: ");
         
-        // Para cada error de campo, agrego el mensaje correspondiente
         ex.getBindingResult().getFieldErrors().forEach(error -> {
             message.append(error.getField())
                    .append(": ")
@@ -63,27 +54,6 @@ public class GlobalExceptionHandler {
                 .body(createErrorResponse(HttpStatus.BAD_REQUEST, message.toString(), request.getDescription(false)));
     }
 
-    @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, Object>> handleResponseStatusException(
-            ResponseStatusException ex, WebRequest request) {
-        String message;
-        
-        // Detectar errores específicos de autenticación
-        if (ex.getStatusCode() == HttpStatus.UNAUTHORIZED) {
-            // Analizar el mensaje para determinar el tipo de error
-            String reason = ex.getReason();
-            if (reason != null && reason.toLowerCase().contains("email")) {
-                message = "Debes verificar tu email antes de poder iniciar sesión. Revisa tu bandeja de entrada.";
-            } else {
-                message = "Credenciales incorrectas. Verifica tu email y contraseña.";
-            }
-        } else {
-            message = ex.getReason() != null ? ex.getReason() : "Error en la solicitud";
-        }
-        
-        return ResponseEntity.status(ex.getStatusCode())
-                .body(createErrorResponse(HttpStatus.valueOf(ex.getStatusCode().value()), message, request.getDescription(false)));
-    }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Map<String, Object>> handleAuthenticationException(
@@ -96,30 +66,10 @@ public class GlobalExceptionHandler {
             message = "Error de autenticación. " + ex.getMessage();
         }
         
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(createErrorResponse(HttpStatus.UNAUTHORIZED, message, request.getDescription(false)));
-    }
-
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<Map<String, Object>> handleIllegalStateException(
-            IllegalStateException ex, WebRequest request) {
-        String message;
-        
-        // Detectar errores específicos por el mensaje
-        String exMessage = ex.getMessage().toLowerCase();
-        if (exMessage.contains("email")) {
-            message = "Debes verificar tu email antes de poder iniciar sesión. Revisa tu bandeja de entrada y haz clic en el enlace de verificación.";
-        } else if (exMessage.contains("credenciales")) {
-            message = "Credenciales incorrectas. Verifica tu email y contraseña.";
-        } else {
-            message = "Error en el estado de la aplicación: " + ex.getMessage();
-        }
-        
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(createErrorResponse(HttpStatus.UNAUTHORIZED, message, request.getDescription(false)));
+        return makeResponseEntity(HttpStatus.UNAUTHORIZED, message, request);
     }
     
-    private Map<String, Object> createErrorResponse(HttpStatus status, String message, String path) {
+    private static Map<String, Object> createErrorResponse(HttpStatus status, String message, String path) {
         Map<String, Object> errorResponse = new LinkedHashMap<>();
         errorResponse.put("timestamp", OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
         errorResponse.put("status", status.value());
@@ -127,6 +77,11 @@ public class GlobalExceptionHandler {
         errorResponse.put("message", message);
         errorResponse.put("path", path.replace("uri=", ""));
         return errorResponse;
+    }
+
+    protected static ResponseEntity<Map<String, Object>> makeResponseEntity(HttpStatus status, String message, WebRequest request) {
+        return ResponseEntity.status(status)
+                .body(createErrorResponse(status, message, request.getDescription(false)));
     }
     
     private String getFieldName(InvalidFormatException ex) {
