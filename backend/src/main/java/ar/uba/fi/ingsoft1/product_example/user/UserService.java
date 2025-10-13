@@ -2,6 +2,9 @@ package ar.uba.fi.ingsoft1.product_example.user;
 
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.product_example.user.enums.PasswordResetRequestResult;
+import ar.uba.fi.ingsoft1.product_example.user.enums.PasswordResetResult;
+import ar.uba.fi.ingsoft1.product_example.user.enums.TokenValidationResult;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -113,12 +116,6 @@ class UserService implements UserDetailsService {
         return new TokenDTO(accessToken, refreshToken.value());
     }
 
-    public enum PasswordResetRequestResult {
-        SUCCESS,
-        USER_NOT_FOUND,
-        EMAIL_NOT_VERIFIED
-    }
-
     public PasswordResetRequestResult requestPasswordReset(String email) {
         Optional<User> userOpt = userRepository.findByUsername(email);
         
@@ -145,13 +142,6 @@ class UserService implements UserDetailsService {
         return userRepository.findByPasswordResetToken(token);
     }
 
-    public enum TokenValidationResult {
-        VALID,
-        INVALID_TOKEN,
-        EXPIRED_TOKEN,
-        EMAIL_NOT_VERIFIED
-    }
-
     public TokenValidationResult validatePasswordResetToken(String token) {
         Optional<User> userOpt = findByPasswordResetToken(token);
         
@@ -170,13 +160,6 @@ class UserService implements UserDetailsService {
         }
         
         return TokenValidationResult.VALID;
-    }
-
-    public enum PasswordResetResult {
-        SUCCESS,
-        INVALID_TOKEN,
-        EXPIRED_TOKEN,
-        EMAIL_NOT_VERIFIED
     }
 
     public PasswordResetResult resetPassword(String token, String newPassword) {

@@ -1,5 +1,8 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -23,7 +26,8 @@ public class Stock {
     private Ingredient ingredient;
 
     @ManyToOne
-    @JoinColumn(name = "menu_id", nullable = false)
+    @JoinColumn(name = "menu_id", nullable = false, foreignKey = @ForeignKey(name = "fk_stock_menu"))
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Menu menu;
 
     @Column(nullable = false)

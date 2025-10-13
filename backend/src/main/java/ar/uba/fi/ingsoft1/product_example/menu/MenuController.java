@@ -28,11 +28,11 @@ import org.springframework.web.bind.annotation.PutMapping;
 public class MenuController {
 
     private final MenuService menuService;
-    private final StockService stockService;
+    private final MenuIngredientService menuIngredientService;
 
-    public MenuController(MenuService menuService, StockService stockService) {
+    public MenuController(MenuService menuService, MenuIngredientService menuIngredientService) {
         this.menuService = menuService;
-        this.stockService = stockService;
+        this.menuIngredientService = menuIngredientService;
     }
 
     @GetMapping
@@ -76,60 +76,8 @@ public class MenuController {
     @ResponseStatus(HttpStatus.CREATED)
     public MenuWithIngredientsResponse createMenuWithIngredients(@RequestBody CreateMenuWithIngredientsRequest request) {
 
-        Menu createdMenu = menuService.createMenu(request.getMenu());
-        
-        // Agregar ingredientes
-        List<Stock> stockEntries = new java.util.ArrayList<>();
-        if (request.getIngredients() != null && !request.getIngredients().isEmpty()) {
-            for (MenuIngredientRequest ingredient : request.getIngredients()) {
-                Stock stock = stockService.addIngredientToMenu(
-                    createdMenu.getId(), 
-                    ingredient.getIngredientId(), 
-                    ingredient.getQuantityNeeded()
-                );
-                stockEntries.add(stock);
-            }
-        }
-        
-        return new MenuWithIngredientsResponse(createdMenu, stockEntries);
+        return menuIngredientService.createMenuWithIngredients(request);
     }
 
-    // DTOs para crear menú con ingredientes
-    public static class CreateMenuWithIngredientsRequest {
-        private Menu menu;
-        private List<MenuIngredientRequest> ingredients;
 
-        public Menu getMenu() { return menu; }
-        public void setMenu(Menu menu) { this.menu = menu; }
-        
-        public List<MenuIngredientRequest> getIngredients() { return ingredients; }
-        public void setIngredients(List<MenuIngredientRequest> ingredients) { this.ingredients = ingredients; }
-    }
-
-    public static class MenuIngredientRequest {
-        private Long ingredientId;
-        private Long quantityNeeded;
-
-        public Long getIngredientId() { return ingredientId; }
-        public void setIngredientId(Long ingredientId) { this.ingredientId = ingredientId; }
-        
-        public Long getQuantityNeeded() { return quantityNeeded; }
-        public void setQuantityNeeded(Long quantityNeeded) { this.quantityNeeded = quantityNeeded; }
-    }
-
-    public static class MenuWithIngredientsResponse {
-        private Menu menu;
-        private List<Stock> ingredients;
-
-        public MenuWithIngredientsResponse(Menu menu, List<Stock> ingredients) {
-            this.menu = menu;
-            this.ingredients = ingredients;
-        }
-
-        public Menu getMenu() { return menu; }
-        public void setMenu(Menu menu) { this.menu = menu; }
-        
-        public List<Stock> getIngredients() { return ingredients; }
-        public void setIngredients(List<Stock> ingredients) { this.ingredients = ingredients; }
-    }
 }

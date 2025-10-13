@@ -94,7 +94,6 @@ class MenuServiceTest {
         menuService.deleteMenu(1L);
         
         verify(menuRepository, times(1)).existsById(1L);
-        verify(stockRepository, times(1)).findByMenuId(1L);
         verify(menuRepository, times(1)).deleteById(1L);
     }
 }

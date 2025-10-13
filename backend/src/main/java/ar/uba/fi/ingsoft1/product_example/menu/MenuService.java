@@ -9,11 +9,9 @@ import java.util.List;
 @Service
 public class MenuService {
     private final MenuRepository menuRepository;
-    private final StockRepository stockRepository;
 
-    public MenuService(MenuRepository menuRepository, StockRepository stockRepository) {
+    public MenuService(MenuRepository menuRepository) {
         this.menuRepository = menuRepository;
-        this.stockRepository = stockRepository;
     }
 
     public List<Menu> getAllMenus() {
@@ -51,11 +49,7 @@ public class MenuService {
             throw new MenuNotFoundException(id);
         }
         
-        List<Stock> stockEntries = stockRepository.findByMenuId(id);
-        if (!stockEntries.isEmpty()) {
-            stockRepository.deleteAll(stockEntries);
-        }
-        
         menuRepository.deleteById(id);
     }
+
 }

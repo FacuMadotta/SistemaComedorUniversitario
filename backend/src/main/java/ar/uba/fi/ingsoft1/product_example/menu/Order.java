@@ -4,7 +4,9 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalTime;
@@ -15,6 +17,8 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Getter
+@Setter
 public class Order {
 
     @Id
@@ -26,7 +30,7 @@ public class Order {
     private Menu menu;
 
     @Column(nullable = false)
-    private String status = "Orden Tomada"; // Orden Tomada / Preparando / Para Retirar / Entregado
+    private OrderStatus status = OrderStatus.ORDEN_TOMADA;
 
     @Column(nullable = false)
     private BigDecimal price;

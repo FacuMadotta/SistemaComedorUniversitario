@@ -47,11 +47,14 @@ public class IngredientController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Update an existing ingredient and get affected menus")
-    public IngredientUpdateResponse updateIngredient(@PathVariable Long id, @RequestBody Ingredient ingredient) {
+    public IngredientUpdateResponseDTO updateIngredient(@PathVariable Long id, @RequestBody Ingredient ingredient) {
         Ingredient updatedIngredient = ingredientService.updateIngredient(id, ingredient);
         List<Stock> affectedMenus = stockService.getStockByIngredientId(id);
-        
-        return new IngredientUpdateResponse(updatedIngredient, affectedMenus);
+
+        return IngredientUpdateResponseDTO.builder()
+                .ingredient(updatedIngredient)
+                .affectedMenus(affectedMenus)
+                .build();
     }
 
     @DeleteMapping("/{id}")
@@ -59,22 +62,5 @@ public class IngredientController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteIngredient(@PathVariable Long id) {
         ingredientService.deleteIngredient(id);
-    }
-
-    // DTO para respuesta de actualización
-    public static class IngredientUpdateResponse {
-        private Ingredient ingredient;
-        private List<Stock> affectedMenus;
-
-        public IngredientUpdateResponse(Ingredient ingredient, List<Stock> affectedMenus) {
-            this.ingredient = ingredient;
-            this.affectedMenus = affectedMenus;
-        }
-
-        public Ingredient getIngredient() { return ingredient; }
-        public void setIngredient(Ingredient ingredient) { this.ingredient = ingredient; }
-        
-        public List<Stock> getAffectedMenus() { return affectedMenus; }
-        public void setAffectedMenus(List<Stock> affectedMenus) { this.affectedMenus = affectedMenus; }
     }
 }
