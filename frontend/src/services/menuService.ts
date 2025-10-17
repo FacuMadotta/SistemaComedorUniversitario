@@ -88,3 +88,29 @@ export function useIngredientCreate() {
   });
 }
 
+export function useMenuCreateWithIngredients() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useMutation({
+    mutationFn: async (payload: { menu: Omit<Menu, "id">; ingredients: { ingredientId: number; quantityNeeded: number }[] }) => {
+      const response = await fetch(`${BASE_API_URL}/menu/with-ingredients`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+        body: JSON.stringify({
+          menu: payload.menu,
+          ingredients: payload.ingredients.map((i) => ({
+            ingredientId: i.ingredientId,
+            quantityNeeded: i.quantityNeeded,
+          })),
+        }),
+      });
+
+      return handleResponse(response, (json) => json as { menu: Menu; ingredients: Array<{ id: number; ingredient: Ingredient; quantity: number }> });
+    },
+  });
+}
+

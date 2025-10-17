@@ -9,19 +9,34 @@ import org.springframework.stereotype.Service;
 public class MenuIngredientService {
     private final MenuService menuService;
     private final StockService stockService;
+    private final IngredientService ingredientService;
 
-    public MenuIngredientService(MenuService menuService, StockService stockService) {
+    public MenuIngredientService(MenuService menuService, StockService stockService, IngredientService ingredientService) {
         this.menuService = menuService;
         this.stockService = stockService;
+        this.ingredientService = ingredientService;
     }
 
     public MenuWithIngredientsResponse createMenuWithIngredients(CreateMenuWithIngredientsRequest request) {
+        // Validar que todos los ingredientes existan antes de crear el menú
+        validateIngredientsExist(request.getIngredients());
+        
         Menu createdMenu = menuService.createMenu(request.getMenu());
         List<Stock> stockEntries = new ArrayList<>();
         for (MenuIngredientRequest ingredient : request.getIngredients()) {
             stockEntries.add(stockService.addIngredientToMenu(
                 createdMenu.getId(), ingredient.getIngredientId(), ingredient.getQuantityNeeded()));
         }
-        return new MenuWithIngredientsResponse(createdMenu, stockEntries);
+        return MenuWithIngredientsResponse.builder()
+                .menu(createdMenu)
+                .ingredients(stockEntries)
+                .build();
+    }
+
+    private void validateIngredientsExist(List<MenuIngredientRequest> ingredients) {
+        for (MenuIngredientRequest ingredient : ingredients) {
+            // Esto lanzará IngredientNotFoundException si el ingrediente no existe
+            ingredientService.getIngredientById(ingredient.getIngredientId());
+        }
     }
 }

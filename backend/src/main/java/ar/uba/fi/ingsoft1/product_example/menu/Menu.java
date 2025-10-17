@@ -40,8 +40,7 @@ public class Menu {
     @Column(nullable = false)
     private boolean disponibility;
 
-
     public boolean hasStock(){
         return this.disponibility;
     }
-}
+} 

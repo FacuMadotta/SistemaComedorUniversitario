@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useMenuCreate } from "@/services/menuService";
+import React, { useState } from "react";
+import { useMenuCreate, useIngredientList, useMenuCreateWithIngredients } from "@/services/menuService";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function MenuForm() {
@@ -12,6 +12,13 @@ export default function MenuForm() {
     price: "",
     disponibility: true,
   });
+
+  const [ingredientRows, setIngredientRows] = useState<Array<{ ingredientId: number | null; quantityNeeded: string }>>([]);
+
+  const [createdResult, setCreatedResult] = useState<null | any>(null);
+
+  const ingredientQuery = useIngredientList();
+  const createWithIngredients = useMenuCreateWithIngredients();
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -32,29 +39,57 @@ export default function MenuForm() {
   };
 
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    mutation.mutate({
-      name: formData.name,
-      description: formData.description,
-      price: Number(formData.price),
-      disponibility: formData.disponibility,
-    }, {
-      onSuccess: () => {
+    // If there are ingredients, call the with-ingredients endpoint
+    const ingredientsPayload = ingredientRows
+      .filter((r) => r.ingredientId !== null)
+      .map((r) => ({ ingredientId: Number(r.ingredientId), quantityNeeded: Number(r.quantityNeeded) } as { ingredientId: number; quantityNeeded: number }));
+
+    const payload = {
+      menu: {
+        name: formData.name,
+        description: formData.description,
+        price: Number(formData.price),
+        disponibility: formData.disponibility,
+      },
+      ingredients: ingredientsPayload,
+    };
+
+    const action = ingredientsPayload.length > 0 ? createWithIngredients : mutation;
+
+    action.mutate(payload as any, {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onSuccess: (res: any) => {
         queryClient.invalidateQueries({ queryKey: ["menus"] });
-        setFormData({
-          name: "",
-          description: "",
-          price: "",
-          disponibility: true
-        });
+        setFormData({ name: "", description: "", price: "", disponibility: true });
+        setIngredientRows([]);
+        setCreatedResult(res);
         alert("Menú creado correctamente ✅");
       },
-      onError: (error) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onError: (error: any) => {
         console.error(error);
         alert("Error al crear el menú ❌");
       },
     });
+  };
+
+  const addIngredientRow = () => {
+    setIngredientRows([...ingredientRows, { ingredientId: null, quantityNeeded: "1" }]);
+  };
+
+  const updateIngredientRow = (index: number, key: string, value: any) => {
+    const copy = [...ingredientRows];
+    // @ts-ignore
+    copy[index][key] = value;
+    setIngredientRows(copy);
+  };
+
+  const removeIngredientRow = (index: number) => {
+    const copy = [...ingredientRows];
+    copy.splice(index, 1);
+    setIngredientRows(copy);
   };
 
   return (
@@ -71,6 +106,49 @@ export default function MenuForm() {
           required
         />
       </div>
+
+      <div style={{ marginTop: 12 }}>
+        <h4>Ingredientes requeridos</h4>
+        {ingredientQuery.isLoading && <div>Cargando ingredientes...</div>}
+        {ingredientQuery.isError && <div>Error cargando ingredientes</div>}
+        {ingredientRows.map((row, idx) => (
+          <div key={idx} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+            <select
+              value={row.ingredientId ?? ""}
+              onChange={(e) => updateIngredientRow(idx, "ingredientId", e.target.value ? Number(e.target.value) : null)}
+            >
+              <option value="">-- seleccionar --</option>
+              {ingredientQuery.data?.map((ing) => (
+                <option key={ing.id} value={ing.id}>{ing.name} (stock: {ing.quantity})</option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min={1}
+              value={row.quantityNeeded}
+              onChange={(e) => updateIngredientRow(idx, "quantityNeeded", e.target.value)}
+              style={{ width: 100 }}
+            />
+            <button type="button" onClick={() => removeIngredientRow(idx)}>Eliminar</button>
+          </div>
+        ))}
+        <button type="button" onClick={addIngredientRow}>Agregar ingrediente</button>
+      </div>
+
+      {createdResult && (
+        <div style={{ marginTop: 16, border: "1px solid #ccc", padding: 8 }}>
+          <h4>Resultado</h4>
+          <div>Menú: {createdResult.menu?.name}</div>
+          <div>
+            Ingredientes:
+            <ul>
+              {createdResult.ingredients?.map((s: any) => (
+                <li key={s.id}>{s.ingredient.name} — cantidad requerida: {s.quantity}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
 
       <div>
         <label>Descripción: </label>
