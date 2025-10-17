@@ -2,6 +2,12 @@ import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMenuList, useMenuCreate, useIngredientList, useMenuCreateWithIngredients } from "@/services/menuService";
 import { useIsAdmin } from "@/services/AuthUtils";
+import { Menu, Stock } from "@/models/Menu";
+
+interface MenuCreatedResponse {
+  menu: Menu;
+  ingredients: Stock[];
+}
 
 export default function SimpleMenuScreen() {
   const queryClient = useQueryClient();
@@ -15,7 +21,7 @@ export default function SimpleMenuScreen() {
   });
 
   const [ingredientRows, setIngredientRows] = useState<Array<{ ingredientId: number | null; quantityNeeded: string }>>([]);
-  const [createdResult, setCreatedResult] = useState<null | any>(null);
+  const [createdResult, setCreatedResult] = useState<MenuCreatedResponse | null>(null);
 
   const { data: menus, isLoading, error } = useMenuList();
   const ingredientQuery = useIngredientList();
@@ -59,9 +65,8 @@ export default function SimpleMenuScreen() {
 
       console.log("Enviando payload con ingredientes:", payload);
 
-      createWithIngredients.mutate(payload as any, {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        onSuccess: (res: any) => {
+      createWithIngredients.mutate(payload, {
+        onSuccess: (res: MenuCreatedResponse) => {
           console.log("Respuesta exitosa:", res);
           queryClient.invalidateQueries({ queryKey: ["menus"] });
           setFormData({ name: "", description: "", price: "", disponibility: true });
@@ -69,8 +74,7 @@ export default function SimpleMenuScreen() {
           setCreatedResult(res);
           alert("Menú creado correctamente con ingredientes ✅");
         },
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        onError: (error: any) => {
+        onError: (error: Error) => {
           console.error("Error completo:", error);
           alert("Error al crear el menú ❌");
         },
@@ -80,15 +84,15 @@ export default function SimpleMenuScreen() {
       
       // Crear menú sin ingredientes
       createMutation.mutate(menuData, {
-        onSuccess: () => {
+        onSuccess: (res: Menu) => {
           console.log("Menú sin ingredientes creado exitosamente");
           queryClient.invalidateQueries({ queryKey: ["menus"] });
           setFormData({ name: "", description: "", price: "", disponibility: true });
-          setCreatedResult(null);
+          // Convertir Menu a MenuCreatedResponse para consistencia
+          setCreatedResult({ menu: res, ingredients: [] });
           alert("Menú creado correctamente ✅");
         },
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        onError: (error: any) => {
+        onError: (error: Error) => {
           console.error(error);
           alert("Error al crear el menú ❌");
         },
@@ -101,10 +105,13 @@ export default function SimpleMenuScreen() {
     setIngredientRows([...ingredientRows, { ingredientId: null, quantityNeeded: "1" }]);
   };
 
-  const updateIngredientRow = (index: number, key: string, value: any) => {
+  const updateIngredientRow = (index: number, key: string, value: number | string | null) => {
     const copy = [...ingredientRows];
-    // @ts-ignore
-    copy[index][key] = value;
+    if (key === 'ingredientId') {
+      copy[index].ingredientId = value as number | null;
+    } else if (key === 'quantityNeeded') {
+      copy[index].quantityNeeded = value as string;
+    }
     setIngredientRows(copy);
   };
 
@@ -324,7 +331,7 @@ export default function SimpleMenuScreen() {
                 <>
                   <strong>Ingredientes:</strong>
                   <ul style={{ marginTop: "0.5rem", marginLeft: "1rem" }}>
-                    {createdResult.ingredients.map((s: any) => (
+                    {createdResult.ingredients.map((s: Stock) => (
                       <li key={s.id}>
                         {s.ingredient.name} — cantidad requerida: {s.quantity}
                       </li>
