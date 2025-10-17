@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIngredientList, useIngredientCreate } from "@/services/menuService";
+import "../styles/CenteredForm.css";
 
 export default function SimpleIngredientScreen() {
   const queryClient = useQueryClient();
@@ -43,21 +44,15 @@ export default function SimpleIngredientScreen() {
   if (error) return <p style={{ color: "red" }}>Error al cargar los ingredientes.</p>;
 
   return (
-    <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
-      <h1 style={{ color: "#ffffffff", marginBottom: "2rem" }}>Gestión de Ingredientes</h1>
+    <div className="centered-screen">
+      <h1 className="screen-title">Gestión de Ingredientes</h1>
 
       {/* Formulario de creación */}
-      <div style={{ 
-        backgroundColor: "#f8f9fa", 
-        padding: "1.5rem", 
-        borderRadius: "8px", 
-        marginBottom: "2rem",
-        border: "1px solid #dee2e6"
-      }}>
-        <h2 style={{ color: "#333", marginBottom: "1rem" }}>Crear Nuevo Ingrediente</h2>
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: "1rem" }}>
-            <label style={{ display: "block", marginBottom: "0.5rem", color: "#333", fontWeight: "bold" }}>
+      <div className="form-container">
+        <h2 className="form-title">Crear Nuevo Ingrediente</h2>
+        <form onSubmit={handleSubmit} className="centered-form">
+          <div className="form-group">
+            <label className="form-label">
               Nombre:
             </label>
             <input
@@ -66,18 +61,13 @@ export default function SimpleIngredientScreen() {
               value={formData.name}
               onChange={handleChange}
               required
-              style={{ 
-                width: "100%", 
-                padding: "0.75rem", 
-                borderRadius: "4px", 
-                border: "1px solid #ccc",
-                fontSize: "1rem"
-              }}
+              className="form-input"
+              placeholder="Ej: Tomate, Lechuga, Carne..."
             />
           </div>
 
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label style={{ display: "block", marginBottom: "0.5rem", color: "#333", fontWeight: "bold" }}>
+          <div className="form-group">
+            <label className="form-label">
               Cantidad disponible:
             </label>
             <input
@@ -87,57 +77,37 @@ export default function SimpleIngredientScreen() {
               onChange={handleChange}
               required
               min="0"
-              style={{ 
-                width: "100%", 
-                padding: "0.75rem", 
-                borderRadius: "4px", 
-                border: "1px solid #ccc",
-                fontSize: "1rem"
-              }}
+              className="form-input-price"
+              placeholder="0"
             />
           </div>
 
-          <button 
-            type="submit" 
-            disabled={createMutation.isPending}
-            style={{ 
-              backgroundColor: createMutation.isPending ? "#6c757d" : "#28a745",
-              color: "white",
-              padding: "0.75rem 2rem",
-              border: "none",
-              borderRadius: "4px",
-              fontSize: "1rem",
-              cursor: createMutation.isPending ? "not-allowed" : "pointer",
-              fontWeight: "bold"
-            }}
-          >
-            {createMutation.isPending ? "Creando..." : "Crear Ingrediente"}
-          </button>
+          <div className="button-container">
+            <button 
+              type="submit" 
+              disabled={createMutation.isPending}
+              className="primary-button"
+              style={{ backgroundColor: createMutation.isPending ? "#6c757d" : "#28a745" }}
+            >
+              {createMutation.isPending ? "Creando..." : "Crear Ingrediente"}
+            </button>
+          </div>
         </form>
       </div>
 
       {/* Lista de ingredientes */}
-      <div>
-        <h2 style={{ color: "#333", marginBottom: "1rem" }}>Lista de Ingredientes</h2>
+      <div className="grid-container">
+        <h2 className="grid-title">Lista de Ingredientes</h2>
         {ingredients && ingredients.length > 0 ? (
-          <div style={{ display: "grid", gap: "1rem" }}>
+          <div className="items-grid">
             {ingredients.map((ingredient) => (
-              <div 
-                key={ingredient.id} 
-                style={{ 
-                  backgroundColor: "white",
-                  padding: "1.5rem", 
-                  borderRadius: "8px",
-                  border: "1px solid #dee2e6",
-                  boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
-                }}
-              >
-                <h3 style={{ margin: "0 0 0.5rem 0", color: "#333" }}>
+              <div key={ingredient.id} className="grid-item">
+                <h3 className="item-title">
                   {ingredient.name}
                   {ingredient.quantity === 0 && (
                     <span style={{ 
                       color: "#dc3545", 
-                      fontSize: "0.8em", 
+                      fontSize: "0.7em", 
                       marginLeft: "0.5rem",
                       fontWeight: "normal"
                     }}>
@@ -146,28 +116,33 @@ export default function SimpleIngredientScreen() {
                   )}
                 </h3>
                 
-                <p style={{ 
-                  margin: "0", 
-                  fontWeight: "bold", 
-                  color: ingredient.quantity > 0 ? "#28a745" : "#dc3545",
-                  fontSize: "1.1em"
-                }}>
-                  Cantidad: {ingredient.quantity} unidades
-                </p>
+                <div className="item-info">
+                  <span className="item-info-label">Cantidad disponible:</span>
+                  <span 
+                    className="item-info-value"
+                    style={{ 
+                      color: ingredient.quantity > 0 ? "#28a745" : "#dc3545",
+                      fontWeight: "bold"
+                    }}
+                  >
+                    {ingredient.quantity} unidades
+                  </span>
+                </div>
+                
+                <div style={{ textAlign: "center", marginTop: "1rem" }}>
+                  {ingredient.quantity > 0 ? (
+                    <span className="availability-badge availability-available">En Stock</span>
+                  ) : (
+                    <span className="availability-badge availability-unavailable">Sin Stock</span>
+                  )}
+                </div>
               </div>
             ))}
           </div>
         ) : (
-          <p style={{ 
-            color: "#666", 
-            textAlign: "center", 
-            padding: "2rem",
-            backgroundColor: "white",
-            borderRadius: "8px",
-            border: "1px solid #dee2e6"
-          }}>
+          <div className="no-items-message">
             No hay ingredientes registrados. ¡Crea el primero!
-          </p>
+          </div>
         )}
       </div>
     </div>

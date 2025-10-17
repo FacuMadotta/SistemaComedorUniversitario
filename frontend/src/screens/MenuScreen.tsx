@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMenuList, useMenuCreate, useIngredientList, useMenuCreateWithIngredients } from "@/services/menuService";
 import { useIsAdmin } from "@/services/AuthUtils";
 import { Menu, Stock } from "@/models/Menu";
+import "../styles/CenteredForm.css";
 
 interface MenuCreatedResponse {
   menu: Menu;
@@ -125,22 +126,16 @@ export default function SimpleMenuScreen() {
   if (error) return <p style={{ color: "red" }}>Error al cargar los menús.</p>;
 
   return (
-    <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
-      <h1 style={{ color: "#ffffffff", marginBottom: "2rem" }}>Gestión de Menús</h1>
+    <div className="centered-screen">
+      <h1 className="screen-title">Gestión de Menús</h1>
 
       {/* Formulario de creación - Solo para admins */}
       {isAdmin ? (
-        <div style={{ 
-          backgroundColor: "#f8f9fa", 
-          padding: "1.5rem", 
-          borderRadius: "8px", 
-          marginBottom: "2rem",
-          border: "1px solid #dee2e6"
-        }}>
-          <h2 style={{ color: "#333", marginBottom: "1rem" }}>Crear Nuevo Menú</h2>
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: "1rem" }}>
-            <label style={{ display: "block", marginBottom: "0.5rem", color: "#333", fontWeight: "bold" }}>
+        <div className="form-container">
+          <h2 className="form-title">Crear Nuevo Menú</h2>
+        <form onSubmit={handleSubmit} className="centered-form">
+          <div className="form-group">
+            <label className="form-label">
               Nombre:
             </label>
             <input
@@ -149,38 +144,24 @@ export default function SimpleMenuScreen() {
               value={formData.name}
               onChange={handleChange}
               required
-              style={{ 
-                width: "100%", 
-                padding: "0.75rem", 
-                borderRadius: "4px", 
-                border: "1px solid #ccc",
-                fontSize: "1rem"
-              }}
+              className="form-input"
             />
           </div>
 
-          <div style={{ marginBottom: "1rem" }}>
-            <label style={{ display: "block", marginBottom: "0.5rem", color: "#333", fontWeight: "bold" }}>
+          <div className="form-group">
+            <label className="form-label">
               Descripción:
             </label>
             <textarea
               name="description"
               value={formData.description}
               onChange={handleChange}
-              style={{ 
-                width: "100%", 
-                padding: "0.75rem", 
-                borderRadius: "4px", 
-                border: "1px solid #ccc",
-                fontSize: "1rem",
-                minHeight: "80px",
-                resize: "vertical"
-              }}
+              className="form-textarea"
             />
           </div>
 
-          <div style={{ marginBottom: "1rem" }}>
-            <label style={{ display: "block", marginBottom: "0.5rem", color: "#333", fontWeight: "bold" }}>
+          <div className="form-group">
+            <label className="form-label">
               Precio:
             </label>
             <input
@@ -191,53 +172,34 @@ export default function SimpleMenuScreen() {
               required
               min="0"
               step="1"
-              style={{ 
-                width: "100%", 
-                padding: "0.75rem", 
-                borderRadius: "4px", 
-                border: "1px solid #ccc",
-                fontSize: "1rem"
-              }}
+              className="form-input-price"
             />
           </div>
 
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label style={{ display: "flex", alignItems: "center", color: "#333", fontWeight: "bold" }}>
+          <div className="checkbox-container">
+            <label className="checkbox-label">
               <input
                 type="checkbox"
                 name="disponibility"
                 checked={formData.disponibility}
                 onChange={handleChange}
-                style={{ marginRight: "0.5rem" }}
+                className="form-checkbox"
               />
               Disponible
             </label>
           </div>
 
           {/* Sección de ingredientes */}
-          <div style={{ marginBottom: "1.5rem" }}>
-            <h4 style={{ color: "#333", marginBottom: "1rem" }}>Ingredientes requeridos</h4>
-            {ingredientQuery.isLoading && <div style={{ color: "#666" }}>Cargando ingredientes...</div>}
-            {ingredientQuery.isError && <div style={{ color: "#dc3545" }}>Error cargando ingredientes</div>}
+          <div className="dynamic-section">
+            <h4 className="dynamic-section-title">Ingredientes requeridos</h4>
+            {ingredientQuery.isLoading && <div className="loading-message">Cargando ingredientes...</div>}
+            {ingredientQuery.isError && <div className="error-message">Error cargando ingredientes</div>}
             {ingredientRows.map((row, idx) => (
-              <div key={idx} style={{ 
-                display: "flex", 
-                gap: "8px", 
-                marginBottom: "8px", 
-                alignItems: "center",
-                padding: "8px",
-                backgroundColor: "#f8f9fa",
-                borderRadius: "4px"
-              }}>
+              <div key={idx} className="dynamic-row">
                 <select
                   value={row.ingredientId ?? ""}
                   onChange={(e) => updateIngredientRow(idx, "ingredientId", e.target.value ? Number(e.target.value) : null)}
-                  style={{
-                    flex: "2",
-                    padding: "8px",
-                    borderRadius: "4px",
-                    border: "1px solid #ccc"
-                  }}
+                  className="dynamic-select"
                 >
                   <option value="">-- Seleccionar ingrediente --</option>
                   {ingredientQuery.data?.map((ing) => (
@@ -252,24 +214,12 @@ export default function SimpleMenuScreen() {
                   value={row.quantityNeeded}
                   onChange={(e) => updateIngredientRow(idx, "quantityNeeded", e.target.value)}
                   placeholder="Cantidad"
-                  style={{ 
-                    width: "100px",
-                    padding: "8px",
-                    borderRadius: "4px",
-                    border: "1px solid #ccc"
-                  }}
+                  className="dynamic-input"
                 />
                 <button 
                   type="button" 
                   onClick={() => removeIngredientRow(idx)}
-                  style={{
-                    backgroundColor: "#dc3545",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "4px",
-                    padding: "8px 12px",
-                    cursor: "pointer"
-                  }}
+                  className="danger-button"
                 >
                   Eliminar
                 </button>
@@ -278,51 +228,30 @@ export default function SimpleMenuScreen() {
             <button 
               type="button" 
               onClick={addIngredientRow}
-              style={{
-                backgroundColor: "#28a745",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
-                padding: "8px 16px",
-                cursor: "pointer",
-                marginTop: "8px"
-              }}
+              className="secondary-button"
             >
               + Agregar ingrediente
             </button>
           </div>
 
-          <button 
-            type="submit" 
-            disabled={createMutation.isPending}
-            style={{ 
-              backgroundColor: createMutation.isPending ? "#6c757d" : "#007bff",
-              color: "white",
-              padding: "0.75rem 2rem",
-              border: "none",
-              borderRadius: "4px",
-              fontSize: "1rem",
-              cursor: createMutation.isPending ? "not-allowed" : "pointer",
-              fontWeight: "bold"
-            }}
-          >
-            {createMutation.isPending ? "Creando..." : "Crear Menú"}
-          </button>
+          <div className="button-container">
+            <button 
+              type="submit" 
+              disabled={createMutation.isPending}
+              className="primary-button"
+            >
+              {createMutation.isPending ? "Creando..." : "Crear Menú"}
+            </button>
+          </div>
         </form>
 
         {/* Mostrar resultado si se creó un menú con ingredientes */}
         {createdResult && (
-          <div style={{ 
-            backgroundColor: "#d4edda", 
-            padding: "1.5rem", 
-            borderRadius: "8px", 
-            marginTop: "1rem",
-            border: "1px solid #c3e6cb"
-          }}>
-            <h4 style={{ color: "#155724", marginTop: "0", marginBottom: "1rem" }}>
+          <div className="success-container">
+            <h4 className="success-title">
               ✅ Menú creado exitosamente
             </h4>
-            <div style={{ color: "#155724" }}>
+            <div className="success-content">
               <strong>Menú:</strong> {createdResult.menu?.name}
               <br />
               <strong>Precio:</strong> ${createdResult.menu?.price}
@@ -330,7 +259,7 @@ export default function SimpleMenuScreen() {
               {createdResult.ingredients && createdResult.ingredients.length > 0 && (
                 <>
                   <strong>Ingredientes:</strong>
-                  <ul style={{ marginTop: "0.5rem", marginLeft: "1rem" }}>
+                  <ul className="success-list">
                     {createdResult.ingredients.map((s: Stock) => (
                       <li key={s.id}>
                         {s.ingredient.name} — cantidad requerida: {s.quantity}
@@ -344,15 +273,8 @@ export default function SimpleMenuScreen() {
         )}
         </div>
       ) : (
-        <div style={{ 
-          backgroundColor: "#fff3cd", 
-          padding: "1.5rem", 
-          borderRadius: "8px", 
-          marginBottom: "2rem",
-          border: "1px solid #ffeaa7",
-          textAlign: "center"
-        }}>
-          <p style={{ color: "#856404", margin: "0", fontWeight: "bold" }}>
+        <div className="warning-container">
+          <p className="warning-text">
             ⚠️ Solo los administradores pueden crear menús
           </p>
         </div>

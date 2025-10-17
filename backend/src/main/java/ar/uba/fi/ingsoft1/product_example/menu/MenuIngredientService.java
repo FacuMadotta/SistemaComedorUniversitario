@@ -18,8 +18,8 @@ public class MenuIngredientService {
     }
 
     public MenuWithIngredientsResponse createMenuWithIngredients(CreateMenuWithIngredientsRequest request) {
-        // Validar que todos los ingredientes existan antes de crear el menú
-        validateIngredientsExist(request.getIngredients());
+        // Validar que todos los ingredientes existan y tengan suficiente cantidad disponible
+        validateIngredientsAvailability(request.getIngredients());
         
         Menu createdMenu = menuService.createMenu(request.getMenu());
         List<StockDTO> stockEntries = new ArrayList<>();
@@ -34,10 +34,17 @@ public class MenuIngredientService {
                 .build();
     }
 
-    private void validateIngredientsExist(List<MenuIngredientRequest> ingredients) {
+    private void validateIngredientsAvailability(List<MenuIngredientRequest> ingredients) {
         for (MenuIngredientRequest ingredient : ingredients) {
-            // Esto lanzará IngredientNotFoundException si el ingrediente no existe
-            ingredientService.getIngredientById(ingredient.getIngredientId());
+            // Verificar que el ingrediente existe y obtener sus datos
+            Ingredient existingIngredient = ingredientService.getIngredientById(ingredient.getIngredientId());
+            
+            // Verificar que hay suficiente cantidad disponible
+            if (existingIngredient.getQuantity() < ingredient.getQuantityNeeded()) {
+                throw new RuntimeException("No hay suficiente cantidad del ingrediente '" + 
+                    existingIngredient.getName() + "'. Disponible: " + existingIngredient.getQuantity() + 
+                    ", Requerido: " + ingredient.getQuantityNeeded());
+            }
         }
     }
 }
