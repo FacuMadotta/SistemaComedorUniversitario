@@ -22,13 +22,14 @@ public class MenuIngredientService {
         validateIngredientsExist(request.getIngredients());
         
         Menu createdMenu = menuService.createMenu(request.getMenu());
-        List<Stock> stockEntries = new ArrayList<>();
+        List<StockDTO> stockEntries = new ArrayList<>();
         for (MenuIngredientRequest ingredient : request.getIngredients()) {
-            stockEntries.add(stockService.addIngredientToMenu(
-                createdMenu.getId(), ingredient.getIngredientId(), ingredient.getQuantityNeeded()));
+            Stock stock = stockService.addIngredientToMenu(
+                createdMenu.getId(), ingredient.getIngredientId(), ingredient.getQuantityNeeded());
+            stockEntries.add(StockDTO.fromEntity(stock));
         }
         return MenuWithIngredientsResponse.builder()
-                .menu(createdMenu)
+                .menu(MenuDTO.fromEntity(createdMenu))
                 .ingredients(stockEntries)
                 .build();
     }

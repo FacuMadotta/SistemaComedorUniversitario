@@ -47,6 +47,9 @@ export default function SimpleMenuScreen() {
       disponibility: formData.disponibility,
     };
 
+    console.log("Datos del menú:", menuData);
+    console.log("Ingredientes:", ingredientsPayload);
+
     // Si hay ingredientes, usar el endpoint con ingredientes
     if (ingredientsPayload.length > 0) {
       const payload = {
@@ -54,9 +57,12 @@ export default function SimpleMenuScreen() {
         ingredients: ingredientsPayload,
       };
 
+      console.log("Enviando payload con ingredientes:", payload);
+
       createWithIngredients.mutate(payload as any, {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         onSuccess: (res: any) => {
+          console.log("Respuesta exitosa:", res);
           queryClient.invalidateQueries({ queryKey: ["menus"] });
           setFormData({ name: "", description: "", price: "", disponibility: true });
           setIngredientRows([]);
@@ -65,14 +71,17 @@ export default function SimpleMenuScreen() {
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         onError: (error: any) => {
-          console.error(error);
+          console.error("Error completo:", error);
           alert("Error al crear el menú ❌");
         },
       });
     } else {
+      console.log("Enviando menú sin ingredientes:", menuData);
+      
       // Crear menú sin ingredientes
       createMutation.mutate(menuData, {
         onSuccess: () => {
+          console.log("Menú sin ingredientes creado exitosamente");
           queryClient.invalidateQueries({ queryKey: ["menus"] });
           setFormData({ name: "", description: "", price: "", disponibility: true });
           setCreatedResult(null);
@@ -381,6 +390,28 @@ export default function SimpleMenuScreen() {
                 <p style={{ margin: "0", fontWeight: "bold", color: "#28a745", fontSize: "1.1em" }}>
                   Precio: ${menu.price}
                 </p>
+                
+                {/* Mostrar ingredientes si los tiene */}
+                {menu.stockItems && menu.stockItems.length > 0 && (
+                  <div style={{ marginTop: "0.8rem" }}>
+                    <h5 style={{ margin: "0 0 0.4rem 0", color: "#495057", fontSize: "0.9em" }}>
+                      Ingredientes:
+                    </h5>
+                    <ul style={{ 
+                      margin: "0", 
+                      paddingLeft: "1.2rem", 
+                      color: "#6c757d", 
+                      fontSize: "0.85em",
+                      lineHeight: "1.4"
+                    }}>
+                      {menu.stockItems.map((stock) => (
+                        <li key={stock.id}>
+                          {stock.ingredient.name} (cantidad: {stock.quantity})
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             ))}
           </div>

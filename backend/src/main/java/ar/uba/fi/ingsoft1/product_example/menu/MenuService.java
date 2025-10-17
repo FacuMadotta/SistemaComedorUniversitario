@@ -15,7 +15,7 @@ public class MenuService {
     }
 
     public List<Menu> getAllMenus() {
-        return menuRepository.findAll();
+        return menuRepository.findAllWithIngredients();
     }
 
     public Menu getMenuById(Long id) {
@@ -24,7 +24,15 @@ public class MenuService {
     }
 
     public List<Menu> getAvailableMenus() {
-        return menuRepository.findByDisponibilityTrue();
+        return menuRepository.findByDisponibilityTrueWithIngredients();
+    }
+
+    public List<Menu> getAllMenusWithIngredients() {
+        return menuRepository.findAllWithIngredients();
+    }
+
+    public List<Menu> getAvailableMenusWithIngredients() {
+        return menuRepository.findByDisponibilityTrueWithIngredients();
     }
 
     public Menu createMenu(Menu menu) {

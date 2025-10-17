@@ -14,6 +14,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MenuWithIngredientsResponse {
-        private Menu menu;
-        private List<Stock> ingredients;
+        private MenuDTO menu;
+        private List<StockDTO> ingredients;
 }

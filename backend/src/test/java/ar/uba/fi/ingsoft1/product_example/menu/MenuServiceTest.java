@@ -26,12 +26,18 @@ class MenuServiceTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        menu = new Menu(1L, "Milanesa", "Con papas", 2500L, true);
+        menu = Menu.builder()
+                .id(1L)
+                .name("Milanesa")
+                .description("Con papas")
+                .price(2500L)
+                .disponibility(true)
+                .build();
     }
 
     @Test
     void getAllMenus_returnsAllMenus() {
-        when(menuRepository.findAll()).thenReturn(List.of(menu));
+        when(menuRepository.findAllWithIngredients()).thenReturn(List.of(menu));
 
         List<Menu> result = menuService.getAllMenus();
 
@@ -57,7 +63,7 @@ class MenuServiceTest {
 
     @Test
     void getAvailableMenus_returnsOnlyAvailable() {
-        when(menuRepository.findByDisponibilityTrue()).thenReturn(List.of(menu));
+        when(menuRepository.findByDisponibilityTrueWithIngredients()).thenReturn(List.of(menu));
 
         List<Menu> result = menuService.getAvailableMenus();
 
