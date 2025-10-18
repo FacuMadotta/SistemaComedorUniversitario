@@ -86,14 +86,6 @@ public class MenuService {
     }
 
     /**
-     * Actualiza la disponibilidad de todos los menús (método público para uso externo)
-     */
-    public void updateAllMenusAvailability() {
-        List<Menu> allMenus = menuRepository.findAllWithIngredients();
-        updateMenusAvailability(allMenus);
-    }
-
-    /**
      * Verifica si un menú está disponible basándose en el stock de sus ingredientes
      */
     private boolean checkMenuAvailability(Menu menu) {

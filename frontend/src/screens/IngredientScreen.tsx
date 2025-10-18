@@ -1,6 +1,7 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIngredientList, useIngredientCreate, useIngredientUpdate } from "@/services/menuService";
+import { Ingredient } from "@/models/Menu";
 import "../styles/CenteredForm.css";
 
 export default function SimpleIngredientScreen() {
@@ -47,7 +48,7 @@ export default function SimpleIngredientScreen() {
     });
   };
 
-  const startEdit = (ingredient: any) => {
+  const startEdit = (ingredient: Ingredient) => {
     setEditingId(ingredient.id);
     setEditFormData({
       name: ingredient.name,
@@ -60,7 +61,7 @@ export default function SimpleIngredientScreen() {
     setEditFormData({ name: "", quantity: "" });
   };
 
-  const handleEditChange = (e: any) => {
+  const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setEditFormData(prev => ({ ...prev, [name]: value }));
   };
