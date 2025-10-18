@@ -176,19 +176,6 @@ export default function SimpleMenuScreen() {
             />
           </div>
 
-          <div className="checkbox-container">
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                name="disponibility"
-                checked={formData.disponibility}
-                onChange={handleChange}
-                className="form-checkbox"
-              />
-              Disponible
-            </label>
-          </div>
-
           {/* Sección de ingredientes */}
           <div className="dynamic-section">
             <h4 className="dynamic-section-title">Ingredientes requeridos</h4>
@@ -281,69 +268,131 @@ export default function SimpleMenuScreen() {
       )}
 
       {/* Lista de menús */}
-      <div>
-        <h2 style={{ color: "#333", marginBottom: "1rem" }}>Lista de Menús</h2>
+      <div style={{ width: "100%", margin: "2rem 0" }}>
         {menus && menus.length > 0 ? (
-          <div style={{ display: "grid", gap: "1rem" }}>
-            {menus.map((menu) => (
-              <div 
-                key={menu.id} 
-                style={{ 
-                  backgroundColor: "white",
-                  padding: "1.5rem", 
-                  borderRadius: "8px",
-                  border: "1px solid #dee2e6",
-                  boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
-                }}
-              >
-                <h3 style={{ margin: "0 0 0.5rem 0", color: "#333" }}>
-                  {menu.name}
-                  {!menu.disponibility && (
-                    <span style={{ 
-                      color: "#dc3545", 
-                      fontSize: "0.8em", 
-                      marginLeft: "0.5rem",
-                      fontWeight: "normal"
-                    }}>
-                      (No disponible)
-                    </span>
-                  )}
-                </h3>
-                
-                {menu.description && (
-                  <p style={{ margin: "0 0 0.5rem 0", color: "#666" }}>
-                    {menu.description}
-                  </p>
-                )}
-                
-                <p style={{ margin: "0", fontWeight: "bold", color: "#28a745", fontSize: "1.1em" }}>
-                  Precio: ${menu.price}
-                </p>
-                
-                {/* Mostrar ingredientes si los tiene */}
-                {menu.stockItems && menu.stockItems.length > 0 && (
-                  <div style={{ marginTop: "0.8rem" }}>
-                    <h5 style={{ margin: "0 0 0.4rem 0", color: "#495057", fontSize: "0.9em" }}>
-                      Ingredientes:
-                    </h5>
-                    <ul style={{ 
-                      margin: "0", 
-                      paddingLeft: "1.2rem", 
-                      color: "#6c757d", 
-                      fontSize: "0.85em",
-                      lineHeight: "1.4"
-                    }}>
-                      {menu.stockItems.map((stock) => (
-                        <li key={stock.id}>
-                          {stock.ingredient.name} (cantidad: {stock.quantity})
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+          <>
+            {/* Sección de Menús Disponibles */}
+            <div style={{ 
+              marginBottom: "3rem", 
+              padding: "1.5rem", 
+              backgroundColor: "#f8fff8", 
+              border: "2px solid #28a745", 
+              borderRadius: "8px" 
+            }}>
+              <h2 style={{ 
+                color: "#28a745", 
+                borderBottom: "3px solid #28a745", 
+                paddingBottom: "0.5rem", 
+                marginBottom: "1.5rem",
+                fontSize: "1.5rem",
+                fontWeight: "600",
+                textAlign: "center"
+              }}>
+                ✅ Menús Disponibles ({menus.filter(menu => menu.disponibility).length})
+              </h2>
+              {menus.filter(menu => menu.disponibility).length > 0 ? (
+                <div className="items-grid">
+                  {menus.filter(menu => menu.disponibility).map((menu) => (
+                    <div key={menu.id} className="grid-item" style={{ borderColor: "#28a745", borderWidth: "2px" }}>
+                      <h3 className="item-title" style={{ color: "#28a745" }}>{menu.name}</h3>
+                      <p className="item-description">{menu.description}</p>
+                      <div className="item-info">
+                        <span className="item-info-label">Precio:</span>
+                        <span className="item-info-value">${menu.price}</span>
+                      </div>
+                      <div style={{ textAlign: "center", marginTop: "1rem" }}>
+                        <span className="availability-badge availability-available">Disponible</span>
+                      </div>
+                      {menu.stockItems && menu.stockItems.length > 0 && (
+                        <div className="item-ingredients">
+                          <h4 className="item-ingredients-title">Ingredientes:</h4>
+                          <ul className="ingredients-list">
+                            {menu.stockItems.map((stock) => (
+                              <li key={stock.id} className="ingredient-item">
+                                <span className="ingredient-name">{stock.ingredient.name}</span>
+                                <span className="ingredient-quantity">Cantidad: {stock.quantity}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ 
+                  textAlign: "center", 
+                  padding: "2rem", 
+                  color: "#666", 
+                  fontStyle: "italic" 
+                }}>
+                  No hay menús disponibles actualmente.
+                </div>
+              )}
+            </div>
+
+            {/* Sección de Menús No Disponibles */}
+            <div style={{ 
+              padding: "1.5rem", 
+              backgroundColor: "#fff8f8", 
+              border: "2px solid #dc3545", 
+              borderRadius: "8px" 
+            }}>
+              <h2 style={{ 
+                color: "#dc3545", 
+                borderBottom: "3px solid #dc3545", 
+                paddingBottom: "0.5rem", 
+                marginBottom: "1.5rem",
+                fontSize: "1.5rem",
+                fontWeight: "600",
+                textAlign: "center"
+              }}>
+                ❌ Menús No Disponibles ({menus.filter(menu => !menu.disponibility).length})
+              </h2>
+              {menus.filter(menu => !menu.disponibility).length > 0 ? (
+                <div className="items-grid">
+                  {menus.filter(menu => !menu.disponibility).map((menu) => (
+                    <div key={menu.id} className="grid-item" style={{ borderColor: "#dc3545", borderWidth: "2px", opacity: 0.8 }}>
+                      <h3 className="item-title" style={{ color: "#dc3545" }}>{menu.name}</h3>
+                      <p className="item-description">{menu.description}</p>
+                      <div className="item-info">
+                        <span className="item-info-label">Precio:</span>
+                        <span className="item-info-value">${menu.price}</span>
+                      </div>
+                      <div style={{ textAlign: "center", marginTop: "1rem" }}>
+                        <span className="availability-badge availability-unavailable">No Disponible</span>
+                      </div>
+                      <p style={{ margin: "0.75rem 0", color: "#dc3545", fontStyle: "italic", fontSize: "0.9rem", textAlign: "center" }}>
+                        <strong>Motivo:</strong> Ingredientes insuficientes
+                      </p>
+                      {menu.stockItems && menu.stockItems.length > 0 && (
+                        <div className="item-ingredients">
+                          <h4 className="item-ingredients-title">Ingredientes requeridos:</h4>
+                          <ul className="ingredients-list">
+                            {menu.stockItems.map((stock) => (
+                              <li key={stock.id} className="ingredient-item">
+                                <span className="ingredient-name">{stock.ingredient.name}</span>
+                                <span className="ingredient-quantity">Cantidad: {stock.quantity}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ 
+                  textAlign: "center", 
+                  padding: "2rem", 
+                  color: "#666", 
+                  fontStyle: "italic" 
+                }}>
+                  Todos los menús están disponibles.
+                </div>
+              )}
+            </div>
+          </>
         ) : (
           <p style={{ 
             color: "#666", 

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { BASE_API_URL } from "@/config/app-query-client";
 import { Menu, Ingredient, Stock } from "../models/Menu";
@@ -71,6 +71,7 @@ export function useIngredientList() {
 export function useIngredientCreate() {
   const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (ingredient: Omit<Ingredient, "id">): Promise<Ingredient> => {
@@ -85,11 +86,43 @@ export function useIngredientCreate() {
 
       return handleResponse(response, (json) => json as Ingredient);
     },
+    onSuccess: () => {
+      // Invalidar ambas caches cuando se crea un ingrediente
+      queryClient.invalidateQueries({ queryKey: ["ingredients"] });
+      queryClient.invalidateQueries({ queryKey: ["menus"] });
+    },
+  });
+}
+
+export function useIngredientUpdate() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, ingredient }: { id: number; ingredient: Omit<Ingredient, "id"> }): Promise<Ingredient> => {
+      const response = await fetch(`${BASE_API_URL}/ingredients/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+        body: JSON.stringify(ingredient),
+      });
+
+      return handleResponse(response, (json) => json as Ingredient);
+    },
+    onSuccess: () => {
+      // Invalidar ambas caches cuando se actualiza un ingrediente
+      queryClient.invalidateQueries({ queryKey: ["ingredients"] });
+      queryClient.invalidateQueries({ queryKey: ["menus"] });
+    },
   });
 }
 
 export function useMenuCreateWithIngredients() {
   const getAccessToken = useAccessTokenGetter();
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (payload: { menu: Omit<Menu, "id">; ingredients: { ingredientId: number; quantityNeeded: number }[] }) => {
@@ -125,6 +158,11 @@ export function useMenuCreateWithIngredients() {
       console.log("✅ Response JSON:", jsonData);
       
       return jsonData as { menu: Menu; ingredients: Stock[] };
+    },
+    onSuccess: () => {
+      // Invalidar caches cuando se crea un menú con ingredientes
+      queryClient.invalidateQueries({ queryKey: ["menus"] });
+      queryClient.invalidateQueries({ queryKey: ["ingredients"] });
     },
   });
 }

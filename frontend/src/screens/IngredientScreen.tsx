@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useIngredientList, useIngredientCreate } from "@/services/menuService";
+import { useIngredientList, useIngredientCreate, useIngredientUpdate } from "@/services/menuService";
 import "../styles/CenteredForm.css";
 
 export default function SimpleIngredientScreen() {
@@ -11,8 +11,15 @@ export default function SimpleIngredientScreen() {
     quantity: "",
   });
 
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editFormData, setEditFormData] = useState({
+    name: "",
+    quantity: "",
+  });
+
   const { data: ingredients, isLoading, error } = useIngredientList();
   const createMutation = useIngredientCreate();
+  const updateMutation = useIngredientUpdate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -36,6 +43,43 @@ export default function SimpleIngredientScreen() {
       onError: (error) => {
         console.error(error);
         alert("Error al crear el ingrediente ❌");
+      },
+    });
+  };
+
+  const startEdit = (ingredient: any) => {
+    setEditingId(ingredient.id);
+    setEditFormData({
+      name: ingredient.name,
+      quantity: ingredient.quantity.toString(),
+    });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditFormData({ name: "", quantity: "" });
+  };
+
+  const handleEditChange = (e: any) => {
+    const { name, value } = e.target;
+    setEditFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleUpdateSubmit = (id: number) => {
+    const updatedIngredient = {
+      name: editFormData.name,
+      quantity: Number(editFormData.quantity),
+    };
+
+    updateMutation.mutate({ id, ingredient: updatedIngredient }, {
+      onSuccess: () => {
+        setEditingId(null);
+        setEditFormData({ name: "", quantity: "" });
+        alert("Ingrediente actualizado correctamente ✅");
+      },
+      onError: (error) => {
+        console.error(error);
+        alert("Error al actualizar el ingrediente ❌");
       },
     });
   };
@@ -102,40 +146,99 @@ export default function SimpleIngredientScreen() {
           <div className="items-grid">
             {ingredients.map((ingredient) => (
               <div key={ingredient.id} className="grid-item">
-                <h3 className="item-title">
-                  {ingredient.name}
-                  {ingredient.quantity === 0 && (
-                    <span style={{ 
-                      color: "#dc3545", 
-                      fontSize: "0.7em", 
-                      marginLeft: "0.5rem",
-                      fontWeight: "normal"
-                    }}>
-                      (Sin stock)
-                    </span>
-                  )}
-                </h3>
-                
-                <div className="item-info">
-                  <span className="item-info-label">Cantidad disponible:</span>
-                  <span 
-                    className="item-info-value"
-                    style={{ 
-                      color: ingredient.quantity > 0 ? "#28a745" : "#dc3545",
-                      fontWeight: "bold"
-                    }}
-                  >
-                    {ingredient.quantity} unidades
-                  </span>
-                </div>
-                
-                <div style={{ textAlign: "center", marginTop: "1rem" }}>
-                  {ingredient.quantity > 0 ? (
-                    <span className="availability-badge availability-available">En Stock</span>
-                  ) : (
-                    <span className="availability-badge availability-unavailable">Sin Stock</span>
-                  )}
-                </div>
+                {editingId === ingredient.id ? (
+                  // Modo edición
+                  <div>
+                    <div className="form-group">
+                      <label className="form-label">Nombre:</label>
+                      <input
+                        type="text"
+                        name="name"
+                        value={editFormData.name}
+                        onChange={handleEditChange}
+                        className="form-input"
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Cantidad:</label>
+                      <input
+                        type="number"
+                        name="quantity"
+                        value={editFormData.quantity}
+                        onChange={handleEditChange}
+                        className="form-input"
+                        min="0"
+                      />
+                    </div>
+                    <div style={{ display: "flex", gap: "0.5rem", justifyContent: "center", marginTop: "1rem" }}>
+                      <button
+                        type="button"
+                        onClick={() => handleUpdateSubmit(ingredient.id)}
+                        className="primary-button"
+                        style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}
+                      >
+                        Guardar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={cancelEdit}
+                        className="secondary-button"
+                        style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  // Modo visualización
+                  <div>
+                    <h3 className="item-title">
+                      {ingredient.name}
+                      {ingredient.quantity === 0 && (
+                        <span style={{ 
+                          color: "#dc3545", 
+                          fontSize: "0.7em", 
+                          marginLeft: "0.5rem",
+                          fontWeight: "normal"
+                        }}>
+                          (Sin stock)
+                        </span>
+                      )}
+                    </h3>
+                    
+                    <div className="item-info">
+                      <span className="item-info-label">Cantidad disponible:</span>
+                      <span 
+                        className="item-info-value"
+                        style={{ 
+                          color: ingredient.quantity > 0 ? "#28a745" : "#dc3545",
+                          fontWeight: "bold"
+                        }}
+                      >
+                        {ingredient.quantity} unidades
+                      </span>
+                    </div>
+                    
+                    <div style={{ textAlign: "center", marginTop: "1rem" }}>
+                      {ingredient.quantity > 0 ? (
+                        <span className="availability-badge availability-available">En Stock</span>
+                      ) : (
+                        <span className="availability-badge availability-unavailable">Sin Stock</span>
+                      )}
+                    </div>
+                    
+                    <div style={{ textAlign: "center", marginTop: "0.5rem" }}>
+                      <button
+                        type="button"
+                        onClick={() => startEdit(ingredient)}
+                        className="secondary-button"
+                        style={{ fontSize: "0.8rem", padding: "0.4rem 0.8rem" }}
+                      >
+                        Editar Stock
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
