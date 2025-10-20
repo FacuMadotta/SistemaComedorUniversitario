@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers("/menu/**").permitAll()
+                        .requestMatchers("/order/**").permitAll()
                         .requestMatchers("/ingredients/**").hasRole("ADMIN")
                         .requestMatchers("/stock/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/brands").hasRole("ADMIN")

@@ -8,8 +8,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
 import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @Entity
 @Table(name = "orders")
@@ -17,33 +18,35 @@ import java.time.LocalTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Getter
-@Setter
 public class Order {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "menu_id", nullable = false)
-    private Menu menu;
-
     @Column(nullable = false)
-    private OrderStatus status = OrderStatus.ORDEN_TOMADA;
+    private Long price;
 
-    @Column(nullable = false)
-    private BigDecimal price;
-
-    //reemplazar por relación cuando se cree la entidad Client
     @Column(name = "client_id", nullable = false)
     private Long clientId;
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "order_menu_quantities", joinColumns = @JoinColumn(name = "order_id"))
+    @MapKeyColumn(name = "menu_id")
+    @Column(name = "quantity")
+    private Map<Long, Integer> menuQuantities = new HashMap<>();
+
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
+
     private LocalTime timeAprox;
 
-    @Column(nullable = false)
-    private LocalTime timeOrdered = LocalTime.now();
+    private LocalTime timeOrdered;
 
     private LocalTime timeDelivered;
 
+    @PrePersist
+    public void prePersist() {
+        this.timeOrdered = LocalTime.now();
+    }
 }
