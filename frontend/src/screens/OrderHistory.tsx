@@ -1,27 +1,20 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
-import { useClientOrders, useUpdateOrderStatus } from "@/services/orderService";
+import { useAllOrders, useUpdateOrderStatus } from "@/services/orderService";
 import { OrderStatus } from "@/models/Order";
 
-export default function OrderHistory() {
+export default function AllOrders() {
   const queryClient = useQueryClient();
-
-  const clientId = 1; // Por ahora hardcodeado
-
-  const { data: orders, isLoading, error } = useClientOrders(clientId);
+  const { data: orders, isLoading, error } = useAllOrders();
   const updateStatus = useUpdateOrderStatus();
 
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
-  if (isLoading) return <p>Cargando historial...</p>;
-  if (error) return <p style={{ color: "red" }}>Error al cargar el historial.</p>;
+  if (isLoading) return <p>Cargando pedidos...</p>;
+  if (error) return <p style={{ color: "red" }}>Error al cargar los pedidos.</p>;
 
-  const ordersList = orders || [];
-
-  const editableOrders = ordersList
-    .filter(order => order.status !== "ENTREGADO")
-    .sort((a, b) => a.id - b.id);
+  const ordersList = (orders || []).sort((a, b) => a.id - b.id);
 
   const handleStatusChange = (orderId: number, newStatus: OrderStatus) => {
     setUpdatingId(orderId);
@@ -29,7 +22,7 @@ export default function OrderHistory() {
       { orderId, status: newStatus },
       {
         onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: ["orders", clientId] });
+          queryClient.invalidateQueries({ queryKey: ["allOrders"] });
           setUpdatingId(null);
         },
         onError: () => {
@@ -43,25 +36,29 @@ export default function OrderHistory() {
   return (
     <CommonLayout>
       <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
-        <h1>Historial de Pedidos </h1>
-        {editableOrders.length === 0 ? (
-          <p>No hay pedidos pendientes</p>
+        <h1>Pedidos Pendientes</h1>
+        {ordersList.length === 0 ? (
+          <p>No hay pedidos</p>
         ) : (
           <ul>
-            {editableOrders.map(order => (
+            {ordersList.map(order => (
               <li key={order.id} style={{ marginBottom: "1rem" }}>
                 <strong>Pedido #{order.id}</strong> - Total: ${order.price} - Estado:{" "}
-                <select
-                  value={order.status}
-                  disabled={updatingId === order.id}
-                  onChange={e => handleStatusChange(order.id, e.target.value as OrderStatus)}
-                >
-                  <option value="ORDEN_TOMADA">ORDEN TOMADA</option>
-                  <option value="PREPARANDO">PREPARANDO</option>
-                  <option value="PARA_RETIRAR">PARA RETIRAR</option>
-                  <option value="ENTREGADO">ENTREGADO</option>
-                </select>
-                {updatingId === order.id && <span> Actualizando...</span>}
+                {order.status === "ENTREGADO" ? (
+                  <span style={{ color: "gray" }}>{order.status}</span>
+                ) : (
+                  <select
+                    value={order.status}
+                    disabled={updatingId === order.id}
+                    onChange={e => handleStatusChange(order.id, e.target.value as OrderStatus)}
+                  >
+                    <option value="ORDEN_TOMADA">ORDEN TOMADA</option>
+                    <option value="PREPARANDO">PREPARANDO</option>
+                    <option value="PARA_RETIRAR">PARA RETIRAR</option>
+                    <option value="ENTREGADO">ENTREGADO</option>
+                  </select>
+                )}
+                {updatingId === order.id && <span>Actualizando...</span>}
               </li>
             ))}
           </ul>

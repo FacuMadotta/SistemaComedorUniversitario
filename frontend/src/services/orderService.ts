@@ -66,3 +66,17 @@ export function useUpdateOrderStatus() {
   });
 }
 
+export function useAllOrders() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useQuery({
+    queryKey: ["allOrders"],
+    queryFn: async (): Promise<Order[]> => {
+      const response = await fetch(`${BASE_API_URL}/order`, {
+        headers: { Authorization: `Bearer ${await getAccessToken()}` },
+      });
+      return handleResponse(response, json => json as Order[]);
+    },
+  });
+}

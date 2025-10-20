@@ -33,4 +33,9 @@ public class OrderController {
     public Order updateStatus(@PathVariable Long id, @RequestBody OrderStatusRequest status) {
         return orderService.updateStatus(id, status.getStatus());
     }
+
+    @GetMapping
+    public List<Order> getAllOrders() {
+        return orderService.getAllOrders();
+    }
 }
