@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useIngredientList, useIngredientCreate } from "@/services/menuService";
+import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 
 export default function SimpleIngredientScreen() {
   const queryClient = useQueryClient();
@@ -43,6 +44,7 @@ export default function SimpleIngredientScreen() {
   if (error) return <p style={{ color: "red" }}>Error al cargar los ingredientes.</p>;
 
   return (
+    <CommonLayout>
     <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
       <h1 style={{ color: "#ffffffff", marginBottom: "2rem" }}>Gestión de Ingredientes</h1>
 
@@ -171,5 +173,5 @@ export default function SimpleIngredientScreen() {
         )}
       </div>
     </div>
-  );
+  </CommonLayout>);
 }

@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMenuList, useMenuCreate } from "@/services/menuService";
+import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
+
+type CartItem = { id: number; quantity: number };
 
 export default function SimpleMenuScreen() {
   const queryClient = useQueryClient();
-  
+
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -16,9 +19,13 @@ export default function SimpleMenuScreen() {
 
   const createMutation = useMenuCreate();
   
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    const savedCart = localStorage.getItem("cart");
+    return savedCart ? JSON.parse(savedCart) : [];
+  });
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
-    
     if (type === "checkbox" && "checked" in e.target) {
       setFormData(prev => ({ ...prev, [name]: (e.target as HTMLInputElement).checked }));
     } else {
@@ -49,13 +56,42 @@ export default function SimpleMenuScreen() {
     });
   };
 
+  const handleQuantityChange = (menuId: number, value: number) => {
+    setQuantities((prev) => ({ ...prev, [menuId]: Math.max(1, value) }));
+  };
+
+  const [quantities, setQuantities] = useState<{ [key: number]: number }>({});
+
+  const addToCart = (id: number) => {
+    const numericId = Number(id);
+    const quantityToAdd = quantities[numericId] || 1;
+    const existingItem = cart.find((item) => item.id === numericId);
+
+    let updatedCart;
+    if (existingItem) {
+      updatedCart = cart.map((item) =>
+        item.id === numericId
+          ? { ...item, quantity: item.quantity + quantityToAdd }
+          : item
+      );
+    } else {
+      updatedCart = [...cart, { id: numericId, quantity: quantityToAdd }];
+    }
+
+    setCart(updatedCart);
+    localStorage.setItem("cart", JSON.stringify(updatedCart));
+    alert(`Se agregaron ${quantityToAdd} unidad(es) al carrito 🛒`);
+  };
+
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  
   if (isLoading) return <p>Cargando menús...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar los menús.</p>;
 
   return (
+    <CommonLayout>
     <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
       <h1 style={{ color: "#ffffffff", marginBottom: "2rem" }}>Gestión de Menús</h1>
-
       {/* Formulario de creación */}
       <div style={{ 
         backgroundColor: "#f8f9fa", 
@@ -159,7 +195,6 @@ export default function SimpleMenuScreen() {
           </button>
         </form>
       </div>
-
       {/* Lista de menús */}
       <div>
         <h2 style={{ color: "#333", marginBottom: "1rem" }}>Lista de Menús</h2>
@@ -199,6 +234,39 @@ export default function SimpleMenuScreen() {
                 <p style={{ margin: "0", fontWeight: "bold", color: "#28a745", fontSize: "1.1em" }}>
                   Precio: ${menu.price}
                 </p>
+                <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                    <label htmlFor={`qty-${menu.id}`} style={{ fontSize: "0.9rem" }}>
+                      Cantidad:
+                    </label>
+                    <input
+                      id={`qty-${menu.id}`}
+                      type="number"
+                      min="1"
+                      value={quantities[menu.id] || 1}
+                      onChange={(e) => handleQuantityChange(menu.id, Number(e.target.value))}
+                      style={{
+                        width: "60px",
+                        padding: "0.3rem",
+                        borderRadius: "4px",
+                        border: "1px solid #ccc",
+                        textAlign: "center",
+                      }}
+                    />
+                <button
+                  style={{
+                    backgroundColor: "#007bff",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "4px",
+                    padding: "0.5rem 1rem",
+                    cursor: "pointer",
+                    alignSelf: "flex-start"
+                  }}
+                  onClick={() => addToCart(menu.id)} 
+                >
+                  Agregar al carrito
+                </button>
+                </div>
               </div>
             ))}
           </div>
@@ -215,6 +283,23 @@ export default function SimpleMenuScreen() {
           </p>
         )}
       </div>
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "1rem" }}>
+          <button
+            onClick={() =>  window.location.href = "/cart"}
+            style={{
+              backgroundColor: "#28a745",
+              color: "white",
+              padding: "0.6rem 1.2rem",
+              border: "none",
+              borderRadius: "6px",
+              cursor: "pointer",
+              fontSize: "1rem",
+              fontWeight: "bold",
+            }}
+          >
+            🛒 ({totalItems})
+          </button>
+        </div>
     </div>
-  );
+    </CommonLayout>);
 }
