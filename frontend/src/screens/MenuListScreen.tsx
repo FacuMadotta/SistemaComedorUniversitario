@@ -11,7 +11,7 @@ return (
     <div style={{ padding: "1rem" }}>
       <h2>Menú del Comedor</h2>
 
-      <MenuForm /> {/*{user?.role === "ADMIN" && <MenuForm />}*/}
+      <MenuForm /> {/*{user?.role === "ROLE_ADMIN" && <MenuForm />}*/}
 
       {menus && menus.length > 0 ? (
         <ul>

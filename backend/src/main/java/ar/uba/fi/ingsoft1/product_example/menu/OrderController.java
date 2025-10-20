@@ -30,7 +30,7 @@ public class OrderController {
     }
 
     @PutMapping("/{id}/status")
-    public Order updateStatus(@PathVariable Long id, @RequestParam OrderStatus status) {
-        return orderService.updateStatus(id, status);
+    public Order updateStatus(@PathVariable Long id, @RequestBody OrderStatusRequest status) {
+        return orderService.updateStatus(id, status.getStatus());
     }
 }

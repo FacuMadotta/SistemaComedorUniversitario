@@ -1,0 +1,114 @@
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMenuList } from "@/services/menuService";
+import { useOrderCreate } from "@/services/orderService";
+import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
+
+type CartItem = { id: number; quantity: number };
+
+export default function CartScreen() {
+  const queryClient = useQueryClient();
+  const { data: menus, isLoading, error } = useMenuList();
+  const createOrder = useOrderCreate();
+
+  const [cart, setCart] = useState<CartItem[]>([]);
+
+  const clientId = 1; // Por ahora hardcodeado
+
+  useEffect(() => {
+    const savedCart = localStorage.getItem("cart");
+    if (savedCart) setCart(JSON.parse(savedCart));
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
+  if (isLoading) return <p>Cargando menús...</p>;
+  if (error) return <p style={{ color: "red" }}>Error al cargar el carrito.</p>;
+
+  const selectedMenus = menus?.filter(menu => cart.some(item => item.id === menu.id)) || [];
+
+  const total = selectedMenus.reduce((acc, menu) => {
+    const item = cart.find(ci => ci.id === menu.id);
+    return acc + (item ? menu.price * item.quantity : 0);
+  }, 0);
+
+  const increaseQuantity = (id: number) => {
+    setCart(prev => prev.map(item =>
+      item.id === id ? { ...item, quantity: item.quantity + 1 } : item
+    ));
+  };
+
+  const decreaseQuantity = (id: number) => {
+    setCart(prev => prev
+      .map(item => item.id === id ? { ...item, quantity: item.quantity - 1 } : item)
+      .filter(item => item.quantity > 0)
+    );
+  };
+
+  const handlePay = () => {
+    if (cart.length === 0) return alert("El carrito está vacío");
+  
+    const menuQuantities: Record<number, number> = {};
+    cart.forEach(item => {
+      menuQuantities[item.id] = item.quantity;
+    });
+  
+    createOrder.mutate(
+      { clientId, menuQuantities },
+      {
+        onSuccess: () => {
+          alert("Pedido realizado y pagado ✅");
+          setCart([]);
+          localStorage.removeItem("cart");
+          queryClient.invalidateQueries({ queryKey: ["orders", clientId] });
+          window.location.href = "/orders";
+        },
+        onError: () => alert("Error al crear el pedido ❌")
+      }
+    );
+  };
+  
+
+  return (
+    <CommonLayout>
+      <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
+        <h1>🛒 Carrito</h1>
+        {selectedMenus.length === 0 ? (
+          <p>No hay menús en el carrito</p>
+        ) : (
+          <div>
+            <ul>
+              {selectedMenus.map(menu => {
+                const item = cart.find(ci => ci.id === menu.id)!;
+                return (
+                  <li key={menu.id} style={{ marginBottom: "1rem" }}>
+                    {menu.name} - ${menu.price} x {item.quantity} 
+                    <button onClick={() => increaseQuantity(menu.id)} style={{ margin: "0 0.5rem" }}>+</button>
+                    <button onClick={() => decreaseQuantity(menu.id)}>-</button>
+                  </li>
+                );
+              })}
+            </ul>
+            <h3>Total: ${total}</h3>
+            <button
+              onClick={handlePay}
+              style={{
+                backgroundColor: "#28a745",
+                color: "white",
+                border: "none",
+                borderRadius: "4px",
+                padding: "0.75rem 1.5rem",
+                cursor: "pointer",
+                fontWeight: "bold"
+              }}
+            >
+              Pagar 💳
+            </button>
+          </div>
+        )}
+      </div>
+    </CommonLayout>
+  );
+}
