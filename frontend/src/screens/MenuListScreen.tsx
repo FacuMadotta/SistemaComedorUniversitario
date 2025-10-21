@@ -15,7 +15,7 @@ return (
     <div className="centered-screen">
       <h1 className="screen-title">Menú del Comedor</h1>
 
-      <MenuForm /> {/*{user?.role === "ADMIN" && <MenuForm />}*/}
+      <MenuForm /> {/*{user?.role === "ROLE_ADMIN" && <MenuForm />}*/}
 
       {menus && menus.length > 0 ? (
         <div className="grid-container">
