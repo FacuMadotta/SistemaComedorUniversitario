@@ -361,6 +361,7 @@ export default function SimpleMenuScreen() {
                                                     </ul>
                                                 </div>
                                             )}
+                                            {isAdmin ? (<></>): 
                                             <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
                                                               <label htmlFor={`qty-${menu.id}`} style={{ fontSize: "0.9rem" }}>
                                                                 Cantidad:
@@ -394,6 +395,7 @@ export default function SimpleMenuScreen() {
                                                             Agregar al carrito
                                                           </button>
                                                           </div>
+                                                  }
                                         </div>
                                     ))}
                                 </div>
@@ -493,6 +495,7 @@ export default function SimpleMenuScreen() {
                     </p>
                 )}
             </div>
+            {isAdmin ? <></> :
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "1rem" }}>
           <button
             onClick={() =>  window.location.href = "/cart"}
@@ -510,6 +513,7 @@ export default function SimpleMenuScreen() {
             🛒 ({totalItems})
           </button>
         </div>
+        }
         </div>
         </CommonLayout>
     );
