@@ -1,0 +1,533 @@
+/* Estilos para formularios centrados y reutilizables */
+
+/* Contenedor principal de la pantalla */
+.centered-screen {
+  padding: 2rem;
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Título principal centrado */
+.screen-title {
+  color: #ffffffff;
+  margin-bottom: 2rem;
+  text-align: center;
+  width: 100%;
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+/* Contenedor del formulario */
+.form-container {
+  background-color: #f8f9fa;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  border: 1px solid #dee2e6;
+  width: 100%;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Subtítulo del formulario */
+.form-title {
+  color: #333;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* Formulario principal */
+.centered-form {
+  width: 100%;
+}
+
+/* Grupo de campo (contenedor de label + input) */
+.form-group {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Labels centradas */
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #333;
+  font-weight: bold;
+  text-align: center;
+  width: 100%;
+  font-size: 1rem;
+}
+
+/* Inputs de texto, número y email */
+.form-input {
+  width: 80%;
+  max-width: 400px;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.25);
+}
+
+/* Input de precio (más pequeño) */
+.form-input-price {
+  width: 80%;
+  max-width: 200px;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-input-price:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.25);
+}
+
+/* Textarea */
+.form-textarea {
+  width: 80%;
+  max-width: 400px;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  min-height: 80px;
+  resize: vertical;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-textarea:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.25);
+}
+
+/* Contenedor de checkbox centrado */
+.checkbox-container {
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* Label de checkbox */
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  color: #333;
+  font-weight: bold;
+  background-color: #e9ecef;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.checkbox-label:hover {
+  background-color: #dee2e6;
+}
+
+/* Checkbox */
+.form-checkbox {
+  margin-right: 0.5rem;
+  transform: scale(1.2);
+  cursor: pointer;
+}
+
+/* Contenedor de botón principal centrado */
+.button-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+/* Botón principal (submit) */
+.primary-button {
+  background-color: #007bff;
+  color: white;
+  padding: 1rem 3rem;
+  border: none;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.primary-button:hover:not(:disabled) {
+  background-color: #0056b3;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+.primary-button:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Botón secundario (agregar ingrediente, etc.) */
+.secondary-button {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  cursor: pointer;
+  margin-top: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.secondary-button:hover {
+  background-color: #218838;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Botón de eliminar */
+.danger-button {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+}
+
+.danger-button:hover {
+  background-color: #c82333;
+  transform: translateY(-1px);
+}
+
+/* Sección de elementos dinámicos (ingredientes, etc.) */
+.dynamic-section {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dynamic-section-title {
+  color: #333;
+  margin-bottom: 1rem;
+  text-align: center;
+  width: 100%;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Fila de ingrediente/elemento dinámico */
+.dynamic-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+  padding: 8px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  width: 100%;
+  max-width: 600px;
+}
+
+/* Select en filas dinámicas */
+.dynamic-select {
+  flex: 2;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  font-size: 0.9rem;
+}
+
+/* Input en filas dinámicas */
+.dynamic-input {
+  width: 100px;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Mensajes de estado */
+.loading-message {
+  color: #666;
+  text-align: center;
+  font-style: italic;
+}
+
+.error-message {
+  color: #dc3545;
+  text-align: center;
+  font-weight: 500;
+}
+
+.success-message {
+  color: #28a745;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Contenedor de resultado exitoso */
+.success-container {
+  background-color: #d4edda;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+  border: 1px solid #c3e6cb;
+}
+
+.success-title {
+  color: #155724;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.success-content {
+  color: #155724;
+}
+
+.success-list {
+  margin-top: 0.5rem;
+  margin-left: 1rem;
+}
+
+/* Contenedor para no-admin */
+.warning-container {
+  background-color: #fff3cd;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #ffeaa7;
+  text-align: center;
+}
+
+.warning-text {
+  color: #856404;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+/* Estilos para listas en grid */
+.grid-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 2rem auto 0;
+}
+
+.grid-title {
+  color: #333;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+/* Grid de elementos (ingredientes, menús, etc.) */
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Item individual en el grid */
+.grid-item {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.grid-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Título del item */
+.item-title {
+  color: #333;
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Descripción del item */
+.item-description {
+  color: #666;
+  margin: 0 0 0.5rem 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+/* Información del item (precio, cantidad, etc.) */
+.item-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.5rem 0;
+  font-size: 0.8rem;
+}
+
+.item-info-label {
+  font-weight: 600;
+  color: #555;
+}
+
+.item-info-value {
+  color: #333;
+  font-weight: 500;
+}
+
+/* Estado de disponibilidad */
+.availability-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.availability-available {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.availability-unavailable {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+/* Lista de ingredientes dentro de un item */
+.item-ingredients {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eee;
+}
+
+.item-ingredients-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #555;
+  margin: 0 0 0.3rem 0;
+}
+
+.ingredients-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ingredient-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.15rem 0;
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.ingredient-name {
+  font-weight: 500;
+}
+
+.ingredient-quantity {
+  color: #888;
+}
+
+/* Mensaje cuando no hay elementos */
+.no-items-message {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  padding: 2rem;
+  grid-column: 1 / -1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .centered-screen {
+    padding: 1rem;
+    max-width: 100%;
+  }
+  
+  .form-container {
+    padding: 1.5rem;
+  }
+  
+  .form-input,
+  .form-textarea {
+    width: 95%;
+  }
+  
+  .form-input-price {
+    width: 80%;
+  }
+  
+  .primary-button {
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+  }
+  
+  .dynamic-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .dynamic-select {
+    width: 100%;
+  }
+  
+  .dynamic-input {
+    width: 100%;
+  }
+
+  /* Grid responsive */
+  .items-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.75rem;
+  }
+  
+  .grid-item {
+    padding: 0.75rem;
+  }
+  
+  .item-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}

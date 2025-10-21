@@ -1,9 +1,18 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useMenuList, useMenuCreate } from "@/services/menuService";
+import { useMenuList, useMenuCreate, useIngredientList, useMenuCreateWithIngredients } from "@/services/menuService";
+import { useIsAdmin } from "@/services/AuthUtils";
+import { Menu, Stock } from "@/models/Menu";
+import "../styles/CenteredForm.css";
+
+interface MenuCreatedResponse {
+  menu: Menu;
+  ingredients: Stock[];
+}
 
 export default function SimpleMenuScreen() {
   const queryClient = useQueryClient();
+  const isAdmin = useIsAdmin();
   
   const [formData, setFormData] = useState({
     name: "",
@@ -12,9 +21,13 @@ export default function SimpleMenuScreen() {
     disponibility: true,
   });
 
-  const { data: menus, isLoading, error } = useMenuList();
+  const [ingredientRows, setIngredientRows] = useState<Array<{ ingredientId: number | null; quantityNeeded: string }>>([]);
+  const [createdResult, setCreatedResult] = useState<MenuCreatedResponse | null>(null);
 
+  const { data: menus, isLoading, error } = useMenuList();
+  const ingredientQuery = useIngredientList();
   const createMutation = useMenuCreate();
+  const createWithIngredients = useMenuCreateWithIngredients();
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -26,9 +39,14 @@ export default function SimpleMenuScreen() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     
+    // Filtrar ingredientes válidos
+    const ingredientsPayload = ingredientRows
+      .filter((r) => r.ingredientId !== null)
+      .map((r) => ({ ingredientId: Number(r.ingredientId), quantityNeeded: Number(r.quantityNeeded) }));
+
     const menuData = {
       name: formData.name,
       description: formData.description,
@@ -36,38 +54,88 @@ export default function SimpleMenuScreen() {
       disponibility: formData.disponibility,
     };
 
-    createMutation.mutate(menuData, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["menus"] });
-        setFormData({ name: "", description: "", price: "", disponibility: true });
-        alert("Menú creado correctamente ✅");
-      },
-      onError: (error) => {
-        console.error(error);
-        alert("Error al crear el menú ❌");
-      },
-    });
+    console.log("Datos del menú:", menuData);
+    console.log("Ingredientes:", ingredientsPayload);
+
+    // Si hay ingredientes, usar el endpoint con ingredientes
+    if (ingredientsPayload.length > 0) {
+      const payload = {
+        menu: menuData,
+        ingredients: ingredientsPayload,
+      };
+
+      console.log("Enviando payload con ingredientes:", payload);
+
+      createWithIngredients.mutate(payload, {
+        onSuccess: (res: MenuCreatedResponse) => {
+          console.log("Respuesta exitosa:", res);
+          queryClient.invalidateQueries({ queryKey: ["menus"] });
+          setFormData({ name: "", description: "", price: "", disponibility: true });
+          setIngredientRows([]);
+          setCreatedResult(res);
+          alert("Menú creado correctamente con ingredientes ✅");
+        },
+        onError: (error: Error) => {
+          console.error("Error completo:", error);
+          alert("Error al crear el menú ❌");
+        },
+      });
+    } else {
+      console.log("Enviando menú sin ingredientes:", menuData);
+      
+      // Crear menú sin ingredientes
+      createMutation.mutate(menuData, {
+        onSuccess: (res: Menu) => {
+          console.log("Menú sin ingredientes creado exitosamente");
+          queryClient.invalidateQueries({ queryKey: ["menus"] });
+          setFormData({ name: "", description: "", price: "", disponibility: true });
+          // Convertir Menu a MenuCreatedResponse para consistencia
+          setCreatedResult({ menu: res, ingredients: [] });
+          alert("Menú creado correctamente ✅");
+        },
+        onError: (error: Error) => {
+          console.error(error);
+          alert("Error al crear el menú ❌");
+        },
+      });
+    }
+  };
+
+  // Funciones para manejar ingredientes
+  const addIngredientRow = () => {
+    setIngredientRows([...ingredientRows, { ingredientId: null, quantityNeeded: "1" }]);
+  };
+
+  const updateIngredientRow = (index: number, key: string, value: number | string | null) => {
+    const copy = [...ingredientRows];
+    if (key === 'ingredientId') {
+      copy[index].ingredientId = value as number | null;
+    } else if (key === 'quantityNeeded') {
+      copy[index].quantityNeeded = value as string;
+    }
+    setIngredientRows(copy);
+  };
+
+  const removeIngredientRow = (index: number) => {
+    const copy = [...ingredientRows];
+    copy.splice(index, 1);
+    setIngredientRows(copy);
   };
 
   if (isLoading) return <p>Cargando menús...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar los menús.</p>;
 
   return (
-    <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
-      <h1 style={{ color: "#ffffffff", marginBottom: "2rem" }}>Gestión de Menús</h1>
+    <div className="centered-screen">
+      <h1 className="screen-title">Gestión de Menús</h1>
 
-      {/* Formulario de creación */}
-      <div style={{ 
-        backgroundColor: "#f8f9fa", 
-        padding: "1.5rem", 
-        borderRadius: "8px", 
-        marginBottom: "2rem",
-        border: "1px solid #dee2e6"
-      }}>
-        <h2 style={{ color: "#333", marginBottom: "1rem" }}>Crear Nuevo Menú</h2>
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: "1rem" }}>
-            <label style={{ display: "block", marginBottom: "0.5rem", color: "#333", fontWeight: "bold" }}>
+      {/* Formulario de creación - Solo para admins */}
+      {isAdmin ? (
+        <div className="form-container">
+          <h2 className="form-title">Crear Nuevo Menú</h2>
+        <form onSubmit={handleSubmit} className="centered-form">
+          <div className="form-group">
+            <label className="form-label">
               Nombre:
             </label>
             <input
@@ -76,38 +144,24 @@ export default function SimpleMenuScreen() {
               value={formData.name}
               onChange={handleChange}
               required
-              style={{ 
-                width: "100%", 
-                padding: "0.75rem", 
-                borderRadius: "4px", 
-                border: "1px solid #ccc",
-                fontSize: "1rem"
-              }}
+              className="form-input"
             />
           </div>
 
-          <div style={{ marginBottom: "1rem" }}>
-            <label style={{ display: "block", marginBottom: "0.5rem", color: "#333", fontWeight: "bold" }}>
+          <div className="form-group">
+            <label className="form-label">
               Descripción:
             </label>
             <textarea
               name="description"
               value={formData.description}
               onChange={handleChange}
-              style={{ 
-                width: "100%", 
-                padding: "0.75rem", 
-                borderRadius: "4px", 
-                border: "1px solid #ccc",
-                fontSize: "1rem",
-                minHeight: "80px",
-                resize: "vertical"
-              }}
+              className="form-textarea"
             />
           </div>
 
-          <div style={{ marginBottom: "1rem" }}>
-            <label style={{ display: "block", marginBottom: "0.5rem", color: "#333", fontWeight: "bold" }}>
+          <div className="form-group">
+            <label className="form-label">
               Precio:
             </label>
             <input
@@ -118,90 +172,227 @@ export default function SimpleMenuScreen() {
               required
               min="0"
               step="1"
-              style={{ 
-                width: "100%", 
-                padding: "0.75rem", 
-                borderRadius: "4px", 
-                border: "1px solid #ccc",
-                fontSize: "1rem"
-              }}
+              className="form-input-price"
             />
           </div>
 
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label style={{ display: "flex", alignItems: "center", color: "#333", fontWeight: "bold" }}>
-              <input
-                type="checkbox"
-                name="disponibility"
-                checked={formData.disponibility}
-                onChange={handleChange}
-                style={{ marginRight: "0.5rem" }}
-              />
-              Disponible
-            </label>
-          </div>
-
-          <button 
-            type="submit" 
-            disabled={createMutation.isPending}
-            style={{ 
-              backgroundColor: createMutation.isPending ? "#6c757d" : "#007bff",
-              color: "white",
-              padding: "0.75rem 2rem",
-              border: "none",
-              borderRadius: "4px",
-              fontSize: "1rem",
-              cursor: createMutation.isPending ? "not-allowed" : "pointer",
-              fontWeight: "bold"
-            }}
-          >
-            {createMutation.isPending ? "Creando..." : "Crear Menú"}
-          </button>
-        </form>
-      </div>
-
-      {/* Lista de menús */}
-      <div>
-        <h2 style={{ color: "#333", marginBottom: "1rem" }}>Lista de Menús</h2>
-        {menus && menus.length > 0 ? (
-          <div style={{ display: "grid", gap: "1rem" }}>
-            {menus.map((menu) => (
-              <div 
-                key={menu.id} 
-                style={{ 
-                  backgroundColor: "white",
-                  padding: "1.5rem", 
-                  borderRadius: "8px",
-                  border: "1px solid #dee2e6",
-                  boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
-                }}
-              >
-                <h3 style={{ margin: "0 0 0.5rem 0", color: "#333" }}>
-                  {menu.name}
-                  {!menu.disponibility && (
-                    <span style={{ 
-                      color: "#dc3545", 
-                      fontSize: "0.8em", 
-                      marginLeft: "0.5rem",
-                      fontWeight: "normal"
-                    }}>
-                      (No disponible)
-                    </span>
-                  )}
-                </h3>
-                
-                {menu.description && (
-                  <p style={{ margin: "0 0 0.5rem 0", color: "#666" }}>
-                    {menu.description}
-                  </p>
-                )}
-                
-                <p style={{ margin: "0", fontWeight: "bold", color: "#28a745", fontSize: "1.1em" }}>
-                  Precio: ${menu.price}
-                </p>
+          {/* Sección de ingredientes */}
+          <div className="dynamic-section">
+            <h4 className="dynamic-section-title">Ingredientes requeridos</h4>
+            {ingredientQuery.isLoading && <div className="loading-message">Cargando ingredientes...</div>}
+            {ingredientQuery.isError && <div className="error-message">Error cargando ingredientes</div>}
+            {ingredientRows.map((row, idx) => (
+              <div key={idx} className="dynamic-row">
+                <select
+                  value={row.ingredientId ?? ""}
+                  onChange={(e) => updateIngredientRow(idx, "ingredientId", e.target.value ? Number(e.target.value) : null)}
+                  className="dynamic-select"
+                >
+                  <option value="">-- Seleccionar ingrediente --</option>
+                  {ingredientQuery.data?.map((ing) => (
+                    <option key={ing.id} value={ing.id}>
+                      {ing.name} (disponible: {ing.quantity})
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  min="1"
+                  value={row.quantityNeeded}
+                  onChange={(e) => updateIngredientRow(idx, "quantityNeeded", e.target.value)}
+                  placeholder="Cantidad"
+                  className="dynamic-input"
+                />
+                <button 
+                  type="button" 
+                  onClick={() => removeIngredientRow(idx)}
+                  className="danger-button"
+                >
+                  Eliminar
+                </button>
               </div>
             ))}
+            <button 
+              type="button" 
+              onClick={addIngredientRow}
+              className="secondary-button"
+            >
+              + Agregar ingrediente
+            </button>
           </div>
+
+          <div className="button-container">
+            <button 
+              type="submit" 
+              disabled={createMutation.isPending}
+              className="primary-button"
+            >
+              {createMutation.isPending ? "Creando..." : "Crear Menú"}
+            </button>
+          </div>
+        </form>
+
+        {/* Mostrar resultado si se creó un menú con ingredientes */}
+        {createdResult && (
+          <div className="success-container">
+            <h4 className="success-title">
+              ✅ Menú creado exitosamente
+            </h4>
+            <div className="success-content">
+              <strong>Menú:</strong> {createdResult.menu?.name}
+              <br />
+              <strong>Precio:</strong> ${createdResult.menu?.price}
+              <br />
+              {createdResult.ingredients && createdResult.ingredients.length > 0 && (
+                <>
+                  <strong>Ingredientes:</strong>
+                  <ul className="success-list">
+                    {createdResult.ingredients.map((s: Stock) => (
+                      <li key={s.id}>
+                        {s.ingredient.name} — cantidad requerida: {s.quantity}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+        </div>
+      ) : (
+        <div className="warning-container">
+          <p className="warning-text">
+            ⚠️ Solo los administradores pueden crear menús
+          </p>
+        </div>
+      )}
+
+      {/* Lista de menús */}
+      <div style={{ width: "100%", margin: "2rem 0" }}>
+        {menus && menus.length > 0 ? (
+          <>
+            {/* Sección de Menús Disponibles */}
+            <div style={{ 
+              marginBottom: "3rem", 
+              padding: "1.5rem", 
+              backgroundColor: "#f8fff8", 
+              border: "2px solid #28a745", 
+              borderRadius: "8px" 
+            }}>
+              <h2 style={{ 
+                color: "#28a745", 
+                borderBottom: "3px solid #28a745", 
+                paddingBottom: "0.5rem", 
+                marginBottom: "1.5rem",
+                fontSize: "1.5rem",
+                fontWeight: "600",
+                textAlign: "center"
+              }}>
+                ✅ Menús Disponibles ({menus.filter(menu => menu.disponibility).length})
+              </h2>
+              {menus.filter(menu => menu.disponibility).length > 0 ? (
+                <div className="items-grid">
+                  {menus.filter(menu => menu.disponibility).map((menu) => (
+                    <div key={menu.id} className="grid-item" style={{ borderColor: "#28a745", borderWidth: "2px" }}>
+                      <h3 className="item-title" style={{ color: "#28a745" }}>{menu.name}</h3>
+                      <p className="item-description">{menu.description}</p>
+                      <div className="item-info">
+                        <span className="item-info-label">Precio:</span>
+                        <span className="item-info-value">${menu.price}</span>
+                      </div>
+                      <div style={{ textAlign: "center", marginTop: "1rem" }}>
+                        <span className="availability-badge availability-available">Disponible</span>
+                      </div>
+                      {menu.stockItems && menu.stockItems.length > 0 && (
+                        <div className="item-ingredients">
+                          <h4 className="item-ingredients-title">Ingredientes:</h4>
+                          <ul className="ingredients-list">
+                            {menu.stockItems.map((stock) => (
+                              <li key={stock.id} className="ingredient-item">
+                                <span className="ingredient-name">{stock.ingredient.name}</span>
+                                <span className="ingredient-quantity">Cantidad: {stock.quantity}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ 
+                  textAlign: "center", 
+                  padding: "2rem", 
+                  color: "#666", 
+                  fontStyle: "italic" 
+                }}>
+                  No hay menús disponibles actualmente.
+                </div>
+              )}
+            </div>
+
+            {/* Sección de Menús No Disponibles */}
+            <div style={{ 
+              padding: "1.5rem", 
+              backgroundColor: "#fff8f8", 
+              border: "2px solid #dc3545", 
+              borderRadius: "8px" 
+            }}>
+              <h2 style={{ 
+                color: "#dc3545", 
+                borderBottom: "3px solid #dc3545", 
+                paddingBottom: "0.5rem", 
+                marginBottom: "1.5rem",
+                fontSize: "1.5rem",
+                fontWeight: "600",
+                textAlign: "center"
+              }}>
+                ❌ Menús No Disponibles ({menus.filter(menu => !menu.disponibility).length})
+              </h2>
+              {menus.filter(menu => !menu.disponibility).length > 0 ? (
+                <div className="items-grid">
+                  {menus.filter(menu => !menu.disponibility).map((menu) => (
+                    <div key={menu.id} className="grid-item" style={{ borderColor: "#dc3545", borderWidth: "2px", opacity: 0.8 }}>
+                      <h3 className="item-title" style={{ color: "#dc3545" }}>{menu.name}</h3>
+                      <p className="item-description">{menu.description}</p>
+                      <div className="item-info">
+                        <span className="item-info-label">Precio:</span>
+                        <span className="item-info-value">${menu.price}</span>
+                      </div>
+                      <div style={{ textAlign: "center", marginTop: "1rem" }}>
+                        <span className="availability-badge availability-unavailable">No Disponible</span>
+                      </div>
+                      <p style={{ margin: "0.75rem 0", color: "#dc3545", fontStyle: "italic", fontSize: "0.9rem", textAlign: "center" }}>
+                        <strong>Motivo:</strong> Ingredientes insuficientes
+                      </p>
+                      {menu.stockItems && menu.stockItems.length > 0 && (
+                        <div className="item-ingredients">
+                          <h4 className="item-ingredients-title">Ingredientes requeridos:</h4>
+                          <ul className="ingredients-list">
+                            {menu.stockItems.map((stock) => (
+                              <li key={stock.id} className="ingredient-item">
+                                <span className="ingredient-name">{stock.ingredient.name}</span>
+                                <span className="ingredient-quantity">Cantidad: {stock.quantity}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ 
+                  textAlign: "center", 
+                  padding: "2rem", 
+                  color: "#666", 
+                  fontStyle: "italic" 
+                }}>
+                  Todos los menús están disponibles.
+                </div>
+              )}
+            </div>
+          </>
         ) : (
           <p style={{ 
             color: "#666", 

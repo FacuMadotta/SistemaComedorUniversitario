@@ -5,7 +5,7 @@ import { useSignup } from "@/services/UserServices";
 import {ImageField} from "@/components/form-components/InputFields/InputFields";
 import { ErrorContainer } from "@/components/form-components/ErrorContainer/ErrorContainer";
 
-import styles from "./SignupScreen.module.css";
+import styles from "../styles/SignupScreen.module.css";
 import inputStyles from "@/components/form-components/InputFields/InputFields.module.css";
 
 export const SignupScreen = () => {

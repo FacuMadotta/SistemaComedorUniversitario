@@ -40,8 +40,8 @@ class MenuControllerTest {
     @Test
     void getAllMenus_returnsList() throws Exception {
         List<Menu> mockMenus = List.of(
-                new Menu(1L, "Milanesa", "Con papas", 1500L, true),
-                new Menu(2L, "Ensalada", "Vegetariana", 1000L, true)
+                Menu.builder().id(1L).name("Milanesa").description("Con papas").price(1500L).disponibility(true).build(),
+                Menu.builder().id(2L).name("Ensalada").description("Vegetariana").price(1000L).disponibility(true).build()
         );
 
         when(menuService.getAllMenus()).thenReturn(mockMenus);
@@ -54,8 +54,8 @@ class MenuControllerTest {
 
     @Test
     void createMenu_returnsSavedMenu() throws Exception {
-        Menu newMenu = new Menu(null, "Pizza", "Mozzarella", 1800L, true);
-        Menu savedMenu = new Menu(3L, "Pizza", "Mozzarella", 1800L, true);
+        Menu newMenu = Menu.builder().name("Pizza").description("Mozzarella").price(1800L).disponibility(true).build();
+        Menu savedMenu = Menu.builder().id(3L).name("Pizza").description("Mozzarella").price(1800L).disponibility(true).build();
 
         when(menuService.createMenu(newMenu)).thenReturn(savedMenu);
 
