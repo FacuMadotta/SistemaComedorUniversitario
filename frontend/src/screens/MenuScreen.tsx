@@ -11,6 +11,8 @@ interface MenuCreatedResponse {
   ingredients: Stock[];
 }
 
+type CartItem = { id: number; quantity: number };
+
 export default function SimpleMenuScreen() {
     const queryClient = useQueryClient();
     const isAdmin = useIsAdmin();
@@ -124,6 +126,42 @@ export default function SimpleMenuScreen() {
         copy.splice(index, 1);
         setIngredientRows(copy);
     };
+
+    //CARRITO
+
+    const [cart, setCart] = useState<CartItem[]>(() => {
+      const savedCart = localStorage.getItem("cart");
+      return savedCart ? JSON.parse(savedCart) : [];
+    });
+
+    const handleQuantityChange = (menuId: number, value: number) => {
+      setQuantities((prev) => ({ ...prev, [menuId]: Math.max(1, value) }));
+    };
+  
+    const [quantities, setQuantities] = useState<{ [key: number]: number }>({});
+  
+    const addToCart = (id: number) => {
+      const numericId = Number(id);
+      const quantityToAdd = quantities[numericId] || 1;
+      const existingItem = cart.find((item) => item.id === numericId);
+  
+      let updatedCart;
+      if (existingItem) {
+        updatedCart = cart.map((item) =>
+          item.id === numericId
+            ? { ...item, quantity: item.quantity + quantityToAdd }
+            : item
+        );
+      } else {
+        updatedCart = [...cart, { id: numericId, quantity: quantityToAdd }];
+      }
+  
+      setCart(updatedCart);
+      localStorage.setItem("cart", JSON.stringify(updatedCart));
+      alert(`Se agregaron ${quantityToAdd} unidad(es) al carrito 🛒`);
+    };
+  
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
     if (isLoading) return <p>Cargando menús...</p>;
     if (error) return <p style={{color: "red"}}>Error al cargar los menús.</p>;
@@ -266,11 +304,8 @@ export default function SimpleMenuScreen() {
                     )}
                 </div>
             ) : (
-                <div className="warning-container">
-                    <p className="warning-text">
-                        ⚠️ Solo los administradores pueden crear menús
-                    </p>
-                </div>
+                <>
+                </>
             )}
 
             {/* Lista de menús */}
@@ -321,11 +356,44 @@ export default function SimpleMenuScreen() {
                                                                     className="ingredient-name">{stock.ingredient.name}</span>
                                                                 <span
                                                                     className="ingredient-quantity">Cantidad: {stock.quantity}</span>
-                                                            </li>
+                                                            </li>                                                      
                                                         ))}
                                                     </ul>
                                                 </div>
                                             )}
+                                            <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                                              <label htmlFor={`qty-${menu.id}`} style={{ fontSize: "0.9rem" }}>
+                                                                Cantidad:
+                                                              </label>
+                                                              <input
+                                                                id={`qty-${menu.id}`}
+                                                                type="number"
+                                                                min="1"
+                                                                value={quantities[menu.id] || 1}
+                                                                onChange={(e) => handleQuantityChange(menu.id, Number(e.target.value))}
+                                                                style={{
+                                                                  width: "60px",
+                                                                  padding: "0.3rem",
+                                                                  borderRadius: "4px",
+                                                                  border: "1px solid #ccc",
+                                                                  textAlign: "center",
+                                                                }}
+                                                              />
+                                                          <button
+                                                            style={{
+                                                              backgroundColor: "#007bff",
+                                                              color: "white",
+                                                              border: "none",
+                                                              borderRadius: "4px",
+                                                              padding: "0.5rem 1rem",
+                                                              cursor: "pointer",
+                                                              alignSelf: "flex-start"
+                                                            }}
+                                                            onClick={() => addToCart(menu.id)} 
+                                                          >
+                                                            Agregar al carrito
+                                                          </button>
+                                                          </div>
                                         </div>
                                     ))}
                                 </div>
@@ -425,6 +493,23 @@ export default function SimpleMenuScreen() {
                     </p>
                 )}
             </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "1rem" }}>
+          <button
+            onClick={() =>  window.location.href = "/cart"}
+            style={{
+              backgroundColor: "#28a745",
+              color: "white",
+              padding: "0.6rem 1.2rem",
+              border: "none",
+              borderRadius: "6px",
+              cursor: "pointer",
+              fontSize: "1rem",
+              fontWeight: "bold",
+            }}
+          >
+            🛒 ({totalItems})
+          </button>
+        </div>
         </div>
         </CommonLayout>
     );

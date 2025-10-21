@@ -54,6 +54,9 @@ const LoggedInLinks = () => {
         <Link href="/myorders">Historial</Link>
       </li>
       <li>
+        <Link href="/orders">Ordenes</Link>
+      </li>
+      <li>
         <button onClick={logOut}>Log out</button>
       </li>
     </>
