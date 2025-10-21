@@ -15,7 +15,10 @@ public class MenuService {
     }
 
     public List<Menu> getAllMenus() {
-        return menuRepository.findAll();
+        List<Menu> menus = menuRepository.findAllWithIngredients();
+        // Actualizar disponibilidad basada en stock de ingredientes
+        updateMenusAvailability(menus);
+        return menus;
     }
 
     public Menu getMenuById(Long id) {
@@ -24,7 +27,24 @@ public class MenuService {
     }
 
     public List<Menu> getAvailableMenus() {
-        return menuRepository.findByDisponibilityTrue();
+        List<Menu> menus = menuRepository.findByDisponibilityTrueWithIngredients();
+        // Actualizar disponibilidad basada en stock de ingredientes
+        updateMenusAvailability(menus);
+        return menus.stream().filter(Menu::isDisponibility).toList();
+    }
+
+    public List<Menu> getAllMenusWithIngredients() {
+        List<Menu> menus = menuRepository.findAllWithIngredients();
+        // Actualizar disponibilidad basada en stock de ingredientes
+        updateMenusAvailability(menus);
+        return menus;
+    }
+
+    public List<Menu> getAvailableMenusWithIngredients() {
+        List<Menu> menus = menuRepository.findByDisponibilityTrueWithIngredients();
+        // Actualizar disponibilidad basada en stock de ingredientes
+        updateMenusAvailability(menus);
+        return menus.stream().filter(Menu::isDisponibility).toList();
     }
 
     public Menu createMenu(Menu menu) {
@@ -50,6 +70,40 @@ public class MenuService {
         }
         
         menuRepository.deleteById(id);
+    }
+
+    /**
+     * Actualiza la disponibilidad de los menús basándose en el stock disponible de ingredientes
+     */
+    private void updateMenusAvailability(List<Menu> menus) {
+        for (Menu menu : menus) {
+            boolean isAvailable = checkMenuAvailability(menu);
+            if (menu.isDisponibility() != isAvailable) {
+                menu.setDisponibility(isAvailable);
+                menuRepository.save(menu);
+            }
+        }
+    }
+
+    /**
+     * Verifica si un menú está disponible basándose en el stock de sus ingredientes
+     */
+    private boolean checkMenuAvailability(Menu menu) {
+        if (menu.getStockItems() == null || menu.getStockItems().isEmpty()) {
+            return true; // Si no tiene ingredientes definidos, está disponible
+        }
+
+        for (Stock stockItem : menu.getStockItems()) {
+            Long requiredQuantity = stockItem.getQuantity();
+            Long availableQuantity = stockItem.getIngredient().getQuantity();
+            
+            // Si algún ingrediente no tiene suficiente stock, el menú no está disponible
+            if (availableQuantity < requiredQuantity) {
+                return false;
+            }
+        }
+        
+        return true; // Todos los ingredientes tienen suficiente stock
     }
 
 }

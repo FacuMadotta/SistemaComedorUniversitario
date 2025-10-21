@@ -1,6 +1,12 @@
-import { useState } from "react";
-import { useMenuCreate } from "@/services/menuService";
+import React, { useState } from "react";
+import { useMenuCreate, useIngredientList, useMenuCreateWithIngredients } from "@/services/menuService";
 import { useQueryClient } from "@tanstack/react-query";
+import { Menu, Stock } from "@/models/Menu";
+
+interface MenuCreatedResponse {
+  menu: Menu;
+  ingredients: Stock[];
+}
 
 export default function MenuForm() {
   const queryClient = useQueryClient();
@@ -12,6 +18,13 @@ export default function MenuForm() {
     price: "",
     disponibility: true,
   });
+
+  const [ingredientRows, setIngredientRows] = useState<Array<{ ingredientId: number | null; quantityNeeded: string }>>([]);
+
+  const [createdResult, setCreatedResult] = useState<MenuCreatedResponse | null>(null);
+
+  const ingredientQuery = useIngredientList();
+  const createWithIngredients = useMenuCreateWithIngredients();
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -32,29 +45,75 @@ export default function MenuForm() {
   };
 
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    mutation.mutate({
-      name: formData.name,
-      description: formData.description,
-      price: Number(formData.price),
-      disponibility: formData.disponibility,
-    }, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ["menus"] });
-        setFormData({
-          name: "",
-          description: "",
-          price: "",
-          disponibility: true
-        });
-        alert("Menú creado correctamente ✅");
+    // If there are ingredients, call the with-ingredients endpoint
+    const ingredientsPayload = ingredientRows
+      .filter((r) => r.ingredientId !== null)
+      .map((r) => ({ ingredientId: Number(r.ingredientId), quantityNeeded: Number(r.quantityNeeded) } as { ingredientId: number; quantityNeeded: number }));
+
+    const payload = {
+      menu: {
+        name: formData.name,
+        description: formData.description,
+        price: Number(formData.price),
+        disponibility: formData.disponibility,
       },
-      onError: (error) => {
-        console.error(error);
-        alert("Error al crear el menú ❌");
-      },
-    });
+      ingredients: ingredientsPayload,
+    };
+
+    if (ingredientsPayload.length > 0) {
+      // Crear menú con ingredientes
+      createWithIngredients.mutate(payload, {
+        onSuccess: (res: MenuCreatedResponse) => {
+          queryClient.invalidateQueries({ queryKey: ["menus"] });
+          setFormData({ name: "", description: "", price: "", disponibility: true });
+          setIngredientRows([]);
+          setCreatedResult(res);
+          alert("Menú creado correctamente ✅");
+        },
+        onError: (error: Error) => {
+          console.error(error);
+          alert("Error al crear el menú ❌");
+        },
+      });
+    } else {
+      // Crear menú sin ingredientes
+      mutation.mutate(payload.menu, {
+        onSuccess: (res: Menu) => {
+          queryClient.invalidateQueries({ queryKey: ["menus"] });
+          setFormData({ name: "", description: "", price: "", disponibility: true });
+          setIngredientRows([]);
+          // Convertir Menu a MenuCreatedResponse para consistencia
+          setCreatedResult({ menu: res, ingredients: [] });
+          alert("Menú creado correctamente ✅");
+        },
+        onError: (error: Error) => {
+          console.error(error);
+          alert("Error al crear el menú ❌");
+        },
+      });
+    }
+  };
+
+  const addIngredientRow = () => {
+    setIngredientRows([...ingredientRows, { ingredientId: null, quantityNeeded: "1" }]);
+  };
+
+  const updateIngredientRow = (index: number, key: string, value: number | string | null) => {
+    const copy = [...ingredientRows];
+    if (key === 'ingredientId') {
+      copy[index].ingredientId = value as number | null;
+    } else if (key === 'quantityNeeded') {
+      copy[index].quantityNeeded = value as string;
+    }
+    setIngredientRows(copy);
+  };
+
+  const removeIngredientRow = (index: number) => {
+    const copy = [...ingredientRows];
+    copy.splice(index, 1);
+    setIngredientRows(copy);
   };
 
   return (
@@ -71,6 +130,49 @@ export default function MenuForm() {
           required
         />
       </div>
+
+      <div style={{ marginTop: 12 }}>
+        <h4>Ingredientes requeridos</h4>
+        {ingredientQuery.isLoading && <div>Cargando ingredientes...</div>}
+        {ingredientQuery.isError && <div>Error cargando ingredientes</div>}
+        {ingredientRows.map((row, idx) => (
+          <div key={idx} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+            <select
+              value={row.ingredientId ?? ""}
+              onChange={(e) => updateIngredientRow(idx, "ingredientId", e.target.value ? Number(e.target.value) : null)}
+            >
+              <option value="">-- seleccionar --</option>
+              {ingredientQuery.data?.map((ing) => (
+                <option key={ing.id} value={ing.id}>{ing.name} (stock: {ing.quantity})</option>
+              ))}
+            </select>
+            <input
+              type="number"
+              min={1}
+              value={row.quantityNeeded}
+              onChange={(e) => updateIngredientRow(idx, "quantityNeeded", e.target.value)}
+              style={{ width: 100 }}
+            />
+            <button type="button" onClick={() => removeIngredientRow(idx)}>Eliminar</button>
+          </div>
+        ))}
+        <button type="button" onClick={addIngredientRow}>Agregar ingrediente</button>
+      </div>
+
+      {createdResult && (
+        <div style={{ marginTop: 16, border: "1px solid #ccc", padding: 8 }}>
+          <h4>Resultado</h4>
+          <div>Menú: {createdResult.menu?.name}</div>
+          <div>
+            Ingredientes:
+            <ul>
+              {createdResult.ingredients?.map((s: Stock) => (
+                <li key={s.id}>{s.ingredient.name} — cantidad requerida: {s.quantity}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
 
       <div>
         <label>Descripción: </label>

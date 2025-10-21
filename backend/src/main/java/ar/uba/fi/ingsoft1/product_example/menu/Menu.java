@@ -14,6 +14,7 @@ import lombok.Builder;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.List;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -40,8 +41,11 @@ public class Menu {
     @Column(nullable = false)
     private boolean disponibility;
 
+    @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL, fetch = jakarta.persistence.FetchType.LAZY)
+    @Builder.Default
+    private List<Stock> stockItems = new java.util.ArrayList<>();
 
     public boolean hasStock(){
         return this.disponibility;
     }
-}
+} 

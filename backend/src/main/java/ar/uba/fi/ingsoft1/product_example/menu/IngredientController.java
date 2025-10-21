@@ -46,15 +46,9 @@ public class IngredientController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Update an existing ingredient and get affected menus")
-    public IngredientUpdateResponseDTO updateIngredient(@PathVariable Long id, @RequestBody Ingredient ingredient) {
-        Ingredient updatedIngredient = ingredientService.updateIngredient(id, ingredient);
-        List<Stock> affectedMenus = stockService.getStockByIngredientId(id);
-
-        return IngredientUpdateResponseDTO.builder()
-                .ingredient(updatedIngredient)
-                .affectedMenus(affectedMenus)
-                .build();
+    @Operation(summary = "Update an existing ingredient")
+    public Ingredient updateIngredient(@PathVariable Long id, @RequestBody Ingredient ingredient) {
+        return ingredientService.updateIngredient(id, ingredient);
     }
 
     @DeleteMapping("/{id}")
