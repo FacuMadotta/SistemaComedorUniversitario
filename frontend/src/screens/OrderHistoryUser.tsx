@@ -8,7 +8,7 @@ export default function OrderHistoryReadOnly() {
   if (isLoading) return <p>Cargando historial...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar el historial.</p>;
 
-  const ordersList = orders || [];
+  const ordersList = (orders || []).sort((a, b) => a.id - b.id);
 
   return (
     <CommonLayout>

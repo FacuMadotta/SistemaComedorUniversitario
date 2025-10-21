@@ -63,7 +63,7 @@ export default function CartScreen() {
           setCart([]);
           localStorage.removeItem("cart");
           queryClient.invalidateQueries({ queryKey: ["orders", clientId] });
-          window.location.href = "/orders";
+          window.location.href = "/myorders";
         },
         onError: () => alert("Error al crear el pedido ❌")
       }
