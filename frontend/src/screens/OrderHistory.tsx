@@ -14,7 +14,8 @@ export default function AllOrders() {
   if (isLoading) return <p>Cargando pedidos...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar los pedidos.</p>;
 
-  const ordersList = (orders || []).sort((a, b) => a.id - b.id);
+  const ordersList = (orders || []).filter(order => order.status !== "ENTREGADO")
+                                    .sort((a, b) => a.id - b.id);
 
   const handleStatusChange = (orderId: number, newStatus: OrderStatus) => {
     setUpdatingId(orderId);
