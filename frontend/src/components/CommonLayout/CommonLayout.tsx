@@ -3,7 +3,6 @@ import { Link } from "wouter";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
 import { useToken } from "@/services/TokenContext";
-import { useIsAdmin } from "@/services/AuthUtils";
 
 import styles from "./CommonLayout.module.css";
 
@@ -35,7 +34,6 @@ const LoggedOutLinks = () => {
 
 const LoggedInLinks = () => {
   const [, setTokenState] = useToken();
-  const isAdmin = useIsAdmin();
 
   const logOut = () => {
     setTokenState({ state: "LOGGED_OUT" });
