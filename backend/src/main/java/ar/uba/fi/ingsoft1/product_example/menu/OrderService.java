@@ -7,6 +7,8 @@ import ar.uba.fi.ingsoft1.product_example.common.exception.OutOfStockException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import ar.uba.fi.ingsoft1.product_example.menu.Stock;
 import java.util.List;
 import java.util.Map;
@@ -46,11 +48,8 @@ public class OrderService {
     }
 
     public List<Order> getOrdersByClient(Long clientId) {
-        List<Order> orders = orderRepository.findByClientId(clientId);
-        if (orders.isEmpty()) {
-            throw new ClientNotFound(clientId);
-        }
-        return orders;
+        // Return empty list if the client has no orders instead of throwing an exception.
+        return orderRepository.findByClientId(clientId);
     }
 
     public Order updateStatus(Long id, OrderStatus newStatus) {
@@ -84,5 +83,13 @@ public class OrderService {
 
     public List<Order> getAllOrders() {
         return orderRepository.findAll();
+    }
+
+    public void deleteOrder(Long id) {
+        Order order = getOrder(id);
+        if (order.getStatus() == OrderStatus.PREPARANDO || order.getStatus() == OrderStatus.PARA_RETIRAR) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede borrar un pedido en preparación o listo para retirar");
+        }
+        orderRepository.deleteById(id);
     }
 }

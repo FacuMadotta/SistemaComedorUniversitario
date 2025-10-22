@@ -2,13 +2,17 @@ import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useClientOrders } from "@/services/orderService";
 import { useUserInfo } from "@/services/AuthUtils";
 import { useState } from "react";
+import { useDeleteOrder } from "@/services/orderService";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function OrderHistoryReadOnly() {
   const userInfo = useUserInfo();
   const clientId = userInfo?.id;
+  const queryClient = useQueryClient();
   const { data: orders, isLoading, error } = useClientOrders(clientId ?? 0);
 
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const { mutate: deleteOrder } = useDeleteOrder();
 
   if (isLoading) return <p>Cargando historial...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar el historial.</p>;
@@ -18,6 +22,14 @@ export default function OrderHistoryReadOnly() {
   const filteredOrders = statusFilter
     ? ordersList.filter((order) => order.status === statusFilter)
     : ordersList;
+
+  const handleDelete = (orderId: number) => {
+    if (!confirm('¿Confirma borrar el pedido?')) return;
+    deleteOrder(orderId, {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orders", clientId ?? 0] }),
+      onError: () => alert('No se pudo borrar el pedido'),
+    });
+  }
 
   return (
     <CommonLayout>
@@ -45,6 +57,13 @@ export default function OrderHistoryReadOnly() {
               <li key={order.id} style={{ marginBottom: "1rem" }}>
                 <strong>Pedido #{order.id}</strong> — Total: ${order.price} —{" "}
                 Estado: {order.status}
+                <button
+                onClick={() => handleDelete(order.id)}
+                disabled={order.status === 'PREPARANDO' || order.status === 'PARA_RETIRAR' || order.status === 'ENTREGADO'}
+                style={{ marginLeft: '12px' }}
+              >
+                Cancelar
+              </button>
               </li>
             ))}
           </ul>

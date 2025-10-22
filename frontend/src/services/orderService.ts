@@ -80,3 +80,24 @@ export function useAllOrders() {
     },
   });
 }
+
+export function useDeleteOrder() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useMutation({
+    mutationFn: async (orderId: number) => {
+      const response = await fetch(`${BASE_API_URL}/order/${orderId}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+      });
+      // Some DELETE endpoints return empty body; avoid forcing JSON parse on success
+      if (response.ok) {
+        return undefined;
+      }
+      return handleResponse(response, () => undefined);
+    },
+  });
+}
