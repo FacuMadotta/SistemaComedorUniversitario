@@ -1,31 +1,75 @@
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useClientOrders } from "@/services/orderService";
+import { useUserInfo } from "@/services/AuthUtils";
+import { useState } from "react";
+import { useDeleteOrder } from "@/services/orderService";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function OrderHistoryReadOnly() {
-  const clientId = 1; // hardcodeado
-  const { data: orders, isLoading, error } = useClientOrders(clientId);
+  const userInfo = useUserInfo();
+  const clientId = userInfo?.id;
+  const queryClient = useQueryClient();
+  const { data: orders, isLoading, error } = useClientOrders(clientId ?? 0);
+
+  const [statusFilter, setStatusFilter] = useState<string>("");
+  const { mutate: deleteOrder } = useDeleteOrder();
 
   if (isLoading) return <p>Cargando historial...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar el historial.</p>;
 
   const ordersList = (orders || []).sort((a, b) => a.id - b.id);
 
+  const filteredOrders = statusFilter
+    ? ordersList.filter((order) => order.status === statusFilter)
+    : ordersList;
+
+  const handleDelete = (orderId: number) => {
+    if (!confirm('¿Confirma borrar el pedido?')) return;
+    deleteOrder(orderId, {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orders", clientId ?? 0] }),
+      onError: () => alert('No se pudo borrar el pedido'),
+    });
+  }
+
   return (
     <CommonLayout>
-    <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
-      <h1>Historial de Pedidos</h1>
-      {ordersList.length === 0 ? (
-        <p>No hay pedidos</p>
-      ) : (
-        <ul>
-          {ordersList.map(order => (
-            <li key={order.id} style={{ marginBottom: "1rem" }}>
-              Pedido #{order.id} - Total: ${order.price} - Estado: {order.status}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
+        <h1>Historial de Pedidos</h1>
+        <div style={{ marginBottom: "1rem" }}>
+          <label>Filtrar por estado: </label>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="">Todos</option>
+            <option value="PREPARANDO">Preparando</option>
+            <option value="ORDEN_TOMADA">Orden tomada</option>
+            <option value="ENTREGADO">Entregado</option>
+            <option value="PARA_RETIRAR">Para retirar</option>
+            <option value="CANCELADO">Cancelado</option>
+          </select>
+        </div>
+
+        {filteredOrders.length === 0 ? (
+          <p>No hay pedidos que coincidan con el filtro</p>
+        ) : (
+          <ul>
+            {filteredOrders.map((order) => (
+              <li key={order.id} style={{ marginBottom: "1rem" }}>
+                <strong>Pedido #{order.id}</strong> — Total: ${order.price} —{" "}
+                Estado: {order.status}
+                <button
+                onClick={() => handleDelete(order.id)}
+                disabled={order.status === 'PREPARANDO' || order.status === 'PARA_RETIRAR' || order.status === 'ENTREGADO' || order.status === 'CANCELADO'}
+                style={{ marginLeft: '12px' }}
+              >
+                Cancelar
+              </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </CommonLayout>
   );
 }

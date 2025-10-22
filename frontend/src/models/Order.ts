@@ -1,4 +1,4 @@
-export type OrderStatus = "ORDEN_TOMADA" | "PREPARANDO" | "PARA_RETIRAR" | "ENTREGADO"; 
+export type OrderStatus = "ORDEN_TOMADA" | "PREPARANDO" | "PARA_RETIRAR" | "ENTREGADO" | "CANCELADO"; 
 
 export interface Order { 
   id: number; 

@@ -17,6 +17,7 @@ export function useUserInfo() {
       const payload = JSON.parse(atob(token.split('.')[1]));
       
       return {
+        id: Number(payload.id),
         username: payload.sub,
         role: payload.role,
         isAdmin: payload.role === "ROLE_ADMIN"
