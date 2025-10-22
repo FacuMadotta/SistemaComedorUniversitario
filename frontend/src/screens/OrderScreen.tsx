@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMenuList } from "@/services/menuService";
 import { useOrderCreate } from "@/services/orderService";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
+import { useUserInfo } from "@/services/AuthUtils";
 
 type CartItem = { id: number; quantity: number };
 
@@ -13,7 +14,8 @@ export default function CartScreen() {
 
   const [cart, setCart] = useState<CartItem[]>([]);
 
-  const clientId = 1; // Por ahora hardcodeado
+  const userInfo = useUserInfo();
+  const clientId = userInfo?.id;
 
   useEffect(() => {
     const savedCart = localStorage.getItem("cart");
@@ -26,6 +28,7 @@ export default function CartScreen() {
 
   if (isLoading) return <p>Cargando menús...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar el carrito.</p>;
+  if (!clientId) return <p style={{ color: "red" }}>Usuario no logeado.</p>;
 
   const selectedMenus = menus?.filter(menu => cart.some(item => item.id === menu.id)) || [];
 

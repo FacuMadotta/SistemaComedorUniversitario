@@ -1,9 +1,11 @@
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useClientOrders } from "@/services/orderService";
+import { useUserInfo } from "@/services/AuthUtils";
 
 export default function OrderHistoryReadOnly() {
-  const clientId = 1; // hardcodeado
-  const { data: orders, isLoading, error } = useClientOrders(clientId);
+  const userInfo = useUserInfo();
+  const clientId = userInfo?.id;
+  const { data: orders, isLoading, error } = useClientOrders(clientId ?? 0);
 
   if (isLoading) return <p>Cargando historial...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar el historial.</p>;
