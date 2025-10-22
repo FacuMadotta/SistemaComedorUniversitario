@@ -43,7 +43,7 @@ public class OrderController {
 
     @DeleteMapping("/{id}")
     public void deleteOrder(@PathVariable Long id) {
-        // Verify that the authenticated user is the owner of the order
+        // Verifica que el usuario autenticado sea el dueño del pedido
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails jwtUser)) {
             throw new org.springframework.web.server.ResponseStatusException(HttpStatus.FORBIDDEN);

@@ -48,7 +48,7 @@ public class OrderService {
     }
 
     public List<Order> getOrdersByClient(Long clientId) {
-        // Return empty list if the client has no orders instead of throwing an exception.
+        // Si el cliente no tiene pedidos, devuelve una lista vacía en lugar de lanzar una excepción.
         return orderRepository.findByClientId(clientId);
     }
 

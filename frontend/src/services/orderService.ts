@@ -93,7 +93,6 @@ export function useDeleteOrder() {
           Authorization: `Bearer ${await getAccessToken()}`,
         },
       });
-      // Some DELETE endpoints return empty body; avoid forcing JSON parse on success
       if (response.ok) {
         return undefined;
       }
