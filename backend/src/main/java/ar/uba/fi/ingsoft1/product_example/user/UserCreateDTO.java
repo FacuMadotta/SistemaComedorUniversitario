@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.core.io.ClassPathResource;
 
+import ar.uba.fi.ingsoft1.product_example.user.validator.ValidProfileImage;
+
 import java.io.InputStream;
 import java.util.Base64;
 import java.util.function.Function;
@@ -38,7 +40,9 @@ public record UserCreateDTO(
         @NotBlank(message = "El rol no puede estar vacío") 
         String role,
 
+        @ValidProfileImage(maxSizeKB = 2048, message = "La imagen de perfil debe ser una imagen válida en formato PNG o JPEG y no debe superar los 512 KB")
         String profile_image
+
         ) implements UserCredentials {
 
     private static final String DEFAULT_PROFILE_IMAGE = getDefaultProfileImage();
