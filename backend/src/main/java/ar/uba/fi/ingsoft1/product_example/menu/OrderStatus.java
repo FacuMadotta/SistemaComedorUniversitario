@@ -4,5 +4,6 @@ public enum OrderStatus {
     ORDEN_TOMADA,
     PREPARANDO,
     PARA_RETIRAR,
-    ENTREGADO;
+    ENTREGADO,
+    CANCELADO;
 }

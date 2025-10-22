@@ -55,6 +55,7 @@ public class OrderService {
     public Order updateStatus(Long id, OrderStatus newStatus) {
         Order order = getOrder(id);
         if (newStatus == OrderStatus.PREPARANDO && order.getStatus() != OrderStatus.PREPARANDO) {
+            boolean outOfStock = false;
             for (Map.Entry<Long, Integer> entry : order.getMenuQuantities().entrySet()) {
                 Long menuId = entry.getKey();
                 Integer quantityOrdered = entry.getValue();
@@ -67,8 +68,26 @@ public class OrderService {
                     long totalToSubtract = stockItem.getQuantity() * quantityOrdered;
 
                     if (ingredient.getQuantity() < totalToSubtract) {
-                        throw new OutOfStockException(stockItem.getIngredient().getId()); //O poner pedido cancelado
+                        outOfStock = true;
+                        break;
                     }
+                }
+                if (outOfStock) break;
+            }
+            if (outOfStock) {
+                order.setStatus(OrderStatus.CANCELADO);
+                return orderRepository.save(order);
+            }
+            for (Map.Entry<Long, Integer> entry : order.getMenuQuantities().entrySet()) {
+                Long menuId = entry.getKey();
+                Integer quantityOrdered = entry.getValue();
+
+                Menu menu = menuRepository.findById(menuId).get();
+
+                for (Stock stockItem : menu.getStockItems()) {
+                    Ingredient ingredient = stockItem.getIngredient();
+                    long totalToSubtract = stockItem.getQuantity() * quantityOrdered;
+
                     ingredient.setQuantity(ingredient.getQuantity() - totalToSubtract);
                     ingredientRepository.save(ingredient);
                 }

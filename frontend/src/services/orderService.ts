@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { BASE_API_URL } from "@/config/app-query-client";
 import { useAccessTokenGetter, useHandleResponse } from "./TokenContext";
-import { Order } from "../models/Order";
+import { Order, OrderStatus } from "../models/Order";
 
 export interface CreateOrderRequest {
   clientId: number;
@@ -9,7 +9,7 @@ export interface CreateOrderRequest {
 }
 
 export interface UpdateOrderStatusRequest {
-  status: "ORDEN_TOMADA" | "PREPARANDO" | "PARA_RETIRAR" | "ENTREGADO";
+  status: OrderStatus;
 }
 
 export function useOrderCreate() {

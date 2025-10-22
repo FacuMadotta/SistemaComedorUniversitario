@@ -46,6 +46,7 @@ export default function OrderHistoryReadOnly() {
             <option value="ORDEN_TOMADA">Orden tomada</option>
             <option value="ENTREGADO">Entregado</option>
             <option value="PARA_RETIRAR">Para retirar</option>
+            <option value="CANCELADO">Cancelado</option>
           </select>
         </div>
 
@@ -59,7 +60,7 @@ export default function OrderHistoryReadOnly() {
                 Estado: {order.status}
                 <button
                 onClick={() => handleDelete(order.id)}
-                disabled={order.status === 'PREPARANDO' || order.status === 'PARA_RETIRAR' || order.status === 'ENTREGADO'}
+                disabled={order.status === 'PREPARANDO' || order.status === 'PARA_RETIRAR' || order.status === 'ENTREGADO' || order.status === 'CANCELADO'}
                 style={{ marginLeft: '12px' }}
               >
                 Cancelar
