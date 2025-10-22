@@ -55,7 +55,8 @@ public class OrderService {
     public Order updateStatus(Long id, OrderStatus newStatus) {
         Order order = getOrder(id);
         if (newStatus == OrderStatus.PREPARANDO && order.getStatus() != OrderStatus.PREPARANDO) {
-            boolean outOfStock = false;
+            java.util.Map<Long, Long> requiredPerIngredient = new java.util.HashMap<>();
+
             for (Map.Entry<Long, Integer> entry : order.getMenuQuantities().entrySet()) {
                 Long menuId = entry.getKey();
                 Integer quantityOrdered = entry.getValue();
@@ -64,33 +65,36 @@ public class OrderService {
                         .orElseThrow(() -> new MenuNotFoundException(entry.getKey()));
 
                 for (Stock stockItem : menu.getStockItems()) {
-                    Ingredient ingredient = stockItem.getIngredient();
+                    Long ingredientId = stockItem.getIngredient().getId();
                     long totalToSubtract = stockItem.getQuantity() * quantityOrdered;
-
-                    if (ingredient.getQuantity() < totalToSubtract) {
-                        outOfStock = true;
-                        break;
-                    }
+                    requiredPerIngredient.put(ingredientId,
+                            requiredPerIngredient.getOrDefault(ingredientId, 0L) + totalToSubtract);
                 }
-                if (outOfStock) break;
             }
+
+            boolean outOfStock = false;
+            for (java.util.Map.Entry<Long, Long> req : requiredPerIngredient.entrySet()) {
+                Long ingredientId = req.getKey();
+                Long required = req.getValue();
+                Ingredient ingredient = ingredientRepository.findById(ingredientId)
+                        .orElseThrow(() -> new RuntimeException("Ingrediente no encontrado con id " + ingredientId));
+                if (ingredient.getQuantity() < required) {
+                    outOfStock = true;
+                    break;
+                }
+            }
+
             if (outOfStock) {
                 order.setStatus(OrderStatus.CANCELADO);
                 return orderRepository.save(order);
             }
-            for (Map.Entry<Long, Integer> entry : order.getMenuQuantities().entrySet()) {
-                Long menuId = entry.getKey();
-                Integer quantityOrdered = entry.getValue();
 
-                Menu menu = menuRepository.findById(menuId).get();
-
-                for (Stock stockItem : menu.getStockItems()) {
-                    Ingredient ingredient = stockItem.getIngredient();
-                    long totalToSubtract = stockItem.getQuantity() * quantityOrdered;
-
-                    ingredient.setQuantity(ingredient.getQuantity() - totalToSubtract);
-                    ingredientRepository.save(ingredient);
-                }
+            for (java.util.Map.Entry<Long, Long> req : requiredPerIngredient.entrySet()) {
+                Long ingredientId = req.getKey();
+                Long required = req.getValue();
+                Ingredient ingredient = ingredientRepository.findById(ingredientId).get();
+                ingredient.setQuantity(ingredient.getQuantity() - required);
+                ingredientRepository.save(ingredient);
             }
         }
         if (newStatus == OrderStatus.ENTREGADO) {
