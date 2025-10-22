@@ -22,6 +22,18 @@ export default function CartScreen() {
     if (savedCart) setCart(JSON.parse(savedCart));
   }, []);
 
+  // Si el menú cambia (ej. se eliminan menús), eliminar del carrito los ítems que ya no existen
+  useEffect(() => {
+    if (!menus) return;
+    setCart(prev => {
+      const filtered = prev.filter(item => menus.some(m => m.id === item.id));
+      if (filtered.length !== prev.length) {
+        localStorage.setItem("cart", JSON.stringify(filtered));
+      }
+      return filtered;
+    });
+  }, [menus]);
+
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);

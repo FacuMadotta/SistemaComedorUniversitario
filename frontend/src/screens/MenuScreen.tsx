@@ -134,6 +134,18 @@ export default function SimpleMenuScreen() {
       return savedCart ? JSON.parse(savedCart) : [];
     });
 
+    // Si el menu llegara a cambiar (se lo elimina), eliminar del carrito los items que ya no existan
+    React.useEffect(() => {
+        if (!menus) return;
+        setCart(prev => {
+            const filtered = prev.filter(item => menus.some(m => m.id === item.id));
+            if (filtered.length !== prev.length) {
+                localStorage.setItem("cart", JSON.stringify(filtered));
+            }
+            return filtered;
+        });
+    }, [menus]);
+
     const handleQuantityChange = (menuId: number, value: number) => {
       setQuantities((prev) => ({ ...prev, [menuId]: Math.max(1, value) }));
     };
