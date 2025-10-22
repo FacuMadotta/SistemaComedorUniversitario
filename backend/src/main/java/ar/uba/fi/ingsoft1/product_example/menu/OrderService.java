@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.uba.fi.ingsoft1.product_example.menu.Stock;
 import java.util.List;
 import java.util.Map;
+import java.time.LocalTime;
 
 @Service
 @RequiredArgsConstructor
@@ -73,6 +74,9 @@ public class OrderService {
                     ingredientRepository.save(ingredient);
                 }
             }
+        }
+        if (newStatus == OrderStatus.ENTREGADO) {
+            order.setTimeDelivered(LocalTime.now());
         }
         order.setStatus(newStatus);
         return orderRepository.save(order);
