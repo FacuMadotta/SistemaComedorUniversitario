@@ -30,7 +30,7 @@ class ProductRestControllerTest {
     private ProductService productService;
 
      @MockitoBean
-     private ar.uba.fi.ingsoft1.product_example.menu.OrderService orderService;
+     private OrderService orderService;
 
     @Test
     @WithMockUser
