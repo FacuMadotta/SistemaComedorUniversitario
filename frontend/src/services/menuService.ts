@@ -48,7 +48,7 @@ export function useMenuCreate() {
 
 // ========== HOOKS DE INGREDIENTES ==========
 
-export function useIngredientList() {
+export function useIngredientList(enabled: boolean = true) {
   const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
 
@@ -65,6 +65,7 @@ export function useIngredientList() {
 
       return handleResponse(response, (json) => json as Ingredient[]);
     },
+    enabled,
   });
 }
 

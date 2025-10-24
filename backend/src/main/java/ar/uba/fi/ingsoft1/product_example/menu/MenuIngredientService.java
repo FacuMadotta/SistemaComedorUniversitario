@@ -18,7 +18,6 @@ public class MenuIngredientService {
     }
 
     public MenuWithIngredientsResponse createMenuWithIngredients(CreateMenuWithIngredientsRequest request) {
-        // Validar que todos los ingredientes existan y tengan suficiente cantidad disponible
         validateIngredientsAvailability(request.getIngredients());
         
         Menu createdMenu = menuService.createMenu(request.getMenu());
@@ -36,10 +35,8 @@ public class MenuIngredientService {
 
     private void validateIngredientsAvailability(List<MenuIngredientRequest> ingredients) {
         for (MenuIngredientRequest ingredient : ingredients) {
-            // Verificar que el ingrediente existe y obtener sus datos
             Ingredient existingIngredient = ingredientService.getIngredientById(ingredient.getIngredientId());
             
-            // Verificar que hay suficiente cantidad disponible
             if (existingIngredient.getQuantity() < ingredient.getQuantityNeeded()) {
                 throw new RuntimeException("No hay suficiente cantidad del ingrediente '" + 
                     existingIngredient.getName() + "'. Disponible: " + existingIngredient.getQuantity() + 

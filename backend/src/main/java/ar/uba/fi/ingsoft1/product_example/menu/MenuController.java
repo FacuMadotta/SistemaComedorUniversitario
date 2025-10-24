@@ -38,23 +38,19 @@ public class MenuController {
     @GetMapping
     @Operation(summary = "Get all menus")
     public List<MenuListDTO> getAllMenus() {
-        return menuService.getAllMenus().stream()
-            .map(MenuListDTO::fromEntity)
-            .collect(java.util.stream.Collectors.toList());
+        return menuService.getAllMenusDTO();
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get menu by ID")
     public MenuListDTO getMenuById(@PathVariable Long id) {
-        return MenuListDTO.fromEntity(menuService.getMenuById(id));
+        return menuService.getMenuByIdDTO(id);
     }
 
     @GetMapping("/available")
     @Operation(summary = "Get available menus")
     public List<MenuListDTO> getAvailableMenus() {
-        return menuService.getAvailableMenus().stream()
-            .map(MenuListDTO::fromEntity)
-            .collect(java.util.stream.Collectors.toList());
+        return menuService.getAvailableMenusDTO();
     }
 
     @PostMapping
@@ -79,7 +75,6 @@ public class MenuController {
     @Operation(summary = "Create a new menu with ingredients")
     @ResponseStatus(HttpStatus.CREATED)
     public MenuWithIngredientsResponse createMenuWithIngredients(@RequestBody CreateMenuWithIngredientsRequest request) {
-
         return menuIngredientService.createMenuWithIngredients(request);
     }
 

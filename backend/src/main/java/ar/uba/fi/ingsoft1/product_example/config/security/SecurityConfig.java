@@ -17,11 +17,13 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import ar.uba.fi.ingsoft1.product_example.menu.OrderAuthorizationFilter;
+
 
 @Configuration
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
-
+    
     public static final String[] PUBLIC_ENDPOINTS = {
         "/users", 
         "/users/verification", 
@@ -33,10 +35,12 @@ public class SecurityConfig {
     };
 
     private final JwtAuthFilter authFilter;
+    private final OrderAuthorizationFilter orderAuthorizationFilter;
 
     @Autowired
-    SecurityConfig(JwtAuthFilter authFilter) {
+    SecurityConfig(JwtAuthFilter authFilter, OrderAuthorizationFilter orderAuthorizationFilter) {
         this.authFilter = authFilter;
+        this.orderAuthorizationFilter = orderAuthorizationFilter;
     }
 
     @Bean
@@ -66,6 +70,7 @@ public class SecurityConfig {
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(orderAuthorizationFilter, JwtAuthFilter.class)
                 .build();
     }
 

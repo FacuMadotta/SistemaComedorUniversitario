@@ -31,7 +31,7 @@ export default function SimpleMenuScreen() {
     const [createdResult, setCreatedResult] = useState<MenuCreatedResponse | null>(null);
 
     const {data: menus, isLoading, error} = useMenuList();
-    const ingredientQuery = useIngredientList();
+    const ingredientQuery = useIngredientList(isAdmin);
     const createMutation = useMenuCreate();
     const createWithIngredients = useMenuCreateWithIngredients();
 
@@ -94,7 +94,6 @@ export default function SimpleMenuScreen() {
                     console.log("Menú sin ingredientes creado exitosamente");
                     queryClient.invalidateQueries({queryKey: ["menus"]});
                     setFormData({name: "", description: "", price: "", disponibility: true});
-                    // Convertir Menu a MenuCreatedResponse para consistencia
                     setCreatedResult({menu: res, ingredients: []});
                     alert("Menú creado correctamente ✅");
                 },
