@@ -39,12 +39,12 @@ class MenuControllerTest {
 
     @Test
     void getAllMenus_returnsList() throws Exception {
-        List<Menu> mockMenus = List.of(
-                Menu.builder().id(1L).name("Milanesa").description("Con papas").price(1500L).disponibility(true).build(),
-                Menu.builder().id(2L).name("Ensalada").description("Vegetariana").price(1000L).disponibility(true).build()
+        List<MenuListDTO> mockMenus = List.of(
+                MenuListDTO.fromEntity(Menu.builder().id(1L).name("Milanesa").description("Con papas").price(1500L).disponibility(true).build()),
+                MenuListDTO.fromEntity(Menu.builder().id(2L).name("Ensalada").description("Vegetariana").price(1000L).disponibility(true).build())
         );
 
-        when(menuService.getAllMenus()).thenReturn(mockMenus);
+        when(menuService.getAllMenusDTO()).thenReturn(mockMenus);
 
         mockMvc.perform(get("/menu"))
                 .andExpect(status().isOk())

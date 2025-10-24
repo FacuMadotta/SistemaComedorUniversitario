@@ -17,7 +17,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
-import ar.uba.fi.ingsoft1.product_example.menu.OrderAuthorizationFilter;
 
 
 @Configuration

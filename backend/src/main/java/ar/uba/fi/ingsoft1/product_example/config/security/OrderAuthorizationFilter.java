@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.menu;
+package ar.uba.fi.ingsoft1.product_example.config.security;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
