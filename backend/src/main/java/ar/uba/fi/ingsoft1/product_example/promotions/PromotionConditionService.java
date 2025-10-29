@@ -2,10 +2,13 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.Operator;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.WeekDay;
 
+@Service
 public class PromotionConditionService {
 
     private final PromotionConditionRepository promotionConditionRepository;

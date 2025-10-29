@@ -3,8 +3,12 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 import ar.uba.fi.ingsoft1.product_example.menu.Menu;
 import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitType;
+
+import org.springframework.stereotype.Service;
+
 import ar.uba.fi.ingsoft1.product_example.common.exception.*;
 
+@Service
 public class PromotionBenefitService {
 
     private final PromotionBenefitRepository promotionBenefitRepository;
