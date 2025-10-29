@@ -5,10 +5,11 @@ import java.math.BigDecimal;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import ar.uba.fi.ingsoft1.product_example.products.Product;
-import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitTypes;
+import ar.uba.fi.ingsoft1.product_example.menu.Menu;
+import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -37,7 +38,8 @@ public class PromotionBenefit {
     private Promotion promotion;
 
     @Column(name = "benefit_type", nullable = false)
-    private BenefitTypes benefit_type;
+    @Enumerated(jakarta.persistence.EnumType.STRING)
+    private BenefitType benefit_type;
 
     @Column(name = "value", precision = 10, scale = 2)
     private BigDecimal value;
@@ -45,7 +47,7 @@ public class PromotionBenefit {
     @ManyToOne
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "target_product_id")
-    private Product target_product;
+    private Menu target_product;
 
     @Column(name = "quantity")
     private Integer quantity;

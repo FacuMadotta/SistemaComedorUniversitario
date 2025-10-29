@@ -1,0 +1,37 @@
+package ar.uba.fi.ingsoft1.product_example.promotions;
+
+import ar.uba.fi.ingsoft1.product_example.menu.Menu;
+import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
+import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitType;
+import ar.uba.fi.ingsoft1.product_example.common.exception.*;
+
+public class PromotionBenefitService {
+
+    private final PromotionBenefitRepository promotionBenefitRepository;
+    private final MenuRepository productRepository;
+
+    public PromotionBenefitService(PromotionBenefitRepository promotionBenefitRepository, MenuRepository productRepository) {
+        this.promotionBenefitRepository = promotionBenefitRepository;
+        this.productRepository = productRepository;
+    }
+    
+    public void saveBenefitForPromotion(PromotionBenefitCreateDTO benefits, Promotion promotion) {
+
+        BenefitType benefitType = BenefitType.fromValue(benefits.benefit_type());
+        Menu targetProduct = null;
+        if (benefits.target_product_id() != null) {
+            targetProduct = productRepository.findById(benefits.target_product_id())
+                        .orElseThrow(() -> new MenuNotFoundException(benefits.target_product_id()));
+        }
+
+        PromotionBenefit benefit = PromotionBenefit.builder().
+            promotion(promotion).
+            benefit_type(benefitType).
+            value(benefits.value()).
+            target_product(targetProduct).
+            quantity(benefits.quantity()).
+            build();
+
+        promotionBenefitRepository.save(benefit);
+    }
+}

@@ -1,8 +1,11 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import java.util.concurrent.locks.Condition;
+
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.Operator;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.WeekDay;
 import jakarta.persistence.Column;
@@ -33,10 +36,11 @@ public class PromotionCondition {
     @ManyToOne
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "promotion_id", nullable = false)
-    private Promotion promocion;
+    private Promotion promotion;
 
     @Column(name = "condition_type", nullable = false)
-    private String condition_type;
+    @Enumerated(jakarta.persistence.EnumType.STRING)
+    private ConditionTypes condition_type;
 
     @Column(name = "condition_value")
     private String condition_value;
