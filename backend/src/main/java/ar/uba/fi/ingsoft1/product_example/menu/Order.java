@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalTime;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -43,10 +44,13 @@ public class Order {
 
     private LocalTime timeOrdered;
 
+    private LocalDate dateOrdered;
+
     private LocalTime timeDelivered;
 
     @PrePersist
     public void prePersist() {
         this.timeOrdered = LocalTime.now();
+        this.dateOrdered = LocalDate.now();
     }
 }
