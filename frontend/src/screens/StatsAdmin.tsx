@@ -18,7 +18,10 @@ import {
 type ProductConsumption = { producto: string; cantidad_vendida: number };
 type PeriodDemand = { periodo: string; pedidos: number };
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+type TooltipPayload = { name?: string; value?: number | string; color?: string };
+type CustomTooltipProps = { active?: boolean; payload?: TooltipPayload[]; label?: string };
+
+const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   if (active && payload && payload.length) {
     return (
       <div
@@ -32,7 +35,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         }}
       >
         <p style={{ margin: 0, fontWeight: 'bold' }}>{label}</p>
-        {payload.map((p: any, index: number) => (
+        {payload.map((p: TooltipPayload, index: number) => (
           <p key={index} style={{ margin: "5px 0 0 0", color: p.color }}>
             {p.name}: {p.value}
           </p>
@@ -133,19 +136,19 @@ const StatsAdmin = () => {
         ]);
 
         if (mounted) {
-          if (resp1.status === 204) {
+            if (resp1.status === 204) {
             setConsumption([]);
           } else {
-            const d1 = await handleResponse<any>(resp1, (json) => json as any);
-            setConsumption(Array.isArray(d1) ? (d1 as ProductConsumption[]) : []);
+            const d1 = await handleResponse<ProductConsumption[]>(resp1, (json) => json as ProductConsumption[]);
+            setConsumption(Array.isArray(d1) ? d1 : []);
           }
         }
         if (mounted) {
           if (resp2.status === 204) {
             setTopProducts([]);
           } else {
-            const d2 = await handleResponse<any>(resp2, (json) => json as any);
-            setTopProducts(Array.isArray(d2) ? (d2 as ProductConsumption[]) : []);
+            const d2 = await handleResponse<ProductConsumption[]>(resp2, (json) => json as ProductConsumption[]);
+            setTopProducts(Array.isArray(d2) ? d2 : []);
           }
         }
 
@@ -153,8 +156,8 @@ const StatsAdmin = () => {
           if (resp3.status === 204) {
             setPeriods([]);
           } else {
-            const d3 = await handleResponse<any>(resp3, (json) => json as any);
-            const rawPeriods = Array.isArray(d3) ? (d3 as PeriodDemand[]) : [];
+            const d3 = await handleResponse<PeriodDemand[]>(resp3, (json) => json as PeriodDemand[]);
+            const rawPeriods = Array.isArray(d3) ? d3 : [];
             
             if (rawPeriods.length === 0) {
               setPeriods([]);
@@ -165,9 +168,9 @@ const StatsAdmin = () => {
           }
         }
 
-      } catch (e: any) {
+      } catch (e: unknown) {
         console.error(e);
-        if (mounted) setError(String(e.message ?? e));
+        if (mounted) setError(e instanceof Error ? e.message : String(e));
       }
     }
 
@@ -185,6 +188,9 @@ const StatsAdmin = () => {
       setValidationError(
         "La fecha de inicio no puede ser posterior a la fecha de fin",
       );
+      setConsumption([]);
+      setTopProducts([]);
+      setPeriods([]);
       return;
     }
     setValidationError(null);
@@ -223,22 +229,22 @@ const StatsAdmin = () => {
       if (resp1.status === 204) {
         setConsumption([]);
       } else {
-        const d1 = await handleResponse<any>(resp1, (json) => json as any);
-        setConsumption(Array.isArray(d1) ? (d1 as ProductConsumption[]) : []);
+        const d1 = await handleResponse<ProductConsumption[]>(resp1, (json) => json as ProductConsumption[]);
+        setConsumption(Array.isArray(d1) ? d1 : []);
       }
 
       if (resp2.status === 204) {
         setTopProducts([]);
       } else {
-        const d2 = await handleResponse<any>(resp2, (json) => json as any);
-        setTopProducts(Array.isArray(d2) ? (d2 as ProductConsumption[]) : []);
+        const d2 = await handleResponse<ProductConsumption[]>(resp2, (json) => json as ProductConsumption[]);
+        setTopProducts(Array.isArray(d2) ? d2 : []);
       }
 
       if (resp3.status === 204) {
         setPeriods([]);
       } else {
-        const d3 = await handleResponse<any>(resp3, (json) => json as any);
-        const rawPeriods = Array.isArray(d3) ? (d3 as PeriodDemand[]) : [];
+        const d3 = await handleResponse<PeriodDemand[]>(resp3, (json) => json as PeriodDemand[]);
+        const rawPeriods = Array.isArray(d3) ? d3 : [];
 
         if (rawPeriods.length === 0) {
           setPeriods([]);
@@ -248,9 +254,9 @@ const StatsAdmin = () => {
         }
       }
 
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      setError(String(e.message ?? e));
+      setError(e instanceof Error ? e.message : String(e));
     }
   };
 
