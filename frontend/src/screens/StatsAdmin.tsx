@@ -2,13 +2,77 @@ import { useEffect, useState, ChangeEvent } from "react";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { BASE_API_URL } from "@/config/app-query-client";
 import { useAccessTokenGetter, useHandleResponse } from "@/services/TokenContext";
+import {
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
 
 type ProductConsumption = { producto: string; cantidad_vendida: number };
 type PeriodDemand = { periodo: string; pedidos: number };
 
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div
+        style={{
+          backgroundColor: "rgba(255, 255, 255, 0.9)",
+          border: "1px solid #ccc",
+          padding: "10px",
+          borderRadius: "5px",
+          color: "#333",
+          minWidth: '120px',
+        }}
+      >
+        <p style={{ margin: 0, fontWeight: 'bold' }}>{label}</p>
+        {payload.map((p: any, index: number) => (
+          <p key={index} style={{ margin: "5px 0 0 0", color: p.color }}>
+            {p.name}: {p.value}
+          </p>
+        ))}
+      </div>
+    );
+  }
+  return null;
+};
+
+const padPeriodData = (data: PeriodDemand[]): PeriodDemand[] => {
+  const dataMap = new Map<string, number>();
+  data.forEach(d => {
+    dataMap.set(d.periodo, d.pedidos);
+  });
+
+  const fullDayData: PeriodDemand[] = [];
+  for (let i = 0; i < 24; i++) {
+    const h1 = String(i).padStart(2, '0');
+    const h2 = String((i + 1) % 24).padStart(2, '0');
+    const periodLabel = (i === 23) ? `23:00-00:00` : `${h1}:00-${h2}:00`;
+    const count = dataMap.get(periodLabel) ?? 0;
+    
+    fullDayData.push({
+      periodo: periodLabel,
+      pedidos: count
+    });
+  }
+  
+  return fullDayData;
+};
+
+
 const StatsAdmin = () => {
-  const [consumption, setConsumption] = useState<ProductConsumption[] | null>(null);
-  const [topProducts, setTopProducts] = useState<ProductConsumption[] | null>(null);
+  const [consumption, setConsumption] = useState<ProductConsumption[] | null>(
+    null,
+  );
+  const [topProducts, setTopProducts] = useState<ProductConsumption[] | null>(
+    null,
+  );
   const [periods, setPeriods] = useState<PeriodDemand[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [startDate, setStartDate] = useState<string | null>(null);
@@ -20,8 +84,6 @@ const StatsAdmin = () => {
 
   useEffect(() => {
     let mounted = true;
-
-    // default: last 7 days
     const today = new Date();
     const dd = String(today.getDate()).padStart(2, "0");
     const mm = String(today.getMonth() + 1).padStart(2, "0");
@@ -34,7 +96,6 @@ const StatsAdmin = () => {
     const syyyy = startObj.getFullYear();
     const startDefault = `${syyyy}-${smm}-${sdd}`;
 
-    // initialize date pickers if not set
     if (!startDate) setStartDate(startDefault);
     if (!endDate) setEndDate(endDefault);
 
@@ -49,25 +110,28 @@ const StatsAdmin = () => {
           return `${base}${params.toString() ? `?${params.toString()}` : ""}`;
         };
 
-        // build URLs
         const consumptionUrl = qs(`${BASE_API_URL}/stats/consumption`);
-  const topUrl = new URL(`${BASE_API_URL}/stats/top-products`);
-  if (start) topUrl.searchParams.set("from", start);
-  if (end) topUrl.searchParams.set("to", end);
+        const topUrl = new URL(`${BASE_API_URL}/stats/top-products`);
+        if (start) topUrl.searchParams.set("from", start);
+        if (end) topUrl.searchParams.set("to", end);
         topUrl.searchParams.set("n", "5");
         const periodsUrl = new URL(`${BASE_API_URL}/stats/periods`);
         periodsUrl.searchParams.set("period", "hour");
-  if (start) periodsUrl.searchParams.set("from", start);
-  if (end) periodsUrl.searchParams.set("to", end);
+        if (start) periodsUrl.searchParams.set("from", start);
+        if (end) periodsUrl.searchParams.set("to", end);
 
-        // fetch all in parallel so UI updates together
         const [resp1, resp2, resp3] = await Promise.all([
-          fetch(consumptionUrl, { headers: { Authorization: `Bearer ${token}` } }),
-          fetch(topUrl.toString(), { headers: { Authorization: `Bearer ${token}` } }),
-          fetch(periodsUrl.toString(), { headers: { Authorization: `Bearer ${token}` } }),
+          fetch(consumptionUrl, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          fetch(topUrl.toString(), {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          fetch(periodsUrl.toString(), {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
         ]);
 
-        // consumption
         if (mounted) {
           if (resp1.status === 204) {
             setConsumption([]);
@@ -76,8 +140,6 @@ const StatsAdmin = () => {
             setConsumption(Array.isArray(d1) ? (d1 as ProductConsumption[]) : []);
           }
         }
-
-        // top products
         if (mounted) {
           if (resp2.status === 204) {
             setTopProducts([]);
@@ -87,22 +149,28 @@ const StatsAdmin = () => {
           }
         }
 
-        // periods
         if (mounted) {
           if (resp3.status === 204) {
             setPeriods([]);
           } else {
             const d3 = await handleResponse<any>(resp3, (json) => json as any);
-            setPeriods(Array.isArray(d3) ? (d3 as PeriodDemand[]) : []);
+            const rawPeriods = Array.isArray(d3) ? (d3 as PeriodDemand[]) : [];
+            
+            if (rawPeriods.length === 0) {
+              setPeriods([]);
+            } else {
+              const paddedPeriods = padPeriodData(rawPeriods);
+              setPeriods(paddedPeriods);
+            }
           }
         }
+
       } catch (e: any) {
         console.error(e);
         if (mounted) setError(String(e.message ?? e));
       }
     }
 
-    // load with defaults on mount
     loadAll(startDate ?? startDefault, endDate ?? endDefault);
 
     return () => {
@@ -110,7 +178,7 @@ const StatsAdmin = () => {
     };
   }, [getAccessToken, handleResponse]);
 
-  // apply handler cuando el admin selecciona un rango y presiona aplicar
+  
   const applyRange = async () => {
     setError(null);
     if (!startDate || !endDate) {
@@ -118,34 +186,37 @@ const StatsAdmin = () => {
       return;
     }
     if (startDate > endDate) {
-      setValidationError("La fecha de inicio no puede ser posterior a la fecha de fin");
+      setValidationError(
+        "La fecha de inicio no puede ser posterior a la fecha de fin",
+      );
       return;
     }
     setValidationError(null);
 
     try {
       const token = await getAccessToken();
-
-      
-
-      // build urls
-  const consumptionUrl = `${BASE_API_URL}/stats/consumption?from=${startDate}&to=${endDate}`;
-  const topUrl = new URL(`${BASE_API_URL}/stats/top-products`);
-  topUrl.searchParams.set("from", startDate);
-  topUrl.searchParams.set("to", endDate);
+      const consumptionUrl = `${BASE_API_URL}/stats/consumption?from=${startDate}&to=${endDate}`;
+      const topUrl = new URL(`${BASE_API_URL}/stats/top-products`);
+      topUrl.searchParams.set("from", startDate);
+      topUrl.searchParams.set("to", endDate);
       topUrl.searchParams.set("n", "5");
       const periodsUrl = new URL(`${BASE_API_URL}/stats/periods`);
       periodsUrl.searchParams.set("period", "hour");
-  periodsUrl.searchParams.set("from", startDate);
-  periodsUrl.searchParams.set("to", endDate);
+      periodsUrl.searchParams.set("from", startDate);
+      periodsUrl.searchParams.set("to", endDate);
 
-      // fetch in parallel and normalize responses
       const [resp1, resp2, resp3] = await Promise.all([
-        fetch(consumptionUrl, { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(topUrl.toString(), { headers: { Authorization: `Bearer ${token}` } }),
-        fetch(periodsUrl.toString(), { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(consumptionUrl, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(topUrl.toString(), {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(periodsUrl.toString(), {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
       ]);
-
+      
       if (resp1.status === 204) {
         setConsumption([]);
       } else {
@@ -164,8 +235,16 @@ const StatsAdmin = () => {
         setPeriods([]);
       } else {
         const d3 = await handleResponse<any>(resp3, (json) => json as any);
-        setPeriods(Array.isArray(d3) ? (d3 as PeriodDemand[]) : []);
+        const rawPeriods = Array.isArray(d3) ? (d3 as PeriodDemand[]) : [];
+
+        if (rawPeriods.length === 0) {
+          setPeriods([]);
+        } else {
+          const paddedPeriods = padPeriodData(rawPeriods);
+          setPeriods(paddedPeriods);
+        }
       }
+
     } catch (e: any) {
       console.error(e);
       setError(String(e.message ?? e));
@@ -178,13 +257,22 @@ const StatsAdmin = () => {
         <h2>Estadísticas</h2>
         {error && <div style={{ color: "red" }}>Error: {error}</div>}
 
-        <div style={{ display: "flex", gap: 12, alignItems: "flex-end", marginTop: 12 }}>
+        <div
+          style={{
+            display: "flex",
+            gap: 12,
+            alignItems: "flex-end",
+            marginTop: 12,
+          }}
+        >
           <div>
             <label style={{ display: "block", fontSize: 12 }}>Desde</label>
             <input
               type="date"
               value={startDate ?? ""}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setStartDate(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setStartDate(e.target.value)
+              }
             />
           </div>
 
@@ -193,7 +281,9 @@ const StatsAdmin = () => {
             <input
               type="date"
               value={endDate ?? ""}
-              onChange={(e: ChangeEvent<HTMLInputElement>) => setEndDate(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                setEndDate(e.target.value)
+              }
             />
           </div>
 
@@ -202,46 +292,90 @@ const StatsAdmin = () => {
           </div>
         </div>
 
-        {validationError && <div style={{ color: "red", marginTop: 8 }}>{validationError}</div>}
+        {validationError && (
+          <div style={{ color: "red", marginTop: 8 }}>{validationError}</div>
+        )}
 
-        <section>
+        <section style={{ marginTop: 20 }}>
           <h3>Consumo total por producto</h3>
           {!consumption ? (
             <div>Cargando...</div>
           ) : consumption.length === 0 ? (
             <div>No hay datos</div>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Producto</th>
-                  <th>Cantidad vendida</th>
-                </tr>
-              </thead>
-              <tbody>
-                {consumption.map((r, i) => (
-                  <tr key={i}>
-                    <td>{r.producto}</td>
-                    <td>{r.cantidad_vendida}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div
+              style={{
+                width: "100%",
+                height: Math.max(250, consumption.length * 40),
+              }}
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={consumption}
+                  layout="vertical"
+                  margin={{
+                    top: 5,
+                    right: 30,
+                    left: 100, 
+                    bottom: 5,
+                  }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis type="number" allowDecimals={false} />
+                  <YAxis
+                    dataKey="producto"
+                    type="category"
+                    width={90} 
+                    interval={0}
+                  />
+                  <Tooltip cursor={{ fill: 'rgba(200,200,200,0.3)' }} content={<CustomTooltip />} />
+                  <Legend />
+                  <Bar
+                    dataKey="cantidad_vendida"
+                    fill="#82ca9d"
+                    name="Cantidad Vendida"
+                    barSize={20}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </section>
 
         <section style={{ marginTop: 20 }}>
-          <h3>Top productos</h3>
+          <h3>Top 5 Productos Más Vendidos</h3>
           {!topProducts ? (
             <div>Cargando...</div>
           ) : topProducts.length === 0 ? (
             <div>No hay datos</div>
           ) : (
-            <ol>
-              {topProducts.map((p, i) => (
-                <li key={i}>{p.producto} — {p.cantidad_vendida}</li>
-              ))}
-            </ol>
+            <div style={{ width: "100%", height: 350 }}> 
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={topProducts}
+                  margin={{
+                    top: 5,
+                    right: 30,
+                    left: 20,
+                    bottom: 20, 
+                  }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis 
+                    dataKey="producto" 
+                    interval={0} 
+                  />
+                  <YAxis allowDecimals={false} /> 
+                  <Tooltip cursor={{ fill: 'rgba(200,200,200,0.3)' }} content={<CustomTooltip />} />
+                  <Legend />
+                  <Bar
+                    dataKey="cantidad_vendida"
+                    fill="#8884d8" 
+                    name="Cantidad Vendida"
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </section>
 
@@ -252,22 +386,39 @@ const StatsAdmin = () => {
           ) : periods.length === 0 ? (
             <div>No hay datos</div>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Período</th>
-                  <th>Pedidos</th>
-                </tr>
-              </thead>
-              <tbody>
-                {periods.map((p, i) => (
-                  <tr key={i}>
-                    <td>{p.periodo}</td>
-                    <td>{p.pedidos}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div style={{ width: "100%", height: 350 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={periods} 
+                  margin={{
+                    top: 5,
+                    right: 30,
+                    left: 20,
+                    bottom: 5,
+                  }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis 
+                    dataKey="periodo"
+                    interval={2} 
+                    angle={-30} 
+                    textAnchor="end"
+                    height={50} 
+                  />
+                  <YAxis allowDecimals={false} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend />
+                  <Line
+                    type="linear" 
+                    dataKey="pedidos"
+                    stroke="#ff7300"
+                    name="N° de Pedidos"
+                    dot={false}
+                    activeDot={{ r: 6 }} 
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </section>
       </div>
