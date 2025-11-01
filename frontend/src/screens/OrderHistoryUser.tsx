@@ -58,14 +58,27 @@ export default function OrderHistoryReadOnly() {
               <li key={order.id} style={{ marginBottom: "1rem" }}>
                 <strong>Pedido #{order.id}</strong> — Total: ${order.price} —{" "}
                 Estado: {order.status}
+                 <br />
+                 Realizado: {order.timeOrdered ? new Date(order.timeOrdered).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }) : "—"}
+                 <br />
+                 Horario estimado de entrega: {order.estimatedReadyTime
+                  ? new Date(order.estimatedReadyTime).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })
+                  : 'Calculando...'}
                 <button
-                onClick={() => handleDelete(order.id)}
-                disabled={order.status === 'PREPARANDO' || order.status === 'PARA_RETIRAR' || order.status === 'ENTREGADO' || order.status === 'CANCELADO'}
-                style={{ marginLeft: '12px' }}
-              >
-                Cancelar
-              </button>
+                  onClick={() => handleDelete(order.id)}
+                  disabled={["PREPARANDO", "PARA_RETIRAR", "ENTREGADO", "CANCELADO"].includes(order.status)}
+                  style={{ marginLeft: '12px' }}
+                >
+                  Cancelar
+                </button>
               </li>
+
             ))}
           </ul>
         )}

@@ -41,6 +41,10 @@ public class Menu {
     @Column(nullable = false)
     private boolean disponibility;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer estimatedTime = 15;
+
     @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL, fetch = jakarta.persistence.FetchType.LAZY)
     @Builder.Default
     private List<Stock> stockItems = new java.util.ArrayList<>();

@@ -16,6 +16,7 @@ public class MenuDTO {
     private String name;
     private String description;
     private Long price;
+    private Integer estimatedTime;
     private boolean disponibility;
     
     public static MenuDTO fromEntity(Menu menu) {
@@ -25,6 +26,7 @@ public class MenuDTO {
             .description(menu.getDescription())
             .price(menu.getPrice())
             .disponibility(menu.isDisponibility())
+            .estimatedTime(menu.getEstimatedTime())
             .build();
     }
 }

@@ -17,6 +17,7 @@ export default function MenuForm() {
     description: "",
     price: "",
     disponibility: true,
+    estimatedTime: "",
   });
 
   const [ingredientRows, setIngredientRows] = useState<Array<{ ingredientId: number | null; quantityNeeded: string }>>([]);
@@ -58,6 +59,7 @@ export default function MenuForm() {
         description: formData.description,
         price: Number(formData.price),
         disponibility: formData.disponibility,
+        estimatedTime: formData.estimatedTime ? Number(formData.estimatedTime) : 0,
       },
       ingredients: ingredientsPayload,
     };
@@ -67,7 +69,7 @@ export default function MenuForm() {
       createWithIngredients.mutate(payload, {
         onSuccess: (res: MenuCreatedResponse) => {
           queryClient.invalidateQueries({ queryKey: ["menus"] });
-          setFormData({ name: "", description: "", price: "", disponibility: true });
+          setFormData({ name: "", description: "", price: "", disponibility: true, estimatedTime: ""});
           setIngredientRows([]);
           setCreatedResult(res);
           alert("Menú creado correctamente ✅");
@@ -82,7 +84,7 @@ export default function MenuForm() {
       mutation.mutate(payload.menu, {
         onSuccess: (res: Menu) => {
           queryClient.invalidateQueries({ queryKey: ["menus"] });
-          setFormData({ name: "", description: "", price: "", disponibility: true });
+          setFormData({ name: "", description: "", price: "", disponibility: true, estimatedTime: ""});
           setIngredientRows([]);
           // Convertir Menu a MenuCreatedResponse para consistencia
           setCreatedResult({ menu: res, ingredients: [] });
@@ -203,6 +205,17 @@ export default function MenuForm() {
           onChange={handleChange}
         />
       </div>
+      <div>
+        <label>Tiempo estimado (minutos): </label>
+        <input
+          type="number"
+          name="estimatedTime"
+          value={formData.estimatedTime || ""}
+          onChange={handleChange}
+          required
+        />
+      </div>
+
 
       <button type="submit" disabled={mutation.isPending}>
         {mutation.isPending ? "Guardando..." : "Guardar menú"}
