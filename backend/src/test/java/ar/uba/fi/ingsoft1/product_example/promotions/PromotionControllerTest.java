@@ -39,7 +39,7 @@ class PromotionControllerTest {
 
     @Test
     void createPromotion_delegatesToService() {
-        PromotionBenefitCreateDTO benefit = new PromotionBenefitCreateDTO(null, "porcentaje", java.math.BigDecimal.valueOf(0), null, 0);
+        PromotionBenefitCreateDTO benefit = new PromotionBenefitCreateDTO(null, "porcentaje", 0.0, null, 0);
         PromotionCreateDTO dto = new PromotionCreateDTO("n","d",LocalDate.now(),LocalDate.now(),Boolean.TRUE,null,benefit);
         Promotion created = Promotion.builder().id(99L).name("n").description("d").start_date(LocalDate.now()).end_date(LocalDate.now()).active(true).build();
         when(promotionService.createPromotion(dto)).thenReturn(created);

@@ -27,7 +27,7 @@ class PromotionServiceTest {
 
     @Test
     void createPromotion_whenConditionsNull_benefitsPresent_shouldInvokeBenefitService() {
-        PromotionBenefitCreateDTO benefit = new PromotionBenefitCreateDTO(null, "porcentaje", java.math.BigDecimal.valueOf(0), null, 0);
+        PromotionBenefitCreateDTO benefit = new PromotionBenefitCreateDTO(null, "porcentaje", 0.0, null, 0);
 
         PromotionCreateDTO dto = new PromotionCreateDTO(
                 "Promo 1",
@@ -60,7 +60,7 @@ class PromotionServiceTest {
     @Test
     void createPromotion_withConditionsAndBenefits_shouldInvokeServices() {
         PromotionConditionCreateDTO cond = new PromotionConditionCreateDTO(null, "min_qty", "", ">=", 2, null);
-        PromotionBenefitCreateDTO benefit = new PromotionBenefitCreateDTO(null, "porcentaje", java.math.BigDecimal.valueOf(10.5), null, 1);
+        PromotionBenefitCreateDTO benefit = new PromotionBenefitCreateDTO(null, "porcentaje", 10.5, null, 1);
 
         PromotionCreateDTO dto = new PromotionCreateDTO(
                 "Promo 2",
