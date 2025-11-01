@@ -17,10 +17,6 @@ public class StatisticsService {
     private final OrderRepository orderRepository;
     private final MenuRepository menuRepository;
 
-    /**
-     * Returns total quantity sold per menu (product) in given date range (inclusive).
-     * If from/to are null, all orders are considered.
-     */
     public List<ProductConsumptionDTO> getProductConsumption(LocalDate from, LocalDate to) {
         List<Order> orders = filterOrdersByDate(from, to);
 
@@ -49,9 +45,6 @@ public class StatisticsService {
         return all.stream().limit(n).collect(Collectors.toList());
     }
 
-    /**
-     * Group orders by hour or by day. period = "hour" | "day"
-     */
     public List<PeriodDemandDTO> getPeriodsDemand(String period, LocalDate from, LocalDate to) {
         List<Order> orders = filterOrdersByDate(from, to);
         List<PeriodDemandDTO> result = new ArrayList<>();
@@ -69,7 +62,6 @@ public class StatisticsService {
             return result;
         }
 
-        // default: hour
         Map<Integer, Long> byHour = orders.stream()
                 .collect(Collectors.groupingBy(o -> o.getTimeOrdered().getHour(), Collectors.counting()));
 
