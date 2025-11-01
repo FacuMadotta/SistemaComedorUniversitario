@@ -1,0 +1,22 @@
+package ar.uba.fi.ingsoft1.product_example.config;
+
+import ar.uba.fi.ingsoft1.product_example.promotions.InvalidBenefitTypeException;
+import ar.uba.fi.ingsoft1.product_example.promotions.InvalidConditionTypeException;
+import ar.uba.fi.ingsoft1.product_example.promotions.InvalidOperatorException;
+import ar.uba.fi.ingsoft1.product_example.promotions.InvalidWeekdayException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.context.request.WebRequest;
+
+import java.util.Map;
+
+@ControllerAdvice
+public class GlobalPromotionExceptionHandler extends GlobalExceptionHandler {
+
+    @ExceptionHandler({InvalidConditionTypeException.class, InvalidOperatorException.class, InvalidBenefitTypeException.class, InvalidWeekdayException.class})
+    public ResponseEntity<Map<String, Object>> handleInvalidPromotionDomainExceptions(RuntimeException ex, WebRequest request) {
+        return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+}

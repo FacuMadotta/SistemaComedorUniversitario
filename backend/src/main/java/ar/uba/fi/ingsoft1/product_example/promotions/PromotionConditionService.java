@@ -20,18 +20,18 @@ public class PromotionConditionService {
     public void saveAllConditionsForPromotion(List<PromotionConditionCreateDTO> conditions, Promotion promotion) {
 
         for (PromotionConditionCreateDTO conditionDTO : conditions) {
-            ConditionTypes conditionType = ConditionTypes.fromValue(conditionDTO.condition_type());
-            Operator operator = Operator.fromValue(conditionDTO.operator());
+            ConditionTypes conditionType = ConditionTypes.fromValue(conditionDTO.getCondition_type());
+            Operator operator = Operator.fromValue(conditionDTO.getOperator());
             WeekDay weekDay = null;
-            if (conditionDTO.week_day() != null) {
-                weekDay = WeekDay.fromValue(conditionDTO.week_day());
+            if (conditionDTO.getWeek_day() != null) {
+                weekDay = WeekDay.fromValue(conditionDTO.getWeek_day());
             }
 
             PromotionCondition condition = PromotionCondition.builder()
                     .promotion(promotion)
                     .condition_type(conditionType)
-                    .condition_value(conditionDTO.condition_value())
-                    .amount(conditionDTO.amount())
+                    .condition_value(conditionDTO.getCondition_value())
+                    .amount(conditionDTO.getAmount())
                     .operator(operator)
                     .week_day(weekDay)
                     .build();

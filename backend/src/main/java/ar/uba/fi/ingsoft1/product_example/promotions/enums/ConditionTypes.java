@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.enums;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.InvalidConditionTypeException;
+
 public enum ConditionTypes {
     MINIMUM_QUANTITY("MINIMUM_QUANTITY"),
     MINIMUM_AMOUNT("MINIMUM_AMOUNT"),
@@ -23,6 +25,6 @@ public enum ConditionTypes {
                 return type;
             }
         }
-        throw new IllegalArgumentException("Unknown ConditionType value: " + value);
+        throw new InvalidConditionTypeException(value);
     }
 }

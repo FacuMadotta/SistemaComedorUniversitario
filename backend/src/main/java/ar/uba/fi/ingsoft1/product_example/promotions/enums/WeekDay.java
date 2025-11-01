@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.enums;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.InvalidWeekdayException;
+
 public enum WeekDay {
     MONDAY(1),
     TUESDAY(2),
@@ -25,7 +27,7 @@ public enum WeekDay {
                 return day;
             }
         }
-        throw new IllegalArgumentException("Invalid day value: " + value);
+        throw new InvalidWeekdayException(value);
     }
     
 }

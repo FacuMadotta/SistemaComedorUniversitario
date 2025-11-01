@@ -4,19 +4,29 @@ import java.math.BigDecimal;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
-public record PromotionBenefitCreateDTO(
+@Builder
+@Getter
+@Setter
+public class PromotionBenefitCreateDTO {
 
-    @NotNull(message = "El id de la promoción es requerido")
-    Long promotion_id,
+    private Long promotion_id;
 
     @NotBlank(message = "El tipo de beneficio es requerido")
-    String benefit_type,
+    private String benefit_type;
 
     @NotNull(message = "El valor del beneficio es requerido")
-    BigDecimal value,
+    private BigDecimal value;
 
-    Long target_product_id,
+    private Long target_product_id;
 
-    Integer quantity
-){ }
+    private Integer quantity;
+
+    public String toString() {
+        return "PromotionBenefitCreateDTO{promotion_id=" + promotion_id + ", benefit_type='" + benefit_type + "', value=" + value +
+               ", target_product_id=" + target_product_id + ", quantity=" + quantity + "}";
+    }
+}

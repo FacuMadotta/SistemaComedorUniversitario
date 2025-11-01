@@ -21,19 +21,19 @@ public class PromotionBenefitService {
     
     public void saveBenefitForPromotion(PromotionBenefitCreateDTO benefits, Promotion promotion) {
 
-        BenefitType benefitType = BenefitType.fromValue(benefits.benefit_type());
+        BenefitType benefitType = BenefitType.fromValue(benefits.getBenefit_type());
         Menu targetProduct = null;
-        if (benefits.target_product_id() != null) {
-            targetProduct = productRepository.findById(benefits.target_product_id())
-                        .orElseThrow(() -> new MenuNotFoundException(benefits.target_product_id()));
+        if (benefits.getTarget_product_id() != null) {
+            targetProduct = productRepository.findById(benefits.getTarget_product_id())
+                        .orElseThrow(() -> new MenuNotFoundException(benefits.getTarget_product_id()));
         }
 
         PromotionBenefit benefit = PromotionBenefit.builder().
             promotion(promotion).
             benefit_type(benefitType).
-            value(benefits.value()).
+            value(benefits.getValue()).
             target_product(targetProduct).
-            quantity(benefits.quantity()).
+            quantity(benefits.getQuantity()).
             build();
 
         promotionBenefitRepository.save(benefit);

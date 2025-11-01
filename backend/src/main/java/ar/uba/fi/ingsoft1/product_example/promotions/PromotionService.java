@@ -39,17 +39,19 @@ public class PromotionService {
     @Transactional
 	public Promotion createPromotion(PromotionCreateDTO dto) {
 		Promotion p = Promotion.builder()
-				.name(dto.name())
-				.description(dto.description())
-				.start_date(dto.start_date())
-				.end_date(dto.end_date())
-				.active(dto.active())
+				.name(dto.getName())
+				.description(dto.getDescription())
+				.start_date(dto.getStart_date())
+				.end_date(dto.getEnd_date())
+				.active(dto.isActive())
 				.build();
 
         p = promotionRepository.save(p);
 
-        conditionService.saveAllConditionsForPromotion(dto.conditions(), p);
-        benefitService.saveBenefitForPromotion(dto.benefits(), p);
+		if (dto.getConditions() != null) {
+			conditionService.saveAllConditionsForPromotion(dto.getConditions(), p);
+		}
+        benefitService.saveBenefitForPromotion(dto.getBenefits(), p);
 
 		return p;
 	}

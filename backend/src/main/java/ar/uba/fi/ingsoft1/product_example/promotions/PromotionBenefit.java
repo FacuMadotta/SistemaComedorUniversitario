@@ -16,8 +16,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity(name = "promotion_benefits")
@@ -25,6 +27,8 @@ import lombok.Setter;
 @Setter
 @Table(name = "promotion_benefits")
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class PromotionBenefit {
 
     @Id

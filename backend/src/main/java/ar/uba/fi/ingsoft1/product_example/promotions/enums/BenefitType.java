@@ -2,6 +2,8 @@ package ar.uba.fi.ingsoft1.product_example.promotions.enums;
 
 import java.util.Arrays;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.InvalidBenefitTypeException;
+
 public enum BenefitType {
     PERCENTAGE_DISCOUNT("PERCENTAGE_DISCOUNT"),
     FIXED_AMOUNT_DISCOUNT("FIXED_AMOUNT_DISCOUNT"),
@@ -22,6 +24,6 @@ public enum BenefitType {
         return Arrays.stream(values())
                 .filter(bt -> bt.value.equalsIgnoreCase(value))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("BenefitType inválido: " + value));
+                .orElseThrow(() -> new InvalidBenefitTypeException("BenefitType inválido: " + value));
     }
 }
