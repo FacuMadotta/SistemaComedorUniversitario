@@ -83,23 +83,23 @@ const StatsAdmin = () => {
   const handleResponse = useHandleResponse();
 
   useEffect(() => {
-    let mounted = true;
-    const today = new Date();
-    const dd = String(today.getDate()).padStart(2, "0");
-    const mm = String(today.getMonth() + 1).padStart(2, "0");
-    const yyyy = today.getFullYear();
-    const endDefault = `${yyyy}-${mm}-${dd}`;
-    const startObj = new Date();
-    startObj.setDate(startObj.getDate() - 6);
-    const sdd = String(startObj.getDate()).padStart(2, "0");
-    const smm = String(startObj.getMonth() + 1).padStart(2, "0");
-    const syyyy = startObj.getFullYear();
-    const startDefault = `${syyyy}-${smm}-${sdd}`;
+  let mounted = true;
+  const today = new Date();
+  const dd = String(today.getDate()).padStart(2, "0");
+  const mm = String(today.getMonth() + 1).padStart(2, "0");
+  const yyyy = today.getFullYear();
+  const endDefault = `${yyyy}-${mm}-${dd}`;
+  const startObj = new Date();
+  startObj.setDate(startObj.getDate() - 6);
+  const sdd = String(startObj.getDate()).padStart(2, "0");
+  const smm = String(startObj.getMonth() + 1).padStart(2, "0");
+  const syyyy = startObj.getFullYear();
+  const startDefault = `${syyyy}-${smm}-${sdd}`;
 
-    if (!startDate) setStartDate(startDefault);
-    if (!endDate) setEndDate(endDefault);
+  if (!startDate) setStartDate(startDefault);
+  if (!endDate) setEndDate(endDefault);
 
-    async function loadAll(start?: string | null, end?: string | null) {
+  async function loadAll(start?: string | null, end?: string | null) {
       try {
         const token = await getAccessToken();
 
@@ -171,7 +171,7 @@ const StatsAdmin = () => {
       }
     }
 
-    loadAll(startDate ?? startDefault, endDate ?? endDefault);
+  loadAll(startDate ?? startDefault, endDate ?? endDefault);
 
     return () => {
       mounted = false;
@@ -181,11 +181,7 @@ const StatsAdmin = () => {
   
   const applyRange = async () => {
     setError(null);
-    if (!startDate || !endDate) {
-      setValidationError("Debe seleccionar ambas fechas");
-      return;
-    }
-    if (startDate > endDate) {
+    if (startDate && endDate && startDate > endDate) {
       setValidationError(
         "La fecha de inicio no puede ser posterior a la fecha de fin",
       );
@@ -195,15 +191,22 @@ const StatsAdmin = () => {
 
     try {
       const token = await getAccessToken();
-      const consumptionUrl = `${BASE_API_URL}/stats/consumption?from=${startDate}&to=${endDate}`;
+      const qs = (base: string) => {
+        const params = new URLSearchParams();
+        if (startDate) params.set("from", startDate);
+        if (endDate) params.set("to", endDate);
+        return `${base}${params.toString() ? `?${params.toString()}` : ""}`;
+      };
+
+      const consumptionUrl = qs(`${BASE_API_URL}/stats/consumption`);
       const topUrl = new URL(`${BASE_API_URL}/stats/top-products`);
-      topUrl.searchParams.set("from", startDate);
-      topUrl.searchParams.set("to", endDate);
+      if (startDate) topUrl.searchParams.set("from", startDate);
+      if (endDate) topUrl.searchParams.set("to", endDate);
       topUrl.searchParams.set("n", "5");
       const periodsUrl = new URL(`${BASE_API_URL}/stats/periods`);
       periodsUrl.searchParams.set("period", "hour");
-      periodsUrl.searchParams.set("from", startDate);
-      periodsUrl.searchParams.set("to", endDate);
+      if (startDate) periodsUrl.searchParams.set("from", startDate);
+      if (endDate) periodsUrl.searchParams.set("to", endDate);
 
       const [resp1, resp2, resp3] = await Promise.all([
         fetch(consumptionUrl, {
@@ -253,7 +256,11 @@ const StatsAdmin = () => {
 
   return (
     <CommonLayout>
-      <div style={{ padding: 20 }}>
+      <div style={{ 
+        padding: 20,
+        maxWidth: '1200px',
+        margin: '0 auto'
+      }}>
         <h2>Estadísticas</h2>
         {error && <div style={{ color: "red" }}>Error: {error}</div>}
 
@@ -363,11 +370,17 @@ const StatsAdmin = () => {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis 
                     dataKey="producto" 
-                    interval={0} 
+                    interval={0}
+                    angle={-35}
+                    textAnchor="end"
                   />
                   <YAxis allowDecimals={false} /> 
                   <Tooltip cursor={{ fill: 'rgba(200,200,200,0.3)' }} content={<CustomTooltip />} />
-                  <Legend />
+                  <Legend
+                    verticalAlign="bottom"
+                    align="center"
+                    wrapperStyle={{ paddingTop: '80px' }}
+                  />
                   <Bar
                     dataKey="cantidad_vendida"
                     fill="#8884d8" 
