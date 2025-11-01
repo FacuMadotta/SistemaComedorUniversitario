@@ -7,8 +7,8 @@ import ar.uba.fi.ingsoft1.product_example.promotions.InvalidBenefitTypeException
 public enum BenefitType {
     PERCENTAGE_DISCOUNT("PERCENTAGE_DISCOUNT"),
     FIXED_AMOUNT_DISCOUNT("FIXED_AMOUNT_DISCOUNT"),
-    BUY_X_GET_Y_FREE("BUY_X_GET_Y_FREE"),
-    GET_MORE_PAY_LESS("GET_MORE_PAY_LESS");
+    BUY_X_GET_Y_FREE("BUY_X_GET_Y_FREE"), // Comprar algo y obtener otra cosa gratis
+    GET_MORE_PAY_LESS("GET_MORE_PAY_LESS"); // Obtener más y pagar menos (3x2, 2x1, etc.)
 
     private final String value;
 

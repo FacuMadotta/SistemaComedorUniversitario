@@ -31,4 +31,38 @@ public enum Operator {
         }
         throw new InvalidOperatorException(value);
     }
+
+    // Evaluate for integer comparisons (quantities)
+    public boolean evaluate(int left, Integer right) {
+        if (right == null) return false;
+        return switch (this) {
+            case EQUALS -> left == right;
+            case GREATER_THAN -> left > right;
+            case GREATER_OR_EQUAL -> left >= right;
+            case LESS_THAN -> left < right;
+            case LESS_OR_EQUAL -> left <= right;
+            default -> false;
+        };
+    }
+
+    public boolean evaluate(double left, Double right) {
+        if (right == null) return false;
+        return switch (this) {
+            case EQUALS -> Double.compare(left, right) == 0;
+            case GREATER_THAN -> left > right;
+            case GREATER_OR_EQUAL -> left >= right;
+            case LESS_THAN -> left < right;
+            case LESS_OR_EQUAL -> left <= right;
+            default -> false;
+        };
+    }
+
+    // Evaluate para enums y objetos en general
+    public <T> boolean evaluate(T left, T right) {
+        if (left == null || right == null) return false;
+        return switch (this) {
+            case EQUALS -> left.equals(right);
+            default -> false;
+        };
+    }
 }

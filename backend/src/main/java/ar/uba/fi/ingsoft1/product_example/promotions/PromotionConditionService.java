@@ -38,4 +38,19 @@ public class PromotionConditionService {
             promotionConditionRepository.save(condition);
         }
     }
+
+    private List<PromotionCondition> getConditionsForPromotion(Promotion promotion) {
+        return promotionConditionRepository.findByPromotionId(promotion.getId());
+    }
+
+    public boolean evaluateConditionsForPromotion(Promotion promotion, CartDTO cart) {
+        List<PromotionCondition> conditions = getConditionsForPromotion(promotion);
+
+        for (PromotionCondition condition : conditions) {
+            if (!condition.evaluate(cart)) {
+                return false;
+            }
+        }
+        return true;
+    }
 }

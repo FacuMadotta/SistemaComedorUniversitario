@@ -3,10 +3,10 @@ package ar.uba.fi.ingsoft1.product_example.promotions.enums;
 import ar.uba.fi.ingsoft1.product_example.promotions.InvalidConditionTypeException;
 
 public enum ConditionTypes {
-    MINIMUM_QUANTITY("MINIMUM_QUANTITY"),
-    MINIMUM_AMOUNT("MINIMUM_AMOUNT"),
+    MINIMUM_QUANTITY("MINIMUM_QUANTITY"), //Cantidad mínima en unidades de un producto
+    MINIMUM_AMOUNT("MINIMUM_AMOUNT"), //Cantidad mínima en dinero
     SPECIFIC_DAY("SPECIFIC_DAY"),
-    PRODUCT("PRODUCT"),
+    PRODUCT("PRODUCT"), // Promociones del estilo 3x2, 2x1
     CATEGORY_COUNT("CATEGORY_COUNT");
 
     private final String value;

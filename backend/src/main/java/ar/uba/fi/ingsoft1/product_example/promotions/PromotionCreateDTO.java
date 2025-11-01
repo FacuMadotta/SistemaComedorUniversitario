@@ -36,7 +36,7 @@ public class PromotionCreateDTO {
     @JsonProperty("active")
     private boolean active;
 
-    private List<PromotionConditionCreateDTO> conditions;
+    private List<PromotionConditionCreateDTO> conditions; //Sin Condicion es usado para descuentos en todas las compras.
 
     @NotNull(message = "Los beneficios de la promoción no pueden estar vacíos")
     private PromotionBenefitCreateDTO benefits;

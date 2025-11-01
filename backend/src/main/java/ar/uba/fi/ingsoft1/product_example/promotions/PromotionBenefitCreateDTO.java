@@ -19,7 +19,7 @@ public class PromotionBenefitCreateDTO {
     private String benefit_type;
 
     @NotNull(message = "El valor del beneficio es requerido")
-    private BigDecimal value;
+    private Double value;
 
     private Long target_product_id;
 

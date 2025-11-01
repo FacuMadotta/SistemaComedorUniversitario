@@ -60,4 +60,11 @@ public class PromotionController {
     public List<Promotion> getActivePromotions() {
         return promotionService.getActivePromotions();
     }
+
+    @PostMapping("/apply")
+    @Operation(summary = "Apply valid promotions to a purchase")
+    public ResponseEntity<ApplyPromotionResponseDTO> applyPromotion(@RequestBody CartDTO cartDTO) {
+        ApplyPromotionResponseDTO response = promotionService.applyPromotion(cartDTO);
+        return ResponseEntity.ok(response);
+    }
 }

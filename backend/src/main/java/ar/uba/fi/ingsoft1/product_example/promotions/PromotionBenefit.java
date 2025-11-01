@@ -15,7 +15,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -36,7 +38,7 @@ public class PromotionBenefit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @OneToOne
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "promotion_id", nullable = false)
     private Promotion promotion;
@@ -45,8 +47,9 @@ public class PromotionBenefit {
     @Enumerated(jakarta.persistence.EnumType.STRING)
     private BenefitType benefit_type;
 
-    @Column(name = "value", precision = 10, scale = 2)
-    private BigDecimal value;
+    @Column(name = "value", nullable = false)
+    @Min(value = 0, message = "El valor del beneficio no puede ser negativo")
+    private Double value;
 
     @ManyToOne
     @OnDelete(action = OnDeleteAction.CASCADE)
@@ -54,5 +57,5 @@ public class PromotionBenefit {
     private Menu target_product;
 
     @Column(name = "quantity")
-    private Integer quantity;
+    private Integer quantity; //Usado en promociones como 3x2 para stackear la promocion ante 6 unidades o mas.
 }

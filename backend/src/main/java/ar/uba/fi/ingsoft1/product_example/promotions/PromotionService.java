@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -68,4 +69,26 @@ public class PromotionService {
         LocalDate today = LocalDate.now();
         return ( !today.isBefore( promotion.getStart_date() ) ) && ( !today.isAfter( promotion.getEnd_date() ) );
     }
+
+	public ApplyPromotionResponseDTO applyPromotion(CartDTO cartDTO) {
+
+		List<Promotion> activePromotions = getActivePromotions();
+		Double maxDiscount = 0.0;
+		Promotion bestPromotion = null;
+
+		for (Promotion promo : activePromotions) {
+			boolean allConditionsMet = conditionService.evaluateConditionsForPromotion(promo, cartDTO);
+			if (allConditionsMet) {
+				Double discount = benefitService.calculateDiscountForPromotion(promo, cartDTO);
+				if (discount > maxDiscount) {
+					maxDiscount = discount;
+					bestPromotion = promo;
+				}
+			}
+		}
+		return ApplyPromotionResponseDTO.builder()
+				.discountAmount(maxDiscount)
+				.appliedPromotion(bestPromotion)
+				.build();
+	}
 }
