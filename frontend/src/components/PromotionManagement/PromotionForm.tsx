@@ -137,7 +137,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
       }
       onSaved?.();
     } catch (err) {
-      alert("Error guardando la promoción");
+      alert("Error guardando la promoción" + (err instanceof Error ? ": " + err.message : ""));
     }
   };
 

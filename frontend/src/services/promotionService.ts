@@ -58,13 +58,6 @@ export function usePromotionCreate() {
         bodyPayload.benefits = { ...bodyPayload.benefits, value: Number(bodyPayload.benefits.value) };
       }
 
-      try {
-        console.debug("[promotionService] POST /promotions payload:", bodyPayload);
-        console.debug("[promotionService] POST /promotions payload (json):", JSON.stringify(bodyPayload));
-      } catch (e) {
-        // ignore circular
-      }
-
       console.log("Creating promotion with payload:", bodyPayload);
 
       const response = await fetch(`${BASE_API_URL}/promotions`, {
@@ -92,13 +85,6 @@ export function usePromotionUpdate() {
       const bodyPayload: any = { ...payload, active: Boolean(payload.active) };
       if (bodyPayload.benefits && bodyPayload.benefits.value != null) {
         bodyPayload.benefits = { ...bodyPayload.benefits, value: Number(bodyPayload.benefits.value) };
-      }
-
-      try {
-        console.debug("[promotionService] PUT /promotions/" + id + " payload:", bodyPayload);
-        console.debug("[promotionService] PUT /promotions/" + id + " payload (json):", JSON.stringify(bodyPayload));
-      } catch (e) {
-        // ignore
       }
 
       const response = await fetch(`${BASE_API_URL}/promotions/${id}`, {

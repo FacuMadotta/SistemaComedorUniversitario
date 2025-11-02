@@ -13,7 +13,7 @@ export const PromotionList: React.FC = () => {
       await del.mutateAsync(id);
       alert("Promoción eliminada");
     } catch (e) {
-      alert("Error eliminando promoción");
+      alert("Error eliminando promoción" + (e instanceof Error ? ": " + e.message : ""));
     }
   };
 
