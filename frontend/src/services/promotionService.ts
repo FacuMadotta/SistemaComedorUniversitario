@@ -121,3 +121,31 @@ export function usePromotionDelete() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["promotions"] }),
   });
 }
+
+export function useApplyPromotions() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  const mutation = useMutation({
+    mutationFn: async (cart: {
+      totalAmount: number;
+      products: { productId: number; quantity: number; unitPrice: number }[];
+    }) => {
+      const response = await fetch(`${BASE_API_URL}/promotions/apply`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+        body: JSON.stringify(cart),
+      });
+
+      return handleResponse(response, (json) => json as {
+        discountAmount: number;
+        appliedPromotion?: any | null;
+      });
+    },
+  });
+
+  return { apply: mutation.mutateAsync, ...mutation } as const;
+}
