@@ -69,21 +69,21 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
   useEffect(() => {
     if (type === "2x1") {
       setBenefit((b) => {
-        if (b.benefit_type !== "GET_MORE_PAY_LESS") {
-          return { ...b, benefit_type: "GET_MORE_PAY_LESS", value: "0", target_product_id: null, quantity: null };
+        if (b.benefit_type !== "BUY_X_GET_Y_FREE") {
+          return { ...b, benefit_type: "BUY_X_GET_Y_FREE", value: "0", target_product_id: null, quantity: null };
         }
         return b;
       });
     } else if (type === "porcentaje_producto") {
       setBenefit((b) => {
         if (b.benefit_type !== "porcentaje") {
-          return { ...b, benefit_type: "porcentaje", value: "0", target_product_id: null, quantity: null };
+          return { ...b, benefit_type: "PRODUCT_DISCOUNT", value: "0", target_product_id: null, quantity: null };
         }
         return b;
       });
     } else {
       setBenefit((b) =>
-        b.benefit_type === "GET_MORE_PAY_LESS" || (b.benefit_type === "porcentaje" && type !== "porcentaje") ? { ...b, benefit_type: "", value: "0", target_product_id: null, quantity: null } : b
+        b.benefit_type === "BUY_X_GET_Y_FREE" || (b.benefit_type === "PERCENTAGE_DISCOUNT" && type !== "porcentaje") ? { ...b, benefit_type: "", value: "0", target_product_id: null, quantity: null } : b
       );
     }
   }, [type]);
@@ -269,17 +269,17 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
           <label>Tipo</label>
           {/* Benefit type is inferred from promotion type, but allow override */}
           <select value={benefit.benefit_type} onChange={(e) => setBenefit((b) => ({ ...b, benefit_type: e.target.value }))}>
-              {type === "porcentaje" && <option value="porcentaje">Porcentaje</option>}
-              {type === "porcentaje_producto" && <option value="porcentaje">Porcentaje (por producto)</option>}
-            {type === "2x1" && (
+            {type === "porcentaje" && (
               <>
-                <option value="GET_MORE_PAY_LESS">Producto gratis</option>
+                <option value="PERCENTAGE_DISCOUNT">Porcentaje (monto total)</option>
+                <option value="FIXED_AMOUNT_DISCOUNT">Monto fijo</option>
               </>
             )}
-            {type !== "2x1" && type !== "porcentaje_producto" && <option value="fixed">Monto fijo</option>}
+            {type === "porcentaje_producto" && <option value="PRODUCT_DISCOUNT">Porcentaje (por producto)</option>}
+            {type === "2x1" && <option value="BUY_X_GET_Y_FREE">Producto gratis</option>}
           </select>
 
-          {benefit.benefit_type === "porcentaje" && (
+          {benefit.benefit_type === "PERCENTAGE_DISCOUNT" && (
             <>
               {type === "porcentaje_producto" && (
                 <>
@@ -299,14 +299,14 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
             </>
           )}
 
-          {benefit.benefit_type === "fixed" && (
+          {benefit.benefit_type === "FIXED_AMOUNT_DISCOUNT" && (
             <>
               <label>Valor a descontar</label>
               <input type="number" step="0.01" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
             </>
           )}
 
-          {benefit.benefit_type === "GET_MORE_PAY_LESS" && (
+          {benefit.benefit_type === "BUY_X_GET_Y_FREE" && (
             <>
               <label>Producto objetivo</label>
               <select value={benefit.target_product_id ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, target_product_id: e.target.value ? Number(e.target.value) : null }))}>

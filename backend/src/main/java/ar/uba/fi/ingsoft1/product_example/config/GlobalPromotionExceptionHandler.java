@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.config;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.PromotionNotFoundException;
 import ar.uba.fi.ingsoft1.product_example.promotions.InvalidBenefitTypeException;
 import ar.uba.fi.ingsoft1.product_example.promotions.InvalidConditionTypeException;
 import ar.uba.fi.ingsoft1.product_example.promotions.InvalidOperatorException;
@@ -26,5 +27,10 @@ public class GlobalPromotionExceptionHandler extends GlobalExceptionHandler {
     @ExceptionHandler(InvalidConditionProductIdException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidConditionProductIdException(InvalidConditionProductIdException ex, WebRequest request) {
         return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PromotionNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handlePromotionNotFoundException(PromotionNotFoundException ex, WebRequest request) {
+        return makeResponseEntity(HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 }
