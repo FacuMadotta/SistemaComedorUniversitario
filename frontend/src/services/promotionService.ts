@@ -1,0 +1,137 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { BASE_API_URL } from "@/config/app-query-client";
+import { Promotion, PromotionSchema, PromotionCreateRequest } from "@/models/Promotion";
+import { useAccessTokenGetter, useHandleResponse } from "./TokenContext";
+
+export function usePromotionList() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useQuery({
+    queryKey: ["promotions"],
+    queryFn: async (): Promise<Promotion[]> => {
+      const response = await fetch(`${BASE_API_URL}/promotions`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+      });
+
+      return handleResponse(response, (json) => json as Promotion[]);
+    },
+  });
+}
+
+export function usePromotion(id: number | string) {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useQuery({
+    queryKey: ["promotion", id],
+    queryFn: async (): Promise<Promotion> => {
+      const response = await fetch(`${BASE_API_URL}/promotions/${id}`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+      });
+
+      return handleResponse(response, (json) => PromotionSchema.parse(json));
+    },
+    enabled: !!id,
+  });
+}
+
+export function usePromotionCreate() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: PromotionCreateRequest): Promise<Promotion> => {
+      // Ensure required types: active must be boolean and benefits.value numeric
+      const bodyPayload: any = { ...payload, active: Boolean(payload.active) };
+      if (bodyPayload.benefits && bodyPayload.benefits.value != null) {
+        bodyPayload.benefits = { ...bodyPayload.benefits, value: Number(bodyPayload.benefits.value) };
+      }
+
+      try {
+        console.debug("[promotionService] POST /promotions payload:", bodyPayload);
+        console.debug("[promotionService] POST /promotions payload (json):", JSON.stringify(bodyPayload));
+      } catch (e) {
+        // ignore circular
+      }
+
+      console.log("Creating promotion with payload:", bodyPayload);
+
+      const response = await fetch(`${BASE_API_URL}/promotions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+        body: JSON.stringify(bodyPayload),
+      });
+
+      return handleResponse(response, (json) => PromotionSchema.parse(json));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["promotions"] }),
+  });
+}
+
+export function usePromotionUpdate() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: number; payload: PromotionCreateRequest }): Promise<Promotion> => {
+      const bodyPayload: any = { ...payload, active: Boolean(payload.active) };
+      if (bodyPayload.benefits && bodyPayload.benefits.value != null) {
+        bodyPayload.benefits = { ...bodyPayload.benefits, value: Number(bodyPayload.benefits.value) };
+      }
+
+      try {
+        console.debug("[promotionService] PUT /promotions/" + id + " payload:", bodyPayload);
+        console.debug("[promotionService] PUT /promotions/" + id + " payload (json):", JSON.stringify(bodyPayload));
+      } catch (e) {
+        // ignore
+      }
+
+      const response = await fetch(`${BASE_API_URL}/promotions/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+        body: JSON.stringify(bodyPayload),
+      });
+
+      return handleResponse(response, (json) => PromotionSchema.parse(json));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["promotions"] }),
+  });
+}
+
+export function usePromotionDelete() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`${BASE_API_URL}/promotions/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+      });
+
+      return handleResponse(response, () => ({}));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["promotions"] }),
+  });
+}
