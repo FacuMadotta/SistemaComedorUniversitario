@@ -8,10 +8,23 @@ public class MinimumQuantityConditionEvaluator implements ConditionEvaluator {
 
     @Override
     public boolean evaluate(PromotionCondition condition, CartDTO cart) {
-        int totalQuantity = 0;
-        if (cart.getProducts() != null) {
-            totalQuantity = cart.getProducts().stream().mapToInt(p -> p.getQuantity() == null ? 0 : p.getQuantity()).sum();
+        if (condition.getCondition_value() == null) return false;
+
+        Long productId;
+        try {
+            productId = Long.parseLong(condition.getCondition_value());
+        } catch (NumberFormatException e) {
+            throw new InvalidConditionProductIdException(condition.getCondition_value());
         }
-        return condition.getOperator().evaluate(totalQuantity, condition.getAmount());
+
+        Integer qty = 0;
+        if (cart.getProducts() != null) {
+            qty = cart.getProducts().stream()
+                    .filter(p -> p.getProductId() != null && p.getProductId().equals(productId))
+                    .mapToInt(p -> p.getQuantity() == null ? 0 : p.getQuantity())
+                    .sum();
+        }
+
+        return condition.getOperator().evaluate(qty, condition.getAmount());
     }
 }

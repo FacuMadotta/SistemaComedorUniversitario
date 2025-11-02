@@ -37,25 +37,25 @@ class PromotionConditionServiceTest {
     @Test
     void evaluateConditions_minimumQuantity_passAndFail() {
         Promotion promo = Promotion.builder().id(2L).name("PQ").description("d").start_date(LocalDate.now()).end_date(LocalDate.now()).active(true).build();
+
         PromotionCondition cond = PromotionCondition.builder()
-                .promotion(promo)
-                .condition_type(ConditionTypes.MINIMUM_QUANTITY)
-                .operator(Operator.GREATER_OR_EQUAL)
-                .amount(3)
-                .build();
+            .promotion(promo)
+            .condition_type(ConditionTypes.MINIMUM_QUANTITY)
+            .operator(Operator.GREATER_OR_EQUAL)
+            .amount(3)
+            .condition_value("1")
+            .build();
 
         when(conditionRepository.findByPromotionId(2L)).thenReturn(List.of(cond));
 
-        MenuCartDTO line1 = MenuCartDTO.builder().productId(1L).quantity(2).unitPrice(10.0).build();
+        MenuCartDTO line1 = MenuCartDTO.builder().productId(1L).quantity(3).unitPrice(10.0).build();
         MenuCartDTO line2 = MenuCartDTO.builder().productId(2L).quantity(2).unitPrice(5.0).build();
         CartDTO cart = CartDTO.builder().totalAmount(30.0).products(List.of(line1, line2)).build();
 
-        // total quantity = 4 >= 3 -> true
         assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart));
 
-        // reduce quantities -> total 2 < 3 -> false
-        MenuCartDTO l3 = MenuCartDTO.builder().productId(1L).quantity(1).unitPrice(10.0).build();
-        CartDTO cart2 = CartDTO.builder().totalAmount(10.0).products(List.of(l3)).build();
+        MenuCartDTO l3 = MenuCartDTO.builder().productId(1L).quantity(2).unitPrice(10.0).build();
+        CartDTO cart2 = CartDTO.builder().totalAmount(20.0).products(List.of(l3)).build();
         assertFalse(conditionService.evaluateConditionsForPromotion(promo, cart2));
     }
 
@@ -95,25 +95,4 @@ class PromotionConditionServiceTest {
         assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart));
     }
 
-    @Test
-    void evaluateConditions_productCondition() {
-        Promotion promo = Promotion.builder().id(5L).name("PP").description("d").start_date(LocalDate.now()).end_date(LocalDate.now()).active(true).build();
-        PromotionCondition cond = PromotionCondition.builder()
-                .promotion(promo)
-                .condition_type(ConditionTypes.PRODUCT)
-                .condition_value("42")
-                .operator(Operator.GREATER_OR_EQUAL)
-                .amount(2)
-                .build();
-
-        when(conditionRepository.findByPromotionId(5L)).thenReturn(List.of(cond));
-
-        MenuCartDTO line = MenuCartDTO.builder().productId(42L).quantity(3).unitPrice(10.0).build();
-        CartDTO cart = CartDTO.builder().totalAmount(30.0).products(List.of(line)).build();
-        assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart));
-
-        MenuCartDTO line2 = MenuCartDTO.builder().productId(42L).quantity(1).unitPrice(10.0).build();
-        CartDTO cart2 = CartDTO.builder().totalAmount(10.0).products(List.of(line2)).build();
-        assertFalse(conditionService.evaluateConditionsForPromotion(promo, cart2));
-    }
 }

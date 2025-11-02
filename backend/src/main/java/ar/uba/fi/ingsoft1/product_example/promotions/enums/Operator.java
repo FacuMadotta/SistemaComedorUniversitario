@@ -32,37 +32,32 @@ public enum Operator {
         throw new InvalidOperatorException(value);
     }
 
-    // Evaluate for integer comparisons (quantities)
     public boolean evaluate(int left, Integer right) {
-        if (right == null) return false;
-        return switch (this) {
-            case EQUALS -> left == right;
-            case GREATER_THAN -> left > right;
-            case GREATER_OR_EQUAL -> left >= right;
-            case LESS_THAN -> left < right;
-            case LESS_OR_EQUAL -> left <= right;
-            default -> false;
-        };
+        return evaluate(Integer.valueOf(left), right);
     }
 
     public boolean evaluate(double left, Double right) {
-        if (right == null) return false;
-        return switch (this) {
-            case EQUALS -> Double.compare(left, right) == 0;
-            case GREATER_THAN -> left > right;
-            case GREATER_OR_EQUAL -> left >= right;
-            case LESS_THAN -> left < right;
-            case LESS_OR_EQUAL -> left <= right;
-            default -> false;
-        };
+        return evaluate(Double.valueOf(left), right);
     }
 
-    // Evaluate para enums y objetos en general
     public <T> boolean evaluate(T left, T right) {
         if (left == null || right == null) return false;
-        return switch (this) {
-            case EQUALS -> left.equals(right);
-            default -> false;
-        };
+
+        if (left instanceof Comparable && left.getClass().isInstance(right)) {
+            @SuppressWarnings("unchecked")
+            Comparable<T> cleft = (Comparable<T>) left;
+            int cmp = cleft.compareTo(right);
+            return switch (this) {
+                case EQUALS -> cmp == 0;
+                case GREATER_THAN -> cmp > 0;
+                case GREATER_OR_EQUAL -> cmp >= 0;
+                case LESS_THAN -> cmp < 0;
+                case LESS_OR_EQUAL -> cmp <= 0;
+                default -> false;
+            };
+        }
+
+        // Fallback: only EQUALS is supported for non-comparable types
+        return this == EQUALS && left.equals(right);
     }
 }

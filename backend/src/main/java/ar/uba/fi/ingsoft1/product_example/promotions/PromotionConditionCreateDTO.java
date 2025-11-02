@@ -16,16 +16,12 @@ public class PromotionConditionCreateDTO {
     String condition_type;
 
     String condition_value;
-
-    @NotBlank(message = "El operador es requerido")
-    String operator;
-
     Integer amount;
 
     Integer week_day;
 
     public String toString() {
         return "PromotionConditionCreateDTO{promotion_id=" + promotion_id + ", condition_type='" + condition_type + "', condition_value='" + condition_value +
-               "', operator='" + operator + "', amount=" + amount + ", week_day=" + week_day + "}";
+               "', amount=" + amount + ", week_day=" + week_day + "}";
     }
 }

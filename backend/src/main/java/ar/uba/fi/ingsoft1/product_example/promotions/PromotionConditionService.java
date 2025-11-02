@@ -21,7 +21,20 @@ public class PromotionConditionService {
 
         for (PromotionConditionCreateDTO conditionDTO : conditions) {
             ConditionTypes conditionType = ConditionTypes.fromValue(conditionDTO.getCondition_type());
-            Operator operator = Operator.fromValue(conditionDTO.getOperator());
+
+            Operator operator;
+            switch (conditionType) {
+                case SPECIFIC_DAY:
+                    operator = Operator.EQUALS;
+                    break;
+                case MINIMUM_QUANTITY:
+                case MINIMUM_AMOUNT:
+                case CATEGORY_COUNT:
+                    operator = Operator.GREATER_OR_EQUAL;
+                    break;
+                default:
+                    operator = Operator.EQUALS;
+            }
             WeekDay weekDay = null;
             if (conditionDTO.getWeek_day() != null) {
                 weekDay = WeekDay.fromValue(conditionDTO.getWeek_day());

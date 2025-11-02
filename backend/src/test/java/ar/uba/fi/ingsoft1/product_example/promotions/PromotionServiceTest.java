@@ -27,7 +27,13 @@ class PromotionServiceTest {
 
     @Test
     void createPromotion_whenConditionsNull_benefitsPresent_shouldInvokeBenefitService() {
-        PromotionBenefitCreateDTO benefit = new PromotionBenefitCreateDTO(null, "porcentaje", 0.0, null, 0);
+        PromotionBenefitCreateDTO benefit = PromotionBenefitCreateDTO.builder()
+                .promotion_id(null)
+                .benefit_type("PERCENTAGE")
+                .value(0.0)
+                .target_product_id(null)
+                .quantity(0)
+                .build();
 
         PromotionCreateDTO dto = new PromotionCreateDTO(
                 "Promo 1",
@@ -59,8 +65,20 @@ class PromotionServiceTest {
 
     @Test
     void createPromotion_withConditionsAndBenefits_shouldInvokeServices() {
-        PromotionConditionCreateDTO cond = new PromotionConditionCreateDTO(null, "min_qty", "", ">=", 2, null);
-        PromotionBenefitCreateDTO benefit = new PromotionBenefitCreateDTO(null, "porcentaje", 10.5, null, 1);
+        PromotionConditionCreateDTO cond = PromotionConditionCreateDTO.builder()
+                .promotion_id(null)
+                .condition_type("MINIMUM_QUANTITY")
+                .condition_value("")
+                .amount(2)
+                .week_day(null)
+                .build();
+        PromotionBenefitCreateDTO benefit = PromotionBenefitCreateDTO.builder()
+                .promotion_id(null)
+                .benefit_type("PERCENTAGE")
+                .value(10.5)
+                .target_product_id(null)
+                .quantity(1)
+                .build();
 
         PromotionCreateDTO dto = new PromotionCreateDTO(
                 "Promo 2",
@@ -87,7 +105,7 @@ class PromotionServiceTest {
         Promotion result = promotionService.createPromotion(dto);
 
         verify(promotionRepository, times(1)).save(any());
-        // condition and benefit services should be invoked
+
         verify(conditionService, times(1)).saveAllConditionsForPromotion(eq(dto.getConditions()), any(Promotion.class));
         verify(benefitService, times(1)).saveBenefitForPromotion(eq(dto.getBenefits()), any(Promotion.class));
 
@@ -131,4 +149,44 @@ class PromotionServiceTest {
         assertEquals(1, result.size());
         assertEquals(1L, result.get(0).getId());
     }
+
+    @Test
+    void applyPromotion_whenMultiplePromotions_returnsLargestDiscountAndPromotion() {
+        Promotion promoA = Promotion.builder()
+                .id(10L)
+                .name("A")
+                .description("descA")
+                .start_date(LocalDate.now().minusDays(1))
+                .end_date(LocalDate.now().plusDays(1))
+                .active(true)
+                .build();
+
+        Promotion promoB = Promotion.builder()
+                .id(20L)
+                .name("B")
+                .description("descB")
+                .start_date(LocalDate.now().minusDays(1))
+                .end_date(LocalDate.now().plusDays(1))
+                .active(true)
+                .build();
+
+        when(promotionRepository.findAll()).thenReturn(List.of(promoA, promoB));
+
+        CartDTO cart = CartDTO.builder().totalAmount(100.0).products(List.of()).build();
+
+        when(conditionService.evaluateConditionsForPromotion(eq(promoA), any())).thenReturn(true);
+        when(conditionService.evaluateConditionsForPromotion(eq(promoB), any())).thenReturn(true);
+
+        when(benefitService.calculateDiscountForPromotion(eq(promoA), any())).thenReturn(5.0);
+        when(benefitService.calculateDiscountForPromotion(eq(promoB), any())).thenReturn(12.0);
+
+        ApplyPromotionResponseDTO resp = promotionService.applyPromotion(cart);
+
+        assertNotNull(resp);
+        assertEquals(12.0, resp.getDiscountAmount());
+        assertNotNull(resp.getAppliedPromotion());
+        assertEquals(20L, resp.getAppliedPromotion().getId());
+    }
+
+    
 }

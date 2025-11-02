@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.MinimumAmountConditionEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.MinimumQuantityConditionEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.SpecificDayConditionEvaluator;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.CategoryCountConditionEvaluator;
 
 public class ConditionEvaluatorFactory {
     public static ConditionEvaluator getEvaluator(ConditionTypes type) {
@@ -11,7 +12,7 @@ public class ConditionEvaluatorFactory {
             case MINIMUM_QUANTITY -> new MinimumQuantityConditionEvaluator();
             case MINIMUM_AMOUNT -> new MinimumAmountConditionEvaluator();
             case SPECIFIC_DAY -> new SpecificDayConditionEvaluator();
-            case PRODUCT -> new ar.uba.fi.ingsoft1.product_example.promotions.evaluators.ProductConditionEvaluator();
+            case CATEGORY_COUNT -> new CategoryCountConditionEvaluator();
             default -> (condition, cart) -> { throw new UnsupportedOperationException("Unsupported condition type: " + type); };
         };
     }

@@ -57,26 +57,11 @@ public class PromotionBenefitService {
             case BUY_X_GET_Y_FREE -> {
                 totalDiscount = handleBuyXGetYFree(b, cart);
             }
-            case GET_MORE_PAY_LESS -> {
-                totalDiscount = handleGetMorePayLess(b, cart);
+            case PRODUCT_DISCOUNT -> {
+                totalDiscount = handleProductDiscount(b, cart);
             }
         }
         if (totalDiscount > cartTotal) totalDiscount = cartTotal;
-        return totalDiscount;
-    }
-
-
-    private Double handleGetMorePayLess(PromotionBenefit b, CartDTO cart) {
-        Double totalDiscount = 0.0;
-        Long targetId = b.getTarget_product().getId();
-        int unitsToDiscount = b.getQuantity() - b.getValue().intValue();
-        for (MenuCartDTO prod : cart.getProducts()){
-            if (prod.getProductId().equals(targetId)){
-                //Cantidad de veces que se aplica el descuento (3x2 con 6 unidades, sera 2)
-                int unitsToDiscountStacked = (prod.getQuantity() / b.getQuantity()) * unitsToDiscount; 
-                totalDiscount += prod.getUnitPrice() * unitsToDiscountStacked;
-            }
-        }
         return totalDiscount;
     }
 
@@ -101,5 +86,17 @@ public class PromotionBenefitService {
         Double percent = b.getValue();
         Double discount = cartTotal * percent / 100;
         return discount;
+    }
+
+    private Double handleProductDiscount(PromotionBenefit b, CartDTO cart) {
+        Double totalDiscount = 0.0;
+        Long targetId = b.getTarget_product().getId();
+        for (MenuCartDTO prod : cart.getProducts()){
+            if (prod.getProductId().equals(targetId)){
+                totalDiscount = prod.getUnitPrice() * b.getValue() / 100;
+                break;
+            }
+        }
+        return totalDiscount;
     }
 }

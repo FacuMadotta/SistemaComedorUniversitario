@@ -60,24 +60,7 @@ class PromotionBenefitServiceTest {
         CartDTO cart = CartDTO.builder().totalAmount(150.0).products(List.of(line)).build();
 
         Double discount = benefitService.calculateDiscountForPromotion(promo, cart);
-        // current implementation adds unitPrice once per matching product line
         assertEquals(50.0, discount);
-    }
-
-    @Test
-    void getMorePayLess_computesDiscountFromQuantityDifference() {
-        Promotion promo = Promotion.builder().id(4L).name("P4").description("d").start_date(java.time.LocalDate.now()).end_date(java.time.LocalDate.now()).active(true).build();
-        Menu menu = Menu.builder().id(99L).name("M").price(100L).disponibility(true).build();
-        // quantity=5, value=3 means unitsToDiscount = 5 - 3 = 2 per line
-        PromotionBenefit b = PromotionBenefit.builder().id(13L).promotion(promo).benefit_type(BenefitType.GET_MORE_PAY_LESS).target_product(menu).quantity(5).value(3.0).build();
-        when(benefitRepository.findByPromotionId(4L)).thenReturn(b);
-
-        MenuCartDTO line = MenuCartDTO.builder().productId(99L).quantity(7).unitPrice(100.0).build();
-        CartDTO cart = CartDTO.builder().totalAmount(700.0).products(List.of(line)).build();
-
-        Double discount = benefitService.calculateDiscountForPromotion(promo, cart);
-        // unitsToDiscount = 5 - 3 = 2 -> discount = unitPrice * 2
-        assertEquals(200.0, discount);
     }
 
     @Test
@@ -103,19 +86,4 @@ class PromotionBenefitServiceTest {
         assertEquals(350.0, discount);
     }
 
-    @Test
-    void CalculateDiscount_GetMorePayLess_StacksDiscounts_WhenDuplicatedAmount() {
-        Promotion promo = Promotion.builder().id(7L).name("P7").description("d").start_date(java.time.LocalDate.now()).end_date(java.time.LocalDate.now()).active(true).build();
-        Menu menu = Menu.builder().id(100L).name("Prod100").price(50L).disponibility(true).build();
-        // quantity=4, value=2 means unitsToDiscount = 4 - 2 = 2 per line
-        PromotionBenefit b = PromotionBenefit.builder().id(15L).promotion(promo).benefit_type(BenefitType.GET_MORE_PAY_LESS).target_product(menu).quantity(4).value(2.0).build();
-        when(benefitRepository.findByPromotionId(7L)).thenReturn(b);
-
-        MenuCartDTO line = MenuCartDTO.builder().productId(100L).quantity(9).unitPrice(50.0).build();
-        CartDTO cart = CartDTO.builder().totalAmount(450.0).products(List.of(line)).build();
-
-        Double discount = benefitService.calculateDiscountForPromotion(promo, cart);
-        // unitsToDiscount = 4 - 2 = 2, stacked twice in 9 units -> discount = unitPrice * 4
-        assertEquals(200.0, discount);
-    }
 }
