@@ -74,9 +74,18 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
         }
         return b;
       });
-    } else if (type === "porcentaje_producto") {
+    } else if (type === "porcentaje") {
+      // default to percentage discount for total amount promotions
       setBenefit((b) => {
-        if (b.benefit_type !== "porcentaje") {
+        if (b.benefit_type !== "PERCENTAGE_DISCOUNT") {
+          return { ...b, benefit_type: "PERCENTAGE_DISCOUNT", value: "0", target_product_id: null, quantity: null };
+        }
+        return b;
+      });
+    } else if (type === "porcentaje_producto") {
+      // product percentage should map to PRODUCT_DISCOUNT token
+      setBenefit((b) => {
+        if (b.benefit_type !== "PRODUCT_DISCOUNT") {
           return { ...b, benefit_type: "PRODUCT_DISCOUNT", value: "0", target_product_id: null, quantity: null };
         }
         return b;
@@ -95,6 +104,10 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     if (type === "porcentaje_producto") {
       if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción por porcentaje";
       if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese un porcentaje mayor a 0";
+    }
+    if (type === "2x1" || benefit.benefit_type === "BUY_X_GET_Y_FREE") {
+      if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción 2x1";
+      if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese la cantidad de unidades gratis mayor a 0";
     }
     return null;
   };
@@ -122,7 +135,8 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
         benefit_type: benefit.benefit_type,
         value: benefit.value ? Number(benefit.value) : 0,
         target_product_id: benefit.target_product_id ?? null,
-        quantity: benefit.quantity ?? null,
+        // For BUY_X_GET_Y_FREE the number of free units is sent in `value`, not `quantity`.
+        quantity: benefit.benefit_type === "BUY_X_GET_Y_FREE" ? null : benefit.quantity ?? null,
       } : undefined,
     };
 
@@ -279,9 +293,9 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
             {type === "2x1" && <option value="BUY_X_GET_Y_FREE">Producto gratis</option>}
           </select>
 
-          {benefit.benefit_type === "PERCENTAGE_DISCOUNT" && (
+          {(benefit.benefit_type === "PERCENTAGE_DISCOUNT" || benefit.benefit_type === "PRODUCT_DISCOUNT") && (
             <>
-              {type === "porcentaje_producto" && (
+              {benefit.benefit_type === "PRODUCT_DISCOUNT" && (
                 <>
                   <label>Producto objetivo</label>
                   <select value={benefit.target_product_id ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, target_product_id: e.target.value ? Number(e.target.value) : null }))}>
@@ -318,7 +332,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                 ))}
               </select>
               <label>Unidades gratis</label>
-              <input type="number" value={benefit.quantity ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, quantity: e.target.value ? Number(e.target.value) : null }))} />
+              <input type="number" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
             </>
           )}
         </div>

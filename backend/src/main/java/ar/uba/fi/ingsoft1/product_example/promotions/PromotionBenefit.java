@@ -48,7 +48,7 @@ public class PromotionBenefit {
     private BenefitType benefit_type;
 
     @Column(name = "value", nullable = false)
-    @Min(value = 0, message = "El valor del beneficio no puede ser negativo")
+    @Min(value = 1, message = "El valor del beneficio no puede ser negativo")
     private Double value;
 
     @ManyToOne
