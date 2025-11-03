@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMenuList, useMenuCreate, useIngredientList, useMenuCreateWithIngredients } from "@/services/menuService";
+import { useActivePromotions } from "@/services/promotionService";
 import { useIsAdmin } from "@/services/AuthUtils";
 import { Menu, Stock } from "@/models/Menu";
 import "../styles/CenteredForm.css";
@@ -34,6 +35,7 @@ export default function SimpleMenuScreen() {
     const ingredientQuery = useIngredientList(isAdmin);
     const createMutation = useMenuCreate();
     const createWithIngredients = useMenuCreateWithIngredients();
+    const { data: activePromotions, isLoading: loadingPromotions, error: errorPromotions } = useActivePromotions();
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value, type} = e.target;
@@ -308,6 +310,30 @@ export default function SimpleMenuScreen() {
             )}
 
             {/* Lista de menús */}
+            {/* Sección de promociones activas */}
+            <div style={{ margin: "1rem 0", padding: "1rem", border: "1px dashed #888", borderRadius: 6 }}>
+                {loadingPromotions ? (
+                    <p>Cargando promociones...</p>
+                ) : errorPromotions ? (
+                    <p style={{ color: "red" }}>Error al cargar promociones activas.</p>
+                ) : activePromotions && activePromotions.length > 0 ? (
+                    <ul style={{ marginTop: "0.5rem" }}>
+                        {activePromotions.map((p) => (
+                            <li key={p.id} style={{ marginBottom: "0.5rem" }}>
+                                <strong>{p.name}</strong> {p.description ? `- ${p.description}` : ""}
+                                <div style={{ fontSize: "0.9rem", color: "#555" }}>
+                                    {p.type ? <span>Tipo: {p.type} · </span> : null}
+                                    <span>Desde: {new Date(p.start_date).toLocaleDateString()}</span>
+                                    <span> hasta: {new Date(p.end_date).toLocaleDateString()}</span>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <div style={{ marginTop: "0.5rem", color: "#555" }}>No hay promociones activas.</div>
+                )}
+            </div>
+
             <div style={{width: "100%", margin: "2rem 0"}}>
                 {menus && menus.length > 0 ? (
                     <>

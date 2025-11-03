@@ -52,7 +52,6 @@ export function usePromotionCreate() {
 
   return useMutation({
     mutationFn: async (payload: PromotionCreateRequest): Promise<Promotion> => {
-      // Ensure required types: active must be boolean and benefits.value numeric
       const bodyPayload: any = { ...payload, active: Boolean(payload.active) };
       if (bodyPayload.benefits && bodyPayload.benefits.value != null) {
         bodyPayload.benefits = { ...bodyPayload.benefits, value: Number(bodyPayload.benefits.value) };
@@ -148,4 +147,25 @@ export function useApplyPromotions() {
   });
 
   return { apply: mutation.mutateAsync, ...mutation } as const;
+}
+
+export function useActivePromotions() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useQuery({
+    queryKey: ["promotions", "active"],
+    queryFn: async (): Promise<Promotion[]> => {
+      console.log("Fetching active promotions");
+      const response = await fetch(`${BASE_API_URL}/promotions/active`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+      });
+
+      return handleResponse(response, (json) => json as Promotion[]);
+    },
+  });
 }
