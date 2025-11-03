@@ -15,6 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -52,6 +53,7 @@ public class PromotionCondition {
     private Operator operator;
 
     @Column(name = "amount")
+    @Min(value = 1, message = "Amount must be at least 1")
     private Integer amount;
 
     @Column(name = "week_day")
