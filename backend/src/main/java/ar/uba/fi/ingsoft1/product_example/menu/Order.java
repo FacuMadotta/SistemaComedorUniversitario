@@ -10,6 +10,8 @@ import lombok.Setter;
 
 import java.time.LocalTime;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -50,7 +52,9 @@ public class Order {
 
     @PrePersist
     public void prePersist() {
-        this.timeOrdered = LocalTime.now();
-        this.dateOrdered = LocalDate.now();
+        ZoneId appZone = ZoneId.of("America/Argentina/Buenos_Aires");
+        ZonedDateTime nowInAppZone = ZonedDateTime.now(appZone);
+        this.timeOrdered = nowInAppZone.toLocalTime();
+        this.dateOrdered = nowInAppZone.toLocalDate();
     }
 }
