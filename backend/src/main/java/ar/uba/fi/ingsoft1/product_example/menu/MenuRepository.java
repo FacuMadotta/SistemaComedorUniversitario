@@ -11,6 +11,8 @@ import org.springframework.stereotype.Repository;
 public interface MenuRepository extends JpaRepository<Menu, Long> {
     List<Menu> findByDisponibilityTrue();
     
+    boolean existsByName(String name);
+    
     @Query("SELECT DISTINCT m FROM Menu m LEFT JOIN FETCH m.stockItems s LEFT JOIN FETCH s.ingredient")
     List<Menu> findAllWithIngredients();
     
