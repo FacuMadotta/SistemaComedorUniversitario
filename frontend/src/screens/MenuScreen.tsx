@@ -310,28 +310,33 @@ export default function SimpleMenuScreen() {
             )}
 
             {/* Lista de menús */}
-            {/* Sección de promociones activas */}
-            <div style={{ margin: "1rem 0", padding: "1rem", border: "1px dashed #888", borderRadius: 6 }}>
-                {loadingPromotions ? (
-                    <p>Cargando promociones...</p>
-                ) : errorPromotions ? (
-                    <p style={{ color: "red" }}>Error al cargar promociones activas.</p>
-                ) : activePromotions && activePromotions.length > 0 ? (
-                    <ul style={{ marginTop: "0.5rem" }}>
-                        {activePromotions.map((p) => (
-                            <li key={p.id} style={{ marginBottom: "0.5rem" }}>
-                                <strong>{p.name}</strong> {p.description ? `- ${p.description}` : ""}
-                                <div style={{ fontSize: "0.9rem", color: "#555" }}>
-                                    {p.type ? <span>Tipo: {p.type} · </span> : null}
-                                    <span>Desde: {new Date(p.start_date).toLocaleDateString()}</span>
-                                    <span> hasta: {new Date(p.end_date).toLocaleDateString()}</span>
+            {/* Sección de promociones activas (lista horizontal que wrappea cuando llena el ancho) */}
+            <div style={{ width: "100%", margin: "1rem 0" }}>
+                <div style={{ padding: "1rem", backgroundColor: "#f0f8ff", border: "1px solid #cfe8ff", borderRadius: 8 }}>
+                    <h2 style={{ color: "#0d6efd", margin: 0, paddingBottom: "0.5rem", borderBottom: "2px solid #0d6efd", textAlign: "center" }}>Promociones activas</h2>
+
+                    {loadingPromotions ? (
+                        <div style={{ textAlign: "center", padding: "1rem 0" }}>Cargando promociones...</div>
+                    ) : errorPromotions ? (
+                        <div style={{ textAlign: "center", color: "red", padding: "1rem 0" }}>Error al cargar promociones activas.</div>
+                    ) : activePromotions && activePromotions.length > 0 ? (
+                        <div className="items-grid items-grid-horizontal" style={{ marginTop: 12 }}>
+                            {activePromotions.map((p) => (
+                                <div key={p.id} className="grid-item" style={{ borderColor: "#0d6efd" }}>
+                                    <h3 className="item-title" style={{ color: "#0d6efd" }}>{p.name}</h3>
+                                    <p className="item-description">{p.description}</p>
+                                    <div style={{ fontSize: "0.85rem", color: "#555" }}>
+                                        {p.type ? <span style={{ marginRight: 8 }}>Tipo: {p.type}</span> : null}
+                                        <span>Desde: {new Date(p.start_date).toLocaleDateString()}</span>
+                                        <span style={{ marginLeft: 8 }}>Hasta: {new Date(p.end_date).toLocaleDateString()}</span>
+                                    </div>
                                 </div>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <div style={{ marginTop: "0.5rem", color: "#555" }}>No hay promociones activas.</div>
-                )}
+                            ))}
+                        </div>
+                    ) : (
+                        <div style={{ textAlign: "center", color: "#555", padding: "1rem 0" }}>No hay promociones activas.</div>
+                    )}
+                </div>
             </div>
 
             <div style={{width: "100%", margin: "2rem 0"}}>
