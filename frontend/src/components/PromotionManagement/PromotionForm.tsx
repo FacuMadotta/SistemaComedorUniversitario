@@ -170,7 +170,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
       <div>
         <label>Tipo</label>
         <select value={type} onChange={(e) => setType(e.target.value as any)}>
-          <option value="2x1">2x1 / Compra X Obtene Y</option>
+          <option value="2x1">Producto gratis</option>
           <option value="porcentaje">Monto total (fijo / porcentaje)</option>
           <option value="porcentaje_producto">Porcentaje por producto</option>
         </select>
