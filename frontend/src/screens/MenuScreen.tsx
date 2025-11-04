@@ -21,6 +21,7 @@ export default function SimpleMenuScreen() {
     const [formData, setFormData] = useState({
         name: "",
         description: "",
+        category: "",
         price: "",
         disponibility: true,
     });
@@ -59,6 +60,7 @@ export default function SimpleMenuScreen() {
         const menuData = {
             name: formData.name,
             description: formData.description,
+            category: formData.category || undefined,
             price: Math.floor(Number(formData.price)),
             disponibility: formData.disponibility,
         };
@@ -79,7 +81,7 @@ export default function SimpleMenuScreen() {
                 onSuccess: (res: MenuCreatedResponse) => {
                     console.log("Respuesta exitosa:", res);
                     queryClient.invalidateQueries({queryKey: ["menus"]});
-                    setFormData({name: "", description: "", price: "", disponibility: true});
+                    setFormData({name: "", description: "", category: "", price: "", disponibility: true});
                     setIngredientRows([]);
                     setCreatedResult(res);
                     alert("Menú creado correctamente con ingredientes ✅");
@@ -97,7 +99,7 @@ export default function SimpleMenuScreen() {
                 onSuccess: (res: Menu) => {
                     console.log("Menú sin ingredientes creado exitosamente");
                     queryClient.invalidateQueries({queryKey: ["menus"]});
-                    setFormData({name: "", description: "", price: "", disponibility: true});
+                    setFormData({name: "", description: "", category: "", price: "", disponibility: true});
                     setCreatedResult({menu: res, ingredients: []});
                     alert("Menú creado correctamente ✅");
                 },
@@ -202,6 +204,18 @@ export default function SimpleMenuScreen() {
                                 value={formData.description}
                                 onChange={handleChange}
                                 className="form-textarea"
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Categoría:</label>
+                            <input
+                                type="text"
+                                name="category"
+                                value={formData.category}
+                                onChange={handleChange}
+                                placeholder="(e.g. Ensaladas, Pastas)"
+                                className="form-input"
                             />
                         </div>
 
@@ -372,6 +386,7 @@ export default function SimpleMenuScreen() {
                                                                                                 {menu.name} {involvedSet.has(menu.id) && <span className="availability-badge promo-badge">Promo</span>}
                                                                                             </h3>
                                             <p className="item-description">{menu.description}</p>
+                                            {menu.category ? <div style={{ fontSize: '0.85rem', color: '#666', marginTop: 6 }}>Categoría: <strong>{menu.category}</strong></div> : null}
                                             <div className="item-info">
                                                 <span className="item-info-label">Precio:</span>
                                                 <span className="item-info-value">${menu.price}</span>
@@ -472,6 +487,7 @@ export default function SimpleMenuScreen() {
                                               {menu.name} {involvedSet.has(menu.id) && <span className="availability-badge promo-badge">Promo</span>}
                                             </h3>
                                             <p className="item-description">{menu.description}</p>
+                                            {menu.category ? <div style={{ fontSize: '0.85rem', color: '#666', marginTop: 6 }}>Categoría: <strong>{menu.category}</strong></div> : null}
                                             <div className="item-info">
                                                 <span className="item-info-label">Precio:</span>
                                                 <span className="item-info-value">${menu.price}</span>

@@ -75,6 +75,7 @@ public class MenuService {
         Menu existing = getMenuById(id);
         existing.setName(updatedMenu.getName());
         existing.setDescription(updatedMenu.getDescription());
+        existing.setCategory(updatedMenu.getCategory());
         existing.setPrice(updatedMenu.getPrice());
         existing.setDisponibility(updatedMenu.isDisponibility());
         
