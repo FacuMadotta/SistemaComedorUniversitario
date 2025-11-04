@@ -168,3 +168,26 @@ export function useMenuCreateWithIngredients() {
   });
 }
 
+export function useMenuDelete() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`${BASE_API_URL}/menu/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+      });
+
+      return handleResponse(response, () => ({}));
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["menus"] });
+      qc.invalidateQueries({ queryKey: ["ingredients"] });
+    },
+  });
+}
+

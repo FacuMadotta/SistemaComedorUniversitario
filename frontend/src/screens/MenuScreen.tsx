@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useMenuList, useMenuCreate, useIngredientList, useMenuCreateWithIngredients } from "@/services/menuService";
+import { useMenuList, useMenuCreate, useIngredientList, useMenuCreateWithIngredients, useMenuDelete } from "@/services/menuService";
 import { useActivePromotions, usePromotionInvolvedProductIds } from "@/services/promotionService";
 import { useIsAdmin } from "@/services/AuthUtils";
 import { Menu, Stock } from "@/models/Menu";
@@ -36,6 +36,7 @@ export default function SimpleMenuScreen() {
     const ingredientQuery = useIngredientList(isAdmin);
     const createMutation = useMenuCreate();
     const createWithIngredients = useMenuCreateWithIngredients();
+    const deleteMutation = useMenuDelete();
     const { data: activePromotions, isLoading: loadingPromotions, error: errorPromotions } = useActivePromotions();
     const { data: involvedProductIds } = usePromotionInvolvedProductIds();
     const involvedSet = new Set<number>(involvedProductIds ?? []);
@@ -379,12 +380,12 @@ export default function SimpleMenuScreen() {
                             </h2>
                             {menus.filter(menu => menu.disponibility).length > 0 ? (
                                 <div className="items-grid">
-                                                                    {menus.filter(menu => menu.disponibility).map((menu) => (
-                                                                                    <div key={menu.id} className="grid-item"
-                                                                                             style={{borderColor: "#28a745", borderWidth: "2px"}}>
-                                                                                            <h3 className="item-title" style={{color: "#28a745"}}>
-                                                                                                {menu.name} {involvedSet.has(menu.id) && <span className="availability-badge promo-badge">Promo</span>}
-                                                                                            </h3>
+                                {menus.filter(menu => menu.disponibility).map((menu) => (
+                                    <div key={menu.id} className="grid-item"
+                                                style={{borderColor: "#28a745", borderWidth: "2px"}}>
+                                            <h3 className="item-title" style={{color: "#28a745"}}>
+                                                {menu.name} {involvedSet.has(menu.id) && <span className="availability-badge promo-badge">Promo</span>}
+                                            </h3>
                                             <p className="item-description">{menu.description}</p>
                                             {menu.category ? <div style={{ fontSize: '0.85rem', color: '#666', marginTop: 6 }}>Categoría: <strong>{menu.category}</strong></div> : null}
                                             <div className="item-info">
@@ -410,41 +411,57 @@ export default function SimpleMenuScreen() {
                                                     </ul>
                                                 </div>
                                             )}
-                                            {isAdmin ? (<></>): 
-                                            <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                                              <label htmlFor={`qty-${menu.id}`} style={{ fontSize: "0.9rem" }}>
-                                                                Cantidad:
-                                                              </label>
-                                                              <input
-                                                                id={`qty-${menu.id}`}
-                                                                type="number"
-                                                                min="1"
-                                                                value={quantities[menu.id] || 1}
-                                                                onChange={(e) => handleQuantityChange(menu.id, Number(e.target.value))}
-                                                                style={{
-                                                                  width: "60px",
-                                                                  padding: "0.3rem",
-                                                                  borderRadius: "4px",
-                                                                  border: "1px solid #ccc",
-                                                                  textAlign: "center",
-                                                                }}
-                                                              />
-                                                          <button
-                                                            style={{
-                                                              backgroundColor: "#007bff",
-                                                              color: "white",
-                                                              border: "none",
-                                                              borderRadius: "4px",
-                                                              padding: "0.5rem 1rem",
-                                                              cursor: "pointer",
-                                                              alignSelf: "flex-start"
-                                                            }}
-                                                            onClick={() => addToCart(menu.id)} 
-                                                          >
-                                                            Agregar al carrito
-                                                          </button>
-                                                          </div>
-                                                  }
+                                            {isAdmin ? (
+                                                <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem", justifyContent: "center" }}>
+                                                    <button
+                                                        type="button"
+                                                        className="danger-button"
+                                                        onClick={async () => {
+                                                            if (!window.confirm(`¿Seguro que querés eliminar el menú "${menu.name}"? Esta acción no se puede deshacer.`)) return;
+                                                            try {
+                                                                await deleteMutation.mutateAsync(menu.id);
+                                                                alert("Menú eliminado");
+                                                            } catch (err) {
+                                                                alert("Error eliminando el menú: " + (err instanceof Error ? err.message : String(err)));
+                                                            }
+                                                        }}
+                                                    >Eliminar</button>
+                                                </div>
+                                            ) : (
+                                                <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                                    <label htmlFor={`qty-${menu.id}`} style={{ fontSize: "0.9rem" }}>
+                                                        Cantidad:
+                                                    </label>
+                                                    <input
+                                                        id={`qty-${menu.id}`}
+                                                        type="number"
+                                                        min="1"
+                                                        value={quantities[menu.id] || 1}
+                                                        onChange={(e) => handleQuantityChange(menu.id, Number(e.target.value))}
+                                                        style={{
+                                                            width: "60px",
+                                                            padding: "0.3rem",
+                                                            borderRadius: "4px",
+                                                            border: "1px solid #ccc",
+                                                            textAlign: "center",
+                                                        }}
+                                                    />
+                                                    <button
+                                                        style={{
+                                                            backgroundColor: "#007bff",
+                                                            color: "white",
+                                                            border: "none",
+                                                            borderRadius: "4px",
+                                                            padding: "0.5rem 1rem",
+                                                            cursor: "pointer",
+                                                            alignSelf: "flex-start"
+                                                        }}
+                                                        onClick={() => addToCart(menu.id)}
+                                                    >
+                                                        Agregar al carrito
+                                                    </button>
+                                                </div>
+                                            )}
                                         </div>
                                     ))}
                                 </div>

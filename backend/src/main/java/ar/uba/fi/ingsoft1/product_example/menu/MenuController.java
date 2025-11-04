@@ -60,6 +60,7 @@ public class MenuController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a menu by ID")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     public void deleteMenu(@PathVariable Long id) {
         menuService.deleteMenu(id);
     }
