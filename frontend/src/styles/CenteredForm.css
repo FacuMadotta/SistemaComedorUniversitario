@@ -432,6 +432,17 @@
   border: 1px solid #f5c6cb;
 }
 
+/* Badge for items involved in promotions */
+.promo-badge {
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeeba;
+  padding: 0.15rem 0.5rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  margin-left: 0.5rem;
+}
+
 /* Lista de ingredientes dentro de un item */
 .item-ingredients {
   margin-top: 0.75rem;

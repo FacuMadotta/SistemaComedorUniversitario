@@ -121,4 +121,17 @@ public class PromotionService {
 				.appliedPromotion(bestPromotion)
 				.build();
 	}
+
+	public java.util.List<Long> getProductIdsInActivePromotions() {
+		java.util.Set<Long> ids = new java.util.HashSet<>();
+		java.util.List<Promotion> active = getActivePromotions();
+		for (Promotion p : active) {
+			java.util.List<Long> benefitIds = benefitService.getProductIdsFromBenefit(p);
+			ids.addAll(benefitIds);
+		
+			java.util.List<Long> condIds = conditionService.getProductIdsReferencedByConditions(p);
+			ids.addAll(condIds);
+		}
+		return new java.util.ArrayList<>(ids);
+	}
 }

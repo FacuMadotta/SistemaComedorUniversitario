@@ -59,6 +59,15 @@ public class PromotionBenefitService {
         return totalDiscount;
     }
 
+    public java.util.List<Long> getProductIdsFromBenefit(Promotion promotion) {
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        PromotionBenefit b = promotionBenefitRepository.findByPromotionId(promotion.getId());
+        if (b != null && b.getTarget_product() != null) {
+            ids.add(b.getTarget_product().getId());
+        }
+        return ids;
+    }
+
     private PromotionBenefit createBenefitEntity(PromotionBenefitCreateDTO benefitDTO, Promotion promotion) {
         BenefitType benefitType = BenefitType.fromValue(benefitDTO.getBenefit_type());
         Menu targetProduct = null;

@@ -48,6 +48,22 @@ public class PromotionConditionService {
         return promotionConditionRepository.findByPromotionId(promotion.getId());
     }
 
+    public java.util.List<Long> getProductIdsReferencedByConditions(Promotion promotion) {
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        java.util.List<PromotionCondition> conditions = getConditionsForPromotion(promotion);
+        for (PromotionCondition c : conditions) {
+            if (c.getCondition_type() == ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes.MINIMUM_QUANTITY) {
+                try {
+                    Long productId = Long.parseLong(c.getCondition_value());
+                    ids.add(productId);
+                } catch (NumberFormatException ex) {
+                    continue;
+                }
+            }
+        }
+        return ids;
+    }
+
     public boolean evaluateConditionsForPromotion(Promotion promotion, CartDTO cart) {
         List<PromotionCondition> conditions = getConditionsForPromotion(promotion);
 

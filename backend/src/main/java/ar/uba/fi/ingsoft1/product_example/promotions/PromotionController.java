@@ -69,6 +69,13 @@ public class PromotionController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/involved-product-ids")
+    @Operation(summary = "Get product IDs involved in active promotions")
+    public ResponseEntity<java.util.List<Long>> getInvolvedProductIds() {
+        java.util.List<Long> ids = promotionService.getProductIdsInActivePromotions();
+        return ResponseEntity.ok(ids);
+    }
+
     @PatchMapping("/{id}")
     @Operation(summary = "Edit a promotion by ID")
     public ResponseEntity<Promotion> editPromotion(@PathVariable Long id, @RequestBody PromotionUpdateDTO promotionUpdateDTO) {

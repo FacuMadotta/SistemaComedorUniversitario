@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMenuList, useMenuCreate, useIngredientList, useMenuCreateWithIngredients } from "@/services/menuService";
-import { useActivePromotions } from "@/services/promotionService";
+import { useActivePromotions, usePromotionInvolvedProductIds } from "@/services/promotionService";
 import { useIsAdmin } from "@/services/AuthUtils";
 import { Menu, Stock } from "@/models/Menu";
 import "../styles/CenteredForm.css";
@@ -36,6 +36,8 @@ export default function SimpleMenuScreen() {
     const createMutation = useMenuCreate();
     const createWithIngredients = useMenuCreateWithIngredients();
     const { data: activePromotions, isLoading: loadingPromotions, error: errorPromotions } = useActivePromotions();
+    const { data: involvedProductIds } = usePromotionInvolvedProductIds();
+    const involvedSet = new Set<number>(involvedProductIds ?? []);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value, type} = e.target;
@@ -363,10 +365,12 @@ export default function SimpleMenuScreen() {
                             </h2>
                             {menus.filter(menu => menu.disponibility).length > 0 ? (
                                 <div className="items-grid">
-                                    {menus.filter(menu => menu.disponibility).map((menu) => (
-                                        <div key={menu.id} className="grid-item"
-                                             style={{borderColor: "#28a745", borderWidth: "2px"}}>
-                                            <h3 className="item-title" style={{color: "#28a745"}}>{menu.name}</h3>
+                                                                    {menus.filter(menu => menu.disponibility).map((menu) => (
+                                                                                    <div key={menu.id} className="grid-item"
+                                                                                             style={{borderColor: "#28a745", borderWidth: "2px"}}>
+                                                                                            <h3 className="item-title" style={{color: "#28a745"}}>
+                                                                                                {menu.name} {involvedSet.has(menu.id) && <span className="availability-badge promo-badge">Promo</span>}
+                                                                                            </h3>
                                             <p className="item-description">{menu.description}</p>
                                             <div className="item-info">
                                                 <span className="item-info-label">Precio:</span>
@@ -459,12 +463,14 @@ export default function SimpleMenuScreen() {
                             }}>
                                 ❌ Menús No Disponibles ({menus.filter(menu => !menu.disponibility).length})
                             </h2>
-                            {menus.filter(menu => !menu.disponibility).length > 0 ? (
+                                    {menus.filter(menu => !menu.disponibility).length > 0 ? (
                                 <div className="items-grid">
                                     {menus.filter(menu => !menu.disponibility).map((menu) => (
                                         <div key={menu.id} className="grid-item"
                                              style={{borderColor: "#dc3545", borderWidth: "2px", opacity: 0.8}}>
-                                            <h3 className="item-title" style={{color: "#dc3545"}}>{menu.name}</h3>
+                                            <h3 className="item-title" style={{color: "#dc3545"}}>
+                                              {menu.name} {involvedSet.has(menu.id) && <span className="availability-badge promo-badge">Promo</span>}
+                                            </h3>
                                             <p className="item-description">{menu.description}</p>
                                             <div className="item-info">
                                                 <span className="item-info-label">Precio:</span>

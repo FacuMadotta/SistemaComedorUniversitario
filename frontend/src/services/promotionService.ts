@@ -170,6 +170,26 @@ export function useActivePromotions() {
   });
 }
 
+export function usePromotionInvolvedProductIds() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+
+  return useQuery({
+    queryKey: ["promotions", "involved-product-ids"],
+    queryFn: async (): Promise<number[]> => {
+      const response = await fetch(`${BASE_API_URL}/promotions/involved-product-ids`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+      });
+
+      return handleResponse(response, (json) => json as number[]);
+    },
+  });
+}
+
 export function useEditPromotion() {
   const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
