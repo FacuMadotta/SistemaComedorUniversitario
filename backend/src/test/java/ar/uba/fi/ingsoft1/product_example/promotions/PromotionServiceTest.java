@@ -186,5 +186,119 @@ class PromotionServiceTest {
         assertEquals(20L, resp.getAppliedPromotion().getId());
     }
 
+    @Test
+    void updatePromotion_updatesScalars_andDoesNotTouchConditionsOrBenefitsWhenNull() {
+    Promotion existing = Promotion.builder()
+        .id(200L)
+        .name("Old")
+        .description("old desc")
+        .start_date(LocalDate.of(2025,1,1))
+        .end_date(LocalDate.of(2025,12,31))
+        .active(false)
+        .build();
+
+    when(promotionRepository.findById(200L)).thenReturn(java.util.Optional.of(existing));
+    when(promotionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    PromotionUpdateDTO dto = new PromotionUpdateDTO();
+    dto.setName("New name");
+    dto.setActive(Boolean.TRUE);
+
+    Promotion updated = promotionService.updatePromotion(200L, dto);
+
+    verify(promotionRepository, times(1)).findById(200L);
+    verify(promotionRepository, times(1)).save(any());
+    verifyNoInteractions(conditionService);
+    verifyNoInteractions(benefitService);
+
+    assertEquals("New name", updated.getName());
+    assertTrue(updated.isActive());
+    }
+
+    @Test
+    void updatePromotion_replacesConditionsWhenProvided() {
+    Promotion existing = Promotion.builder()
+        .id(201L)
+        .name("P")
+        .description("d")
+        .start_date(LocalDate.of(2025,1,1))
+        .end_date(LocalDate.of(2025,12,31))
+        .active(true)
+        .build();
+
+    when(promotionRepository.findById(201L)).thenReturn(java.util.Optional.of(existing));
+    when(promotionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    PromotionConditionCreateDTO cond = PromotionConditionCreateDTO.builder()
+        .promotion_id(null)
+        .condition_type("MINIMUM_AMOUNT")
+        .condition_value("100")
+        .amount(null)
+        .week_day(null)
+        .build();
+
+    PromotionUpdateDTO dto = new PromotionUpdateDTO();
+    dto.setConditions(List.of(cond));
+
+    Promotion updated = promotionService.updatePromotion(201L, dto);
+
+    verify(conditionService, times(1)).replaceConditionsForPromotion(eq(dto.getConditions()), any(Promotion.class));
+    verify(benefitService, never()).replaceBenefitForPromotion(any(), any(Promotion.class));
+    assertNotNull(updated);
+    }
+
+    @Test
+    void updatePromotion_clearsConditions_whenEmptyListProvided() {
+    Promotion existing = Promotion.builder()
+        .id(202L)
+        .name("P2")
+        .description("d2")
+        .start_date(LocalDate.of(2025,1,1))
+        .end_date(LocalDate.of(2025,12,31))
+        .active(true)
+        .build();
+
+    when(promotionRepository.findById(202L)).thenReturn(java.util.Optional.of(existing));
+    when(promotionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    PromotionUpdateDTO dto = new PromotionUpdateDTO();
+    dto.setConditions(List.of());
+
+    Promotion updated = promotionService.updatePromotion(202L, dto);
+
+    verify(conditionService, times(1)).replaceConditionsForPromotion(eq(dto.getConditions()), any(Promotion.class));
+    assertNotNull(updated);
+    }
+
+    @Test
+    void updatePromotion_replacesBenefitWhenProvided() {
+    Promotion existing = Promotion.builder()
+        .id(203L)
+        .name("P3")
+        .description("d3")
+        .start_date(LocalDate.of(2025,1,1))
+        .end_date(LocalDate.of(2025,12,31))
+        .active(true)
+        .build();
+
+    when(promotionRepository.findById(203L)).thenReturn(java.util.Optional.of(existing));
+    when(promotionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+    PromotionBenefitCreateDTO benefit = PromotionBenefitCreateDTO.builder()
+        .promotion_id(null)
+        .benefit_type("FIXED_AMOUNT")
+        .value(5.0)
+        .target_product_id(null)
+        .build();
+
+    PromotionUpdateDTO dto = new PromotionUpdateDTO();
+    dto.setBenefits(benefit);
+
+    Promotion updated = promotionService.updatePromotion(203L, dto);
+
+    verify(benefitService, times(1)).replaceBenefitForPromotion(eq(dto.getBenefits()), any(Promotion.class));
+    assertNotNull(updated);
+    }
+
     
 }

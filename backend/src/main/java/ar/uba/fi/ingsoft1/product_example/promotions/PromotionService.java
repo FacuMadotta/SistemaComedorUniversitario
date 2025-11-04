@@ -37,7 +37,7 @@ public class PromotionService {
 				.orElseThrow(() -> new PromotionNotFoundException(id));
 	}
 
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
 	public Promotion createPromotion(PromotionCreateDTO dto) {
 		Promotion p = Promotion.builder()
 				.name(dto.getName())
@@ -55,6 +55,31 @@ public class PromotionService {
         benefitService.saveBenefitForPromotion(dto.getBenefits(), p);
 
 		return p;
+	}
+
+	@Transactional(rollbackOn = Exception.class)
+	public Promotion updatePromotion(Long id, PromotionUpdateDTO dto) {
+		Promotion promotion = getPromotionById(id);
+
+		if (dto.getName() != null && !dto.getName().isBlank() && promotionRepository.findByName(dto.getName()).isEmpty()) {
+			promotion.setName(dto.getName());
+		}
+		if (dto.getDescription() != null) promotion.setDescription(dto.getDescription());
+		if (dto.getStart_date() != null) promotion.setStart_date(dto.getStart_date());
+		if (dto.getEnd_date() != null) promotion.setEnd_date(dto.getEnd_date());
+		if (dto.getActive() != null) promotion.setActive(dto.getActive());
+
+		promotion = promotionRepository.save(promotion);
+
+		if (dto.getConditions() != null) {
+			conditionService.replaceConditionsForPromotion(dto.getConditions(), promotion);
+		}
+
+		if (dto.getBenefits() != null) {
+			benefitService.replaceBenefitForPromotion(dto.getBenefits(), promotion);
+		}
+
+		return promotion;
 	}
 
 	public void deletePromotion(Long id) {

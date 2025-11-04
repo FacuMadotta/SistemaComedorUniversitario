@@ -4,10 +4,12 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.hibernate.annotations.Fetch;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.bind.annotation.RestController;
@@ -66,5 +68,12 @@ public class PromotionController {
     public ResponseEntity<ApplyPromotionResponseDTO> applyPromotion(@RequestBody CartDTO cartDTO) {
         ApplyPromotionResponseDTO response = promotionService.applyPromotion(cartDTO);
         return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(summary = "Edit a promotion by ID")
+    public ResponseEntity<Promotion> editPromotion(@PathVariable Long id, @RequestBody PromotionUpdateDTO promotionUpdateDTO) {
+        Promotion updated = promotionService.updatePromotion(id, promotionUpdateDTO);
+        return ResponseEntity.ok(updated);
     }
 }

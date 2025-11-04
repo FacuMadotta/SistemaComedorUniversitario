@@ -9,6 +9,7 @@ import ar.uba.fi.ingsoft1.product_example.promotions.enums.Operator;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.WeekDay;
 import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.InvalidConditionProductIdException;
+import jakarta.transaction.Transactional;
 
 @Service
 public class PromotionConditionService {
@@ -63,6 +64,19 @@ public class PromotionConditionService {
                 }
             }
             promotionConditionRepository.save(condition);
+        }
+    }
+
+    public void replaceConditionsForPromotion(List<PromotionConditionCreateDTO> conditions, Promotion promotion) {
+        // delete existing
+        List<PromotionCondition> existing = getConditionsForPromotion(promotion);
+        if (!existing.isEmpty()) {
+            promotionConditionRepository.deleteAll(existing);
+        }
+
+        // if caller provided a non-null list, save new ones (empty list means clear)
+        if (conditions != null && !conditions.isEmpty()) {
+            saveAllConditionsForPromotion(conditions, promotion);
         }
     }
 

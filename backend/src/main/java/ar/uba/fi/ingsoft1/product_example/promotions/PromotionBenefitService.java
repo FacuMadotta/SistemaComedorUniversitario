@@ -43,6 +43,17 @@ public class PromotionBenefitService {
         promotionBenefitRepository.save(benefit);
     }
 
+    public void replaceBenefitForPromotion(PromotionBenefitCreateDTO benefits, Promotion promotion) {
+        PromotionBenefit existing = promotionBenefitRepository.findByPromotionId(promotion.getId());
+        if (existing != null) {
+            promotionBenefitRepository.delete(existing);
+        }
+
+        if (benefits != null) {
+            saveBenefitForPromotion(benefits, promotion);
+        }
+    }
+
     public Double calculateDiscountForPromotion(Promotion promotion, CartDTO cart) {
         Double totalDiscount = 0.0;
 
