@@ -55,7 +55,4 @@ public class PromotionBenefit {
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "target_product_id")
     private Menu target_product;
-
-    @Column(name = "quantity")
-    private Integer quantity; //Usado en promociones como 3x2 para stackear la promocion ante 6 unidades o mas.
 }

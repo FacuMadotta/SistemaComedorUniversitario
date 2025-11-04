@@ -28,7 +28,7 @@ class PromotionBenefitServiceTest {
     @Test
     void percentageDiscount_isAppliedCorrectly() {
         Promotion promo = Promotion.builder().id(1L).name("P").description("d").start_date(java.time.LocalDate.now()).end_date(java.time.LocalDate.now()).active(true).build();
-        PromotionBenefit b = PromotionBenefit.builder().id(10L).promotion(promo).benefit_type(BenefitType.PERCENTAGE_DISCOUNT).value(10.0).quantity(0).build();
+        PromotionBenefit b = PromotionBenefit.builder().id(10L).promotion(promo).benefit_type(BenefitType.PERCENTAGE_DISCOUNT).value(10.0).build();
         when(benefitRepository.findByPromotionId(1L)).thenReturn(b);
 
         CartDTO cart = CartDTO.builder().totalAmount(200.0).products(List.of()).build();
@@ -40,7 +40,7 @@ class PromotionBenefitServiceTest {
     @Test
     void fixedAmountDiscount_isCappedToCartTotal() {
         Promotion promo = Promotion.builder().id(2L).name("P2").description("d").start_date(java.time.LocalDate.now()).end_date(java.time.LocalDate.now()).active(true).build();
-        PromotionBenefit b = PromotionBenefit.builder().id(11L).promotion(promo).benefit_type(BenefitType.FIXED_AMOUNT_DISCOUNT).value(500.0).quantity(0).build();
+        PromotionBenefit b = PromotionBenefit.builder().id(11L).promotion(promo).benefit_type(BenefitType.FIXED_AMOUNT_DISCOUNT).value(500.0).build();
         when(benefitRepository.findByPromotionId(2L)).thenReturn(b);
 
         CartDTO cart = CartDTO.builder().totalAmount(100.0).products(List.of()).build();
@@ -53,7 +53,7 @@ class PromotionBenefitServiceTest {
     void buyXGetYFree_appliesUnitPricePerMatchingProductLine() {
         Promotion promo = Promotion.builder().id(3L).name("P3").description("d").start_date(java.time.LocalDate.now()).end_date(java.time.LocalDate.now()).active(true).build();
         Menu menu = Menu.builder().id(42L).name("Prod").price(100L).disponibility(true).build();
-        PromotionBenefit b = PromotionBenefit.builder().id(12L).promotion(promo).benefit_type(BenefitType.BUY_X_GET_Y_FREE).target_product(menu).quantity(0).value(1.0).build();
+        PromotionBenefit b = PromotionBenefit.builder().id(12L).promotion(promo).benefit_type(BenefitType.BUY_X_GET_Y_FREE).target_product(menu).value(1.0).build();
         when(benefitRepository.findByPromotionId(3L)).thenReturn(b);
 
         MenuCartDTO line = MenuCartDTO.builder().productId(42L).quantity(3).unitPrice(50.0).build();
@@ -77,7 +77,7 @@ class PromotionBenefitServiceTest {
     @Test
     void CalculateDiscount_DoesNotExceedCartTotal() {
         Promotion promo = Promotion.builder().id(6L).name("P6").description("d").start_date(java.time.LocalDate.now()).end_date(java.time.LocalDate.now()).active(true).build();
-        PromotionBenefit b = PromotionBenefit.builder().id(14L).promotion(promo).benefit_type(BenefitType.FIXED_AMOUNT_DISCOUNT).value(400.0).quantity(0).build();
+        PromotionBenefit b = PromotionBenefit.builder().id(14L).promotion(promo).benefit_type(BenefitType.FIXED_AMOUNT_DISCOUNT).value(400.0).build();
         when(benefitRepository.findByPromotionId(6L)).thenReturn(b);
 
         CartDTO cart = CartDTO.builder().totalAmount(350.0).products(List.of()).build();

@@ -35,7 +35,6 @@ public class PromotionBenefitService {
             benefit_type(benefitType).
             value(benefits.getValue()).
             target_product(targetProduct).
-            quantity(benefits.getQuantity()).
             build();
 
         BenefitEvaluator evaluator = BenefitEvaluatorFactory.getEvaluator(benefitType, productRepository);
