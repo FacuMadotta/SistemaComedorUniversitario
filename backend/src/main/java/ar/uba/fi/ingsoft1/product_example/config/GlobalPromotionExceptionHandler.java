@@ -4,7 +4,9 @@ import ar.uba.fi.ingsoft1.product_example.common.exception.PromotionNotFoundExce
 import ar.uba.fi.ingsoft1.product_example.promotions.InvalidBenefitTypeException;
 import ar.uba.fi.ingsoft1.product_example.promotions.InvalidConditionTypeException;
 import ar.uba.fi.ingsoft1.product_example.promotions.InvalidOperatorException;
+import ar.uba.fi.ingsoft1.product_example.promotions.InvalidPromotionBenefitException;
 import ar.uba.fi.ingsoft1.product_example.promotions.InvalidWeekdayException;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionAlreadyExists;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.InvalidConditionProductIdException;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.InvalidConditionCategoryValueException;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotAmountException;
@@ -32,7 +34,7 @@ public class GlobalPromotionExceptionHandler extends GlobalExceptionHandler {
         return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
-    @ExceptionHandler({NotAmountException.class, NotEvaluatorException.class, NotWeekdayException.class})
+    @ExceptionHandler({NotAmountException.class, NotEvaluatorException.class, NotWeekdayException.class, InvalidPromotionBenefitException.class})
     public ResponseEntity<Map<String, Object>> handleConditionEvaluatorExceptions(RuntimeException ex, WebRequest request) {
         return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
@@ -40,5 +42,10 @@ public class GlobalPromotionExceptionHandler extends GlobalExceptionHandler {
     @ExceptionHandler(PromotionNotFoundException.class)
     public ResponseEntity<Map<String, Object>> handlePromotionNotFoundException(PromotionNotFoundException ex, WebRequest request) {
         return makeResponseEntity(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PromotionAlreadyExists.class)
+    public ResponseEntity<Map<String, Object>> handlePromotionAlreadyExists(PromotionAlreadyExists ex, WebRequest request) {
+        return makeResponseEntity(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 }

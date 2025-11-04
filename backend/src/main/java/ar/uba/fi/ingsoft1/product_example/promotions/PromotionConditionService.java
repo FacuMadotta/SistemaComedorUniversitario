@@ -8,8 +8,6 @@ import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.Operator;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.WeekDay;
 import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
-import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.InvalidConditionProductIdException;
-import jakarta.transaction.Transactional;
 
 @Service
 public class PromotionConditionService {
@@ -25,44 +23,10 @@ public class PromotionConditionService {
     public void saveAllConditionsForPromotion(List<PromotionConditionCreateDTO> conditions, Promotion promotion) {
 
         for (PromotionConditionCreateDTO conditionDTO : conditions) {
-            ConditionTypes conditionType = ConditionTypes.fromValue(conditionDTO.getCondition_type());
-
-            Operator operator;
-            switch (conditionType) {
-                case SPECIFIC_DAY:
-                    operator = Operator.EQUALS;
-                    break;
-                case MINIMUM_QUANTITY:
-                case MINIMUM_AMOUNT:
-                case CATEGORY_COUNT:
-                    operator = Operator.GREATER_OR_EQUAL;
-                    break;
-                default:
-                    operator = Operator.EQUALS;
-            }
-            WeekDay weekDay = null;
-            if (conditionDTO.getWeek_day() != null) {
-                weekDay = WeekDay.fromValue(conditionDTO.getWeek_day());
-            }
-
-            PromotionCondition condition = PromotionCondition.builder()
-                    .promotion(promotion)
-                    .condition_type(conditionType)
-                    .condition_value(conditionDTO.getCondition_value())
-                    .amount(conditionDTO.getAmount())
-                    .operator(operator)
-                    .week_day(weekDay)
-                    .build();
-
-            ConditionEvaluator evaluator = ConditionEvaluatorFactory.getEvaluator(conditionType, menuRepository);
+            PromotionCondition condition = createConditionEntity(conditionDTO, promotion);
+            ConditionEvaluator evaluator = ConditionEvaluatorFactory.getEvaluator(condition.getCondition_type(), menuRepository);
             evaluator.verifyColumns(condition);
 
-            if (conditionType == ConditionTypes.MINIMUM_QUANTITY) {
-                Long productId = Long.parseLong(condition.getCondition_value());
-                if (!menuRepository.existsById(productId)) {
-                    throw new InvalidConditionProductIdException(condition.getCondition_value());
-                }
-            }
             promotionConditionRepository.save(condition);
         }
     }
@@ -72,6 +36,7 @@ public class PromotionConditionService {
         List<PromotionCondition> existing = getConditionsForPromotion(promotion);
         if (!existing.isEmpty()) {
             promotionConditionRepository.deleteAll(existing);
+            promotionConditionRepository.flush();
         }
 
         if (conditions != null && !conditions.isEmpty()) {
@@ -93,5 +58,36 @@ public class PromotionConditionService {
             }
         }
         return true;
+    }
+
+    private PromotionCondition createConditionEntity(PromotionConditionCreateDTO conditionDTO, Promotion promotion) {
+        ConditionTypes conditionType = ConditionTypes.fromValue(conditionDTO.getCondition_type());
+
+        Operator operator;
+        switch (conditionType) {
+            case SPECIFIC_DAY:
+                operator = Operator.EQUALS;
+                break;
+            case MINIMUM_QUANTITY:
+            case MINIMUM_AMOUNT:
+            case CATEGORY_COUNT:
+                operator = Operator.GREATER_OR_EQUAL;
+                break;
+            default:
+                operator = Operator.EQUALS;
+        }
+        WeekDay weekDay = null;
+        if (conditionDTO.getWeek_day() != null) {
+            weekDay = WeekDay.fromValue(conditionDTO.getWeek_day());
+        }
+
+        return PromotionCondition.builder()
+                .promotion(promotion)
+                .condition_type(conditionType)
+                .condition_value(conditionDTO.getCondition_value())
+                .amount(conditionDTO.getAmount())
+                .operator(operator)
+                .week_day(weekDay)
+                .build();
     }
 }

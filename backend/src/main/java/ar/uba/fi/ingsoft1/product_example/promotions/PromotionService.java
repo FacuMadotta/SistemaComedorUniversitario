@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -61,8 +60,14 @@ public class PromotionService {
 	public Promotion updatePromotion(Long id, PromotionUpdateDTO dto) {
 		Promotion promotion = getPromotionById(id);
 
-		if (dto.getName() != null && !dto.getName().isBlank() && promotionRepository.findByName(dto.getName()).isEmpty()) {
-			promotion.setName(dto.getName());
+		if (dto.getName() != null) {
+			if (!dto.getName().equals(promotion.getName())) {
+				if (promotionRepository.findByName(dto.getName()).isEmpty()) {
+					promotion.setName(dto.getName());
+				} else {
+					throw new PromotionAlreadyExists(dto.getName());
+				}
+			}
 		}
 		if (dto.getDescription() != null) promotion.setDescription(dto.getDescription());
 		if (dto.getStart_date() != null) promotion.setStart_date(dto.getStart_date());

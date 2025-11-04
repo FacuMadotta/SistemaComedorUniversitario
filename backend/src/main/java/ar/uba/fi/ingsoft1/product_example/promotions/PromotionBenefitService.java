@@ -3,7 +3,6 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 import ar.uba.fi.ingsoft1.product_example.menu.Menu;
 import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitType;
-import ar.uba.fi.ingsoft1.product_example.promotions.BenefitEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.BenefitEvaluatorFactory;
 
 import org.springframework.stereotype.Service;
@@ -23,35 +22,27 @@ public class PromotionBenefitService {
     
     public void saveBenefitForPromotion(PromotionBenefitCreateDTO benefits, Promotion promotion) {
 
-        BenefitType benefitType = BenefitType.fromValue(benefits.getBenefit_type());
-        Menu targetProduct = null;
-        if (benefits.getTarget_product_id() != null) {
-            targetProduct = productRepository.findById(benefits.getTarget_product_id())
-                        .orElseThrow(() -> new MenuNotFoundException(benefits.getTarget_product_id()));
-        }
+        PromotionBenefit benefit = createBenefitEntity(benefits, promotion);
 
-        PromotionBenefit benefit = PromotionBenefit.builder().
-            promotion(promotion).
-            benefit_type(benefitType).
-            value(benefits.getValue()).
-            target_product(targetProduct).
-            build();
-
-        BenefitEvaluator evaluator = BenefitEvaluatorFactory.getEvaluator(benefitType, productRepository);
+        BenefitEvaluator evaluator = BenefitEvaluatorFactory.getEvaluator(benefit.getBenefit_type(), productRepository);
         evaluator.verifyColumns(benefit);
 
         promotionBenefitRepository.save(benefit);
     }
 
     public void replaceBenefitForPromotion(PromotionBenefitCreateDTO benefits, Promotion promotion) {
-        PromotionBenefit existing = promotionBenefitRepository.findByPromotionId(promotion.getId());
-        if (existing != null) {
-            promotionBenefitRepository.delete(existing);
-        }
 
-        if (benefits != null) {
-            saveBenefitForPromotion(benefits, promotion);
-        }
+        PromotionBenefit existing = promotionBenefitRepository.findByPromotionId(promotion.getId());
+
+        PromotionBenefit new_benefit = createBenefitEntity(benefits, promotion);
+
+        BenefitEvaluator evaluator = BenefitEvaluatorFactory.getEvaluator(new_benefit.getBenefit_type(), productRepository);
+        evaluator.verifyColumns(new_benefit);
+
+        existing.setBenefit_type(new_benefit.getBenefit_type());
+        existing.setValue(new_benefit.getValue());
+        existing.setTarget_product(new_benefit.getTarget_product());
+        promotionBenefitRepository.save(existing);
     }
 
     public Double calculateDiscountForPromotion(Promotion promotion, CartDTO cart) {
@@ -66,6 +57,22 @@ public class PromotionBenefitService {
         totalDiscount = evaluator.calculate(b, cart);
         if (totalDiscount > cartTotal) totalDiscount = cartTotal;
         return totalDiscount;
+    }
+
+    private PromotionBenefit createBenefitEntity(PromotionBenefitCreateDTO benefitDTO, Promotion promotion) {
+        BenefitType benefitType = BenefitType.fromValue(benefitDTO.getBenefit_type());
+        Menu targetProduct = null;
+        if (benefitDTO.getTarget_product_id() != null) {
+            targetProduct = productRepository.findById(benefitDTO.getTarget_product_id())
+                        .orElseThrow(() -> new MenuNotFoundException(benefitDTO.getTarget_product_id()));
+        }
+
+        return PromotionBenefit.builder()
+                .promotion(promotion)
+                .benefit_type(benefitType)
+                .value(benefitDTO.getValue())
+                .target_product(targetProduct)
+                .build();
     }
 
 }
