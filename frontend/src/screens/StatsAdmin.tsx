@@ -184,7 +184,15 @@ const StatsAdmin = () => {
   
   const applyRange = async () => {
     setError(null);
-    if (startDate && endDate && startDate > endDate) {
+    if (!startDate || !endDate) {
+      setValidationError("Ambas fechas (desde y hasta) son obligatorias.");
+      setConsumption([]);
+      setTopProducts([]);
+      setPeriods([]);
+      return;
+    }
+
+    if (startDate > endDate) {
       setValidationError(
         "La fecha de inicio no puede ser posterior a la fecha de fin",
       );
