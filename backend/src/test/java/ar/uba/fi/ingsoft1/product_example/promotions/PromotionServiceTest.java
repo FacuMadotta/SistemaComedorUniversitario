@@ -32,7 +32,6 @@ class PromotionServiceTest {
                 .benefit_type("PERCENTAGE")
                 .value(0.0)
                 .target_product_id(null)
-                .quantity(0)
                 .build();
 
         PromotionCreateDTO dto = new PromotionCreateDTO(
@@ -77,7 +76,6 @@ class PromotionServiceTest {
                 .benefit_type("PERCENTAGE")
                 .value(10.5)
                 .target_product_id(null)
-                .quantity(1)
                 .build();
 
         PromotionCreateDTO dto = new PromotionCreateDTO(

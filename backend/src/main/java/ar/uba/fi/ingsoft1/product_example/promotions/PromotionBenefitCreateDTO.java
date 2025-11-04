@@ -22,7 +22,5 @@ public class PromotionBenefitCreateDTO {
     private Double value;
 
     private Long target_product_id;
-
-    private Integer quantity;
-
+    
 }
