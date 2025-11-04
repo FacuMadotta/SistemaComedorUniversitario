@@ -59,13 +59,20 @@ export default function OrderHistoryReadOnly() {
                 <strong>Pedido #{order.id}</strong> — Total: ${order.price} —{" "}
                 Estado: {order.status}
                  <br />
-                 Realizado: {order.timeOrdered ? new Date(order.timeOrdered).toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }) : "—"}
-                 <br />
-                 Horario estimado de entrega: {order.estimatedReadyTime
-                  ? new Date(order.estimatedReadyTime).toLocaleTimeString([], {
+                 Realizado: {order.timeOrdered ? new Date(order.timeOrdered).toLocaleString([], {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                }) : "—"}
+                <br />
+
+                Horario estimado de entrega: {order.estimatedReadyTime
+                  ? new Date(order.estimatedReadyTime).toLocaleString([], {
+                      day: '2-digit',
+                      month: '2-digit',
+                      year: 'numeric',
                       hour: '2-digit',
                       minute: '2-digit',
                     })

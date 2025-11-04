@@ -8,6 +8,7 @@ import { useUserInfo } from "@/services/AuthUtils";
 type CartItem = { id: number; quantity: number };
 
 export default function CartScreen() {
+  const CURRENT_CENTURY = 2000;
   const queryClient = useQueryClient();
   const { data: menus, isLoading, error } = useMenuList();
   const createOrder = useOrderCreate();
@@ -84,7 +85,19 @@ export default function CartScreen() {
 
     if (cardNumber.length !== 16) return alert("Número de tarjeta inválido");
     if (cvv.length !== 3) return alert("CVV inválido");
-    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) return alert("Fecha de vencimiento inválida");
+    
+    const match = expiry.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+    if (!match) return alert("Fecha de vencimiento inválida");
+    const [_, monthStr, yearStr] = match;
+    const month = parseInt(monthStr, 10);
+    const year = CURRENT_CENTURY + parseInt(yearStr, 10); 
+    const now = new Date();
+    const currentMonth = now.getMonth() + 1;
+    const currentYear = now.getFullYear();
+    if (year < currentYear || (year === currentYear && month < currentMonth)) {
+      return alert("La tarjeta está vencida");
+    }
+
     if (isNaN(Number(dni)) || dni.length !== 8) return alert("DNI inválido");
     if (!/^[a-zA-Z]+$/.test(lastName)) return alert("Apellido inválido");
     if (!/^[a-zA-Z]+$/.test(firstName)) return alert("Nombre inválido");

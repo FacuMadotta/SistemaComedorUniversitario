@@ -408,7 +408,7 @@ export default function SimpleMenuScreen() {
                                                             }}
                                                             onClick={() => addToCart(menu.id)} 
                                                           >
-                                                            Agregar al carrito
+                                                            🛒
                                                           </button>
                                                           </div>
                                                   }
