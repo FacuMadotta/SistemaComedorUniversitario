@@ -3,6 +3,8 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 import ar.uba.fi.ingsoft1.product_example.menu.Menu;
 import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitType;
+import ar.uba.fi.ingsoft1.product_example.promotions.BenefitEvaluator;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.BenefitEvaluatorFactory;
 
 import org.springframework.stereotype.Service;
 
@@ -36,6 +38,9 @@ public class PromotionBenefitService {
             quantity(benefits.getQuantity()).
             build();
 
+        BenefitEvaluator evaluator = BenefitEvaluatorFactory.getEvaluator(benefitType, productRepository);
+        evaluator.verifyColumns(benefit);
+
         promotionBenefitRepository.save(benefit);
     }
 
@@ -47,56 +52,10 @@ public class PromotionBenefitService {
 
         Double cartTotal = cart.getTotalAmount();
 
-        switch (b.getBenefit_type()) {
-            case PERCENTAGE_DISCOUNT -> {
-                totalDiscount = handlePercentageDiscount(b, cart);
-            }
-            case FIXED_AMOUNT_DISCOUNT -> {
-                totalDiscount = handleFixedAmountDiscount(b, cart);
-            }
-            case BUY_X_GET_Y_FREE -> {
-                totalDiscount = handleBuyXGetYFree(b, cart);
-            }
-            case PRODUCT_DISCOUNT -> {
-                totalDiscount = handleProductDiscount(b, cart);
-            }
-        }
+        BenefitEvaluator evaluator = BenefitEvaluatorFactory.getEvaluator(b.getBenefit_type(), productRepository);
+        totalDiscount = evaluator.calculate(b, cart);
         if (totalDiscount > cartTotal) totalDiscount = cartTotal;
         return totalDiscount;
     }
 
-    private Double handleBuyXGetYFree(PromotionBenefit b, CartDTO cart) {
-        Double totalDiscount = 0.0;
-        Long targetId = b.getTarget_product().getId();
-        for (MenuCartDTO prod : cart.getProducts()){
-            if (prod.getProductId().equals(targetId)){
-                totalDiscount = prod.getUnitPrice() * Math.min(prod.getQuantity(), b.getValue());
-                break;
-            }
-        }
-        return totalDiscount;
-    }
-
-    private Double handleFixedAmountDiscount(PromotionBenefit b, CartDTO cart) {
-        return b.getValue();
-    }
-
-    private Double handlePercentageDiscount(PromotionBenefit b, CartDTO cart) {
-        Double cartTotal = cart.getTotalAmount();
-        Double percent = b.getValue();
-        Double discount = cartTotal * percent / 100;
-        return discount;
-    }
-
-    private Double handleProductDiscount(PromotionBenefit b, CartDTO cart) {
-        Double totalDiscount = 0.0;
-        Long targetId = b.getTarget_product().getId();
-        for (MenuCartDTO prod : cart.getProducts()){
-            if (prod.getProductId().equals(targetId)){
-                totalDiscount = prod.getUnitPrice() * b.getValue() / 100;
-                break;
-            }
-        }
-        return totalDiscount;
-    }
 }
