@@ -88,7 +88,7 @@ export default function CartScreen() {
     
     const match = expiry.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
     if (!match) return alert("Fecha de vencimiento inválida");
-    const [_, monthStr, yearStr] = match;
+    const [, monthStr, yearStr] = match;
     const month = parseInt(monthStr, 10);
     const year = CURRENT_CENTURY + parseInt(yearStr, 10); 
     const now = new Date();
