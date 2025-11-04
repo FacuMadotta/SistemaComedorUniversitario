@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.Operator;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.WeekDay;
@@ -21,7 +22,7 @@ class PromotionConditionServiceTest {
     @BeforeEach
     void setUp() {
         conditionRepository = mock(PromotionConditionRepository.class);
-        conditionService = new PromotionConditionService(conditionRepository);
+        conditionService = new PromotionConditionService(conditionRepository, mock(MenuRepository.class));
     }
 
     @Test

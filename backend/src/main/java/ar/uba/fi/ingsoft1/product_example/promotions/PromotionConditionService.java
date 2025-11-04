@@ -7,14 +7,18 @@ import org.springframework.stereotype.Service;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.Operator;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.WeekDay;
+import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.InvalidConditionProductIdException;
 
 @Service
 public class PromotionConditionService {
 
     private final PromotionConditionRepository promotionConditionRepository;
+    private final MenuRepository menuRepository;
 
-    public PromotionConditionService(PromotionConditionRepository promotionConditionRepository) {
+    public PromotionConditionService(PromotionConditionRepository promotionConditionRepository, MenuRepository menuRepository) {
         this.promotionConditionRepository = promotionConditionRepository;
+        this.menuRepository = menuRepository;
     }
 
     public void saveAllConditionsForPromotion(List<PromotionConditionCreateDTO> conditions, Promotion promotion) {
@@ -48,6 +52,16 @@ public class PromotionConditionService {
                     .operator(operator)
                     .week_day(weekDay)
                     .build();
+
+            ConditionEvaluator evaluator = ConditionEvaluatorFactory.getEvaluator(conditionType, menuRepository);
+            evaluator.verifyColumns(condition);
+
+            if (conditionType == ConditionTypes.MINIMUM_QUANTITY) {
+                Long productId = Long.parseLong(condition.getCondition_value());
+                if (!menuRepository.existsById(productId)) {
+                    throw new InvalidConditionProductIdException(condition.getCondition_value());
+                }
+            }
             promotionConditionRepository.save(condition);
         }
     }
@@ -60,7 +74,8 @@ public class PromotionConditionService {
         List<PromotionCondition> conditions = getConditionsForPromotion(promotion);
 
         for (PromotionCondition condition : conditions) {
-            if (!condition.evaluate(cart)) {
+            ConditionEvaluator evaluator = ConditionEvaluatorFactory.getEvaluator(condition.getCondition_type(), menuRepository);
+            if (!evaluator.evaluate(condition, cart)) {
                 return false;
             }
         }

@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions.evaluators;
 import ar.uba.fi.ingsoft1.product_example.promotions.CartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.ConditionEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCondition;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotAmountException;
 
 import java.util.Arrays;
 import java.util.Set;
@@ -35,5 +36,25 @@ public class CategoryCountConditionEvaluator implements ConditionEvaluator {
         }
 
         return condition.getOperator().evaluate(totalInCategory, condition.getAmount());
+    }
+
+    @Override
+    public boolean verifyColumns(PromotionCondition condition) {
+        if (condition.getCondition_value() == null) {
+            throw new InvalidConditionCategoryValueException("Condition value cannot be null for Category Count Condition");
+        }
+        try {
+            Arrays.stream(condition.getCondition_value().split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .map(Long::parseLong)
+                    .collect(Collectors.toSet());
+        } catch (NumberFormatException e) {
+            throw new InvalidConditionCategoryValueException(condition.getCondition_value());
+        }
+        if (condition.getAmount() == null || condition.getAmount() < 0) {
+            throw new NotAmountException("Product amount cannot be null or negative for Category Count Condition");
+        }
+        return true;
     }
 }

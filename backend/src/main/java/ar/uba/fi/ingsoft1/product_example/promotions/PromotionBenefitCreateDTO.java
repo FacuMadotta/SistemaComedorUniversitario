@@ -25,8 +25,4 @@ public class PromotionBenefitCreateDTO {
 
     private Integer quantity;
 
-    public String toString() {
-        return "PromotionBenefitCreateDTO{promotion_id=" + promotion_id + ", benefit_type='" + benefit_type + "', value=" + value +
-               ", target_product_id=" + target_product_id + ", quantity=" + quantity + "}";
-    }
 }

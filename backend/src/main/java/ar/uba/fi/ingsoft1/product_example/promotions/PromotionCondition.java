@@ -60,9 +60,4 @@ public class PromotionCondition {
     @Enumerated(jakarta.persistence.EnumType.STRING)
     private WeekDay week_day;
 
-
-    public boolean evaluate(CartDTO cart) {
-        ConditionEvaluator evaluator = ConditionEvaluatorFactory.getEvaluator(this.condition_type);
-        return evaluator.evaluate(this, cart);
-    }
 }
