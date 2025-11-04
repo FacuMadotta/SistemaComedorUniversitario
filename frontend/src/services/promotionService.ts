@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { BASE_API_URL } from "@/config/app-query-client";
-import { Promotion, PromotionSchema, PromotionCreateRequest } from "@/models/Promotion";
+import { Promotion, PromotionSchema, PromotionCreateRequest, PromotionUpdateRequest } from "@/models/Promotion";
 import { useAccessTokenGetter, useHandleResponse } from "./TokenContext";
 
 export function usePromotionList() {
@@ -167,5 +167,32 @@ export function useActivePromotions() {
 
       return handleResponse(response, (json) => json as Promotion[]);
     },
+  });
+}
+
+export function useEditPromotion() {
+  const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, payload }: { id: number; payload: PromotionUpdateRequest }): Promise<Promotion> => {
+      const bodyPayload: any = { ...payload };
+      if (bodyPayload.active !== undefined) bodyPayload.active = Boolean(bodyPayload.active);
+      if (bodyPayload.benefits && bodyPayload.benefits.value != null) {
+        bodyPayload.benefits = { ...bodyPayload.benefits, value: Number(bodyPayload.benefits.value) };
+      }
+      const response = await fetch(`${BASE_API_URL}/promotions/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getAccessToken()}`,
+        },
+        body: JSON.stringify(bodyPayload),
+      });
+
+      return handleResponse(response, (json) => PromotionSchema.parse(json));
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["promotions"] }),
   });
 }

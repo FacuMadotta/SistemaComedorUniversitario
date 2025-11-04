@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useMenuList } from "@/services/menuService";
-import { usePromotionCreate, usePromotionUpdate, usePromotion } from "@/services/promotionService";
-import { PromotionCreateRequest } from "@/models/Promotion";
+import { usePromotionCreate, useEditPromotion, usePromotion } from "@/services/promotionService";
+import { PromotionCreateRequest, PromotionUpdateRequest } from "@/models/Promotion";
 
 type Props = {
   id?: string | number;
@@ -14,7 +14,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
   const promotionQuery = usePromotion(editingId ?? "");
 
   const create = usePromotionCreate();
-  const update = usePromotionUpdate();
+  const update = useEditPromotion();
 
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -115,7 +115,28 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     const v = validate();
     if (v) return alert(v);
 
-    const payload: PromotionCreateRequest = {
+    const createPayload: PromotionCreateRequest = {
+      name,
+      description,
+      start_date: startDate,
+      end_date: endDate,
+      active,
+      conditions: conditions.length
+        ? conditions.map((c) => ({
+            condition_type: c.condition_type,
+            condition_value: c.condition_value ?? null,
+            amount: c.amount ?? null,
+            week_day: c.week_day ?? null,
+          }))
+        : undefined,
+      benefits: benefit && benefit.benefit_type ? {
+        benefit_type: benefit.benefit_type,
+        value: benefit.value ? Number(benefit.value) : 0,
+        target_product_id: benefit.target_product_id ?? null,
+      } : undefined,
+    };
+
+    const updatePayload: PromotionUpdateRequest = {
       name,
       description,
       start_date: startDate,
@@ -138,11 +159,11 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
 
     try {
       if (editingId) {
-        await update.mutateAsync({ id: editingId, payload });
+        await update.mutateAsync({ id: editingId, payload: updatePayload });
         alert("Promoción actualizada");
       } else {
         if (!window.confirm("Confirmar creación de promoción?")) return;
-        await create.mutateAsync(payload);
+        await create.mutateAsync(createPayload);
         alert("Promoción creada");
       }
       onSaved?.();
