@@ -24,20 +24,23 @@ import java.util.Map;
 @ControllerAdvice
 public class GlobalPromotionExceptionHandler extends GlobalExceptionHandler {
 
-    private static final String InvalidConditionCategoryValueException = null;
-
-    @ExceptionHandler({InvalidConditionTypeException.class, InvalidOperatorException.class, InvalidBenefitTypeException.class, InvalidWeekdayException.class, InvalidConditionCategoryValueException.class})
+    @ExceptionHandler({InvalidConditionTypeException.class,
+                        InvalidOperatorException.class,
+                        InvalidBenefitTypeException.class,
+                        InvalidWeekdayException.class,
+                        NotEvaluatorException.class
+                    })
     public ResponseEntity<Map<String, Object>> handleInvalidPromotionDomainExceptions(RuntimeException ex, WebRequest request) {
         return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
-    @ExceptionHandler(InvalidConditionProductIdException.class)
-    public ResponseEntity<Map<String, Object>> handleInvalidConditionProductIdException(InvalidConditionProductIdException ex, WebRequest request) {
-        return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
-    }
-
-    @ExceptionHandler({NotAmountException.class, NotEvaluatorException.class, NotWeekdayException.class, InvalidPromotionBenefitException.class, InvalidConditionCategoryValueException.class})
-    public ResponseEntity<Map<String, Object>> handleConditionEvaluatorExceptions(RuntimeException ex, WebRequest request) {
+    @ExceptionHandler({NotAmountException.class,
+                        NotWeekdayException.class,
+                        InvalidPromotionBenefitException.class,
+                        InvalidConditionCategoryValueException.class,
+                        InvalidConditionProductIdException.class
+                    })
+    public ResponseEntity<Map<String, Object>> handleConditionEvaluatorExceptions(IllegalArgumentException ex, WebRequest request) {
         return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 

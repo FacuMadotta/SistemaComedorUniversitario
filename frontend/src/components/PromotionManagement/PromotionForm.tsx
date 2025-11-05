@@ -278,7 +278,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
 
           {conditions[0]?.condition_type === "CATEGORY_COUNT" && (
             <>
-              <label>Categoría objetivo (id)</label>
+              <label>Categoría objetivo</label>
               <input
                 value={conditions[0]?.condition_value ?? ""}
                 onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), condition_value: e.target.value }])}
