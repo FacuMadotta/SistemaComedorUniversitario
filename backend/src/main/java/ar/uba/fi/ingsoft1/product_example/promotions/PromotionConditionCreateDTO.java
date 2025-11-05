@@ -20,8 +20,4 @@ public class PromotionConditionCreateDTO {
 
     Integer week_day;
 
-    public String toString() {
-        return "PromotionConditionCreateDTO{promotion_id=" + promotion_id + ", condition_type='" + condition_type + "', condition_value='" + condition_value +
-               "', amount=" + amount + ", week_day=" + week_day + "}";
-    }
 }
