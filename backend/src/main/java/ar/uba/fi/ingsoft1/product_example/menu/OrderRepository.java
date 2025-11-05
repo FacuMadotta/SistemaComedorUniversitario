@@ -28,13 +28,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("to") ZonedDateTime to
     );
 
-    @Query("SELECT new ar.uba.fi.ingsoft1.product_example.menu.PeriodDemandDTO(CAST(o.timeOrdered AS STRING), COUNT(o)) " +
+    @Query("SELECT new ar.uba.fi.ingsoft1.product_example.menu.PeriodDemandDTO(CAST(DATE(o.timeOrdered) AS STRING), COUNT(o)) " +
            "FROM Order o " +
            "WHERE o.status = :status " +
             "AND o.timeOrdered >= COALESCE(:from, o.timeOrdered) " +
             "AND o.timeOrdered <= COALESCE(:to, o.timeOrdered) " +
-           "GROUP BY o.timeOrdered " +
-           "ORDER BY o.timeOrdered ASC")
+           "GROUP BY DATE(o.timeOrdered) " +
+           "ORDER BY DATE(o.timeOrdered) ASC")
     List<PeriodDemandDTO> getDemandByDay(
             @Param("status") OrderStatus status,
             @Param("from") ZonedDateTime from,
@@ -46,8 +46,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             "WHERE o.status = :status " +
             "AND o.timeOrdered >= COALESCE(:from, o.timeOrdered) " +
             "AND o.timeOrdered <= COALESCE(:to, o.timeOrdered) " +
-            "GROUP BY FUNCTION('date_part', 'hour', o.timeOrdered) " +
-            "ORDER BY FUNCTION('date_part', 'hour', o.timeOrdered) ASC")
+            "GROUP BY FUNCTION('date_part','hour', o.timeOrdered) " +
+            "ORDER BY FUNCTION('date_part','hour', o.timeOrdered) ASC")
     List<PeriodDemandDTO> getDemandByHour(
             @Param("status") OrderStatus status,
             @Param("from") ZonedDateTime from,

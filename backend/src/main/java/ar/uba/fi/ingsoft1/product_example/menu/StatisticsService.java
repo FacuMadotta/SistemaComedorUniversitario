@@ -37,13 +37,20 @@ public class StatisticsService {
         }
 
         List<PeriodDemandDTO> byHour = orderRepository.getDemandByHour(OrderStatus.ENTREGADO, from, to);
+        ZoneId utcZone = ZoneId.of("UTC");
+        ZoneId targetZone = ZoneId.of("America/Argentina/Buenos_Aires");
+
+        LocalDate referenceDate = (from != null) ? from.toLocalDate() : ZonedDateTime.now(targetZone).toLocalDate();
 
         return byHour.stream().map(dto -> {
-            int h = Integer.parseInt(dto.getPeriodo()); 
-            String label = String.format("%02d:00-%02d:00", h, (h + 1) % 24);
+            int hUtc = Integer.parseInt(dto.getPeriodo()); 
+            ZonedDateTime utcTime = referenceDate.atTime(hUtc, 0).atZone(utcZone);
+            ZonedDateTime localTime = utcTime.withZoneSameInstant(targetZone);
+
+            int hLocal = localTime.getHour();
+            String label = String.format("%02d:00-%02d:00", hLocal, (hLocal + 1) % 24);
             dto.setPeriodo(label);
             return dto;
         }).collect(Collectors.toList());
     }
 }
-
