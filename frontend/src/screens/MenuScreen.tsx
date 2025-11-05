@@ -428,43 +428,6 @@ export default function SimpleMenuScreen() {
                                                     </ul>
                                                 </div>
                                             )}
-<<<<<<< frontend/src/screens/MenuScreen.tsx
-                                            {isAdmin ? (<></>): 
-                                            <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                                              <label htmlFor={`qty-${menu.id}`} style={{ fontSize: "0.9rem" }}>
-                                                                Cantidad:
-                                                              </label>
-                                                              <input
-                                                                id={`qty-${menu.id}`}
-                                                                type="number"
-                                                                min="1"
-                                                                value={quantities[menu.id] || 1}
-                                                                onChange={(e) => handleQuantityChange(menu.id, Number(e.target.value))}
-                                                                style={{
-                                                                  width: "60px",
-                                                                  padding: "0.3rem",
-                                                                  borderRadius: "4px",
-                                                                  border: "1px solid #ccc",
-                                                                  textAlign: "center",
-                                                                }}
-                                                              />
-                                                          <button
-                                                            style={{
-                                                              backgroundColor: "#007bff",
-                                                              color: "white",
-                                                              border: "none",
-                                                              borderRadius: "4px",
-                                                              padding: "0.5rem 1rem",
-                                                              cursor: "pointer",
-                                                              alignSelf: "flex-start"
-                                                            }}
-                                                            onClick={() => addToCart(menu.id)} 
-                                                          >
-                                                            🛒
-                                                          </button>
-                                                          </div>
-                                                  }
-=======
                                             {isAdmin ? (
                                                 <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem", justifyContent: "center" }}>
                                                     <button
@@ -512,11 +475,10 @@ export default function SimpleMenuScreen() {
                                                         }}
                                                         onClick={() => addToCart(menu.id)}
                                                     >
-                                                        Agregar al carrito
+                                                        🛒
                                                     </button>
                                                 </div>
                                             )}
->>>>>>> frontend/src/screens/MenuScreen.tsx
                                         </div>
                                     ))}
                                 </div>
