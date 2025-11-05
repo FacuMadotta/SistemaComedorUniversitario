@@ -7,6 +7,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -40,6 +41,14 @@ public class Menu {
 
     @Column(nullable = false)
     private boolean disponibility;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer estimatedTime = 15;
+
+    @Column(nullable = true)
+    @Size(min = 1, message = "La categoría no puede estar vacía")
+    private String category;
 
     @OneToMany(mappedBy = "menu", cascade = CascadeType.ALL, fetch = jakarta.persistence.FetchType.LAZY)
     @Builder.Default

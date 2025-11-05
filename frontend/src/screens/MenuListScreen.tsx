@@ -30,6 +30,7 @@ return (
                   <div key={menu.id} className="grid-item" style={{ borderColor: "green" }}>
                     <h3 className="item-title" style={{ color: "green" }}>{menu.name}</h3>
                     <p className="item-description">{menu.description}</p>
+                    {menu.category ? <div style={{ fontSize: '0.85rem', color: '#666', marginTop: 6 }}>Categoría: <strong>{menu.category}</strong></div> : null}
                     <div className="item-info">
                       <span className="item-info-label">Precio:</span>
                       <span className="item-info-value">${menu.price}</span>
@@ -69,6 +70,7 @@ return (
                   <div key={menu.id} className="grid-item" style={{ borderColor: "red", opacity: 0.7 }}>
                     <h3 className="item-title" style={{ color: "red" }}>{menu.name}</h3>
                     <p className="item-description">{menu.description}</p>
+                    {menu.category ? <div style={{ fontSize: '0.85rem', color: '#666', marginTop: 6 }}>Categoría: <strong>{menu.category}</strong></div> : null}
                     <div className="item-info">
                       <span className="item-info-label">Precio:</span>
                       <span className="item-info-value">${menu.price}</span>

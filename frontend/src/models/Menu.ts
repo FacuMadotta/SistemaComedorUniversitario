@@ -2,8 +2,10 @@ export interface Menu {
   id: number;
   name: string;
   description?: string;
+  category?: string;
   price: number;
   disponibility: boolean;
+  estimatedTime: number; 
   stockItems?: Stock[];
 }
 

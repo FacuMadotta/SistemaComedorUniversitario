@@ -6,4 +6,6 @@ export interface Order {
   menus: Record<number, number>; 
   price: number; 
   status: OrderStatus; 
+  estimatedReadyTime?: string;
+  timeOrdered?: string;
 }

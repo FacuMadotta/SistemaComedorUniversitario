@@ -8,12 +8,15 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.time.ZonedDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "orders")
@@ -42,19 +45,20 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
-    private LocalTime timeAprox;
-
-    private LocalTime timeOrdered;
-
     private LocalDate dateOrdered;
 
     private LocalTime timeDelivered;
+
+    private ZonedDateTime timeOrdered;
+    
+    private ZonedDateTime estimatedReadyTime;
+
 
     @PrePersist
     public void prePersist() {
         ZoneId appZone = ZoneId.of("America/Argentina/Buenos_Aires");
         ZonedDateTime nowInAppZone = ZonedDateTime.now(appZone);
-        this.timeOrdered = nowInAppZone.toLocalTime();
         this.dateOrdered = nowInAppZone.toLocalDate();
+        this.timeOrdered = ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
     }
 }
