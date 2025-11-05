@@ -30,6 +30,14 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     week_day?: number | null;
   }[]>([]);
 
+  // temp editor for adding new conditions to the list
+  const [tempCondition, setTempCondition] = useState<{
+    condition_type: string;
+    condition_value?: string;
+    amount?: number | null;
+    week_day?: number | null;
+  }>({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
+
   const [benefit, setBenefit] = useState<{
     benefit_type: string;
     value: string;
@@ -63,6 +71,23 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
       }
     }
   }, [editingId, promotionQuery.data]);
+
+  const showCondition = (c: { condition_type: string; condition_value?: string; amount?: number | null; week_day?: number | null; }) => {
+    if (!c || !c.condition_type) return '';
+    const type = c.condition_type;
+    if (type === 'MINIMUM_QUANTITY') {
+      const menu = menus?.find((m) => String(m.id) === String(c.condition_value));
+      if (menu) return `Cantidad mínima: ${c.amount ?? ''} × ${menu.name}`;
+      return `Cantidad mínima: ${c.amount ?? ''}`;
+    }
+    if (type === 'MINIMUM_AMOUNT') return `Monto mínimo: ${c.amount ?? ''}`;
+    if (type === 'SPECIFIC_DAY') {
+      const days = [null, 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+      return `Día específico: ${days[c.week_day ?? 0] ?? c.week_day}`;
+    }
+    if (type === 'CATEGORY_COUNT') return `Cantidad en categoría "${c.condition_value ?? ''}": ${c.amount ?? ''}`;
+    return type;
+  };
 
   useEffect(() => {
     if (type === "2x1") {
@@ -218,11 +243,8 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
           <h4 style={{ marginBottom: 8, color: '#333' }}>Condición</h4>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
             <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }}
-              value={conditions[0]?.condition_type ?? ""}
-              onChange={(e) => {
-                const newType = e.target.value;
-                setConditions([{ ...(conditions[0] ?? {}), condition_type: newType }]);
-              }}
+              value={tempCondition.condition_type ?? ""}
+              onChange={(e) => setTempCondition({ ...tempCondition, condition_type: e.target.value })}
             >
               <option value="">-- ninguno --</option>
               <option value="MINIMUM_QUANTITY">Cantidad mínima producto</option>
@@ -231,9 +253,9 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
               <option value="CATEGORY_COUNT">Cantidad por categoría</option>
             </select>
 
-            {conditions[0]?.condition_type === "MINIMUM_QUANTITY" && (
+            {tempCondition.condition_type === "MINIMUM_QUANTITY" && (
               <>
-                <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={conditions[0]?.condition_value ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), condition_value: e.target.value }])}>
+                <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={tempCondition.condition_value ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, condition_value: e.target.value })}>
                   <option value="">-- ninguno --</option>
                   {menus?.map((m) => (
                     <option key={m.id} value={String(m.id)}>
@@ -241,16 +263,16 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     </option>
                   ))}
                 </select>
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={conditions[0]?.amount ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), amount: e.target.value ? Number(e.target.value) : null }])} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, amount: e.target.value ? Number(e.target.value) : null })} />
               </>
             )}
 
-            {conditions[0]?.condition_type === "MINIMUM_AMOUNT" && (
-              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" step="0.01" placeholder="Monto mínimo" value={conditions[0]?.amount ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), amount: e.target.value ? Number(e.target.value) : null }])} />
+            {tempCondition.condition_type === "MINIMUM_AMOUNT" && (
+              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" step="0.01" placeholder="Monto mínimo" value={tempCondition.amount ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, amount: e.target.value ? Number(e.target.value) : null })} />
             )}
 
-            {conditions[0]?.condition_type === "SPECIFIC_DAY" && (
-              <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={conditions[0]?.week_day ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), week_day: e.target.value ? Number(e.target.value) : null }])}>
+            {tempCondition.condition_type === "SPECIFIC_DAY" && (
+              <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={tempCondition.week_day ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, week_day: e.target.value ? Number(e.target.value) : null })}>
                 <option value="">-- ninguno --</option>
                 <option value={1}>Lunes</option>
                 <option value={2}>Martes</option>
@@ -262,13 +284,39 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
               </select>
             )}
 
-            {conditions[0]?.condition_type === "CATEGORY_COUNT" && (
+            {tempCondition.condition_type === "CATEGORY_COUNT" && (
               <>
-                <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} placeholder="Categoría objetivo" value={conditions[0]?.condition_value ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), condition_value: e.target.value }])} />
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={conditions[0]?.amount ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), amount: e.target.value ? Number(e.target.value) : null }])} />
+                <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} placeholder="Categoría objetivo" value={tempCondition.condition_value ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, condition_value: e.target.value })} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, amount: e.target.value ? Number(e.target.value) : null })} />
               </>
             )}
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <button type="button" className="secondary-button" onClick={() => {
+                if (!tempCondition.condition_type) return alert('Seleccione un tipo de condición antes de agregar');
+                setConditions([...conditions, tempCondition]);
+                setTempCondition({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
+              }}>Agregar condición</button>
+            </div>
           </div>
+
+          {conditions.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <h5 style={{ marginBottom: 8 }}>Condiciones añadidas</h5>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                {conditions.map((c, idx) => (
+                  <li key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0' }}>
+                    <div style={{ color: '#333' }}>
+                      <span>{showCondition(c)}</span>
+                    </div>
+                    <div>
+                      <button type="button" className="danger-button" onClick={() => setConditions(conditions.filter((_, i) => i !== idx))}>Eliminar</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div style={{ marginTop: 12 }}>
