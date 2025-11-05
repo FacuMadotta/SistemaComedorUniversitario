@@ -65,6 +65,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/products").hasRole("ADMIN")
                         .requestMatchers("/brands/**").authenticated()
                         .requestMatchers("/products/**").authenticated()
+                        .requestMatchers("/stats/**").hasRole("ADMIN")
                         .requestMatchers("/promotions/apply").authenticated()
                         .requestMatchers("/promotions/active").authenticated()
                         .requestMatchers("/promotions/**").hasRole("ADMIN")

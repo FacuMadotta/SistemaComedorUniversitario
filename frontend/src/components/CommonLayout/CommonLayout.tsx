@@ -52,6 +52,9 @@ const LoggedInLinks = () => {
       {isAdmin ? <li>
         <Link href="/ingredients">Ingredientes</Link>
       </li> : <></>}
+      {isAdmin ? <li>
+        <Link href="/stats">Estadísticas</Link>
+      </li> : <></>}
       {isAdmin ? <></> : <li>
         <Link href="/myorders">Historial</Link>
       </li> }

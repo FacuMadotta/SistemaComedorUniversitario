@@ -48,7 +48,8 @@ export function useToken() {
 export function useAccessTokenGetter() {
   const [tokenState] = useToken();
 
-  return async function getAccessToken() {
+  // memoize returned function so its identity is stable across renders
+  return React.useCallback(async function getAccessToken() {
     switch (tokenState.state) {
       case "LOGGED_OUT":
         throw new Error("Auth needed for service");
@@ -57,16 +58,17 @@ export function useAccessTokenGetter() {
       case "LOGGED_IN":
         return tokenState.tokens.accessToken;
       default:
-        // Make the compiler check this is unreachable
-        return tokenState satisfies never;
+        // should be unreachable
+        throw new Error("Unexpected token state");
     }
-  };
+  }, [tokenState]);
 }
 
 export function useHandleResponse() {
   const { mutate } = useRefresh();
 
-  return async function handleResponse<T>(response: Response, parse: (json: unknown) => T) {
+  // memoize so callers can safely include this function in effect deps
+  return React.useCallback(async function handleResponse<T>(response: Response, parse: (json: unknown) => T) {
     if (response.status === 401) {
       mutate();
       throw new Error("Attempting token refresh");
@@ -78,7 +80,7 @@ export function useHandleResponse() {
     } else {
       throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
     }
-  };
+  }, [mutate]);
 }
 
 const getInitialTokenState = (): TokenContextData => {
