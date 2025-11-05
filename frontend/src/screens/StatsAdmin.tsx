@@ -397,7 +397,7 @@ const StatsAdmin = () => {
                       try {
                         const s = String(label);
                         return `${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`;
-                      } catch (e) {
+                      } catch {
                         return String(label);
                       }
                     }}
@@ -423,7 +423,6 @@ const StatsAdmin = () => {
           )}
         </section>
 
-        {/* --- GRÁFICO 4: Demanda por hora (Corregido) --- */}
         <section style={{ marginTop: 20 }}>
           <h3>Períodos de mayor demanda (por hora)</h3>
           {!periods ? (
