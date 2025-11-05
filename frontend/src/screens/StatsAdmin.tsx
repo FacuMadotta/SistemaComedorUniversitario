@@ -115,6 +115,11 @@ const StatsAdmin = () => {
 
   const getAccessToken = useAccessTokenGetter();
   const handleResponse = useHandleResponse();
+  
+  const hasNonZeroPedidos = (arr?: PeriodDemand[] | null) => {
+    if (!arr || arr.length === 0) return false;
+    return arr.some((p) => (p.pedidos ?? 0) > 0);
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -382,7 +387,7 @@ const StatsAdmin = () => {
           <h3>Ventas por día</h3>
           {!dailyDemand ? (
             <div>Cargando...</div>
-          ) : dailyDemand.length === 0 ? (
+          ) : !hasNonZeroPedidos(dailyDemand) ? (
             <div>No hay datos</div>
           ) : (
             <div style={{ width: "100%", height: 420 }}>
@@ -428,7 +433,7 @@ const StatsAdmin = () => {
           <h3>Períodos de mayor demanda (por hora)</h3>
           {!periods ? (
             <div>Cargando...</div>
-          ) : periods.length === 0 ? (
+          ) : !hasNonZeroPedidos(periods) ? (
             <div>No hay datos</div>
           ) : (
             <div style={{ width: "100%", height: 480 }}>
