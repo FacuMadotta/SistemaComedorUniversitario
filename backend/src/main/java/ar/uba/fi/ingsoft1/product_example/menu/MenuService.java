@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.product_example.menu;
 import org.springframework.stereotype.Service;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.MenuNotFoundException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.MenuWithSameNameException;
 
 import java.util.List;
 
@@ -62,6 +63,10 @@ public class MenuService {
     }
 
     public Menu createMenu(Menu menu) {
+        if (menuRepository.existsByName(menu.getName())) {
+            throw new MenuWithSameNameException(menu.getName());
+        }
+        
         Menu savedMenu = menuRepository.save(menu);
         return savedMenu;
     }
@@ -70,6 +75,7 @@ public class MenuService {
         Menu existing = getMenuById(id);
         existing.setName(updatedMenu.getName());
         existing.setDescription(updatedMenu.getDescription());
+        existing.setCategory(updatedMenu.getCategory());
         existing.setPrice(updatedMenu.getPrice());
         existing.setDisponibility(updatedMenu.isDisponibility());
         

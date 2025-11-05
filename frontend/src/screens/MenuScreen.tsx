@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useMenuList, useMenuCreate, useIngredientList, useMenuCreateWithIngredients } from "@/services/menuService";
+import { useMenuList, useMenuCreate, useIngredientList, useMenuCreateWithIngredients, useMenuDelete } from "@/services/menuService";
+import { useActivePromotions, usePromotionInvolvedProductIds } from "@/services/promotionService";
 import { useIsAdmin } from "@/services/AuthUtils";
 import { Menu, Stock } from "@/models/Menu";
 import "../styles/CenteredForm.css";
@@ -20,6 +21,7 @@ export default function SimpleMenuScreen() {
     const [formData, setFormData] = useState({
         name: "",
         description: "",
+        category: "",
         price: "",
         disponibility: true,
     });
@@ -34,6 +36,10 @@ export default function SimpleMenuScreen() {
     const ingredientQuery = useIngredientList(isAdmin);
     const createMutation = useMenuCreate();
     const createWithIngredients = useMenuCreateWithIngredients();
+    const deleteMutation = useMenuDelete();
+    const { data: activePromotions, isLoading: loadingPromotions, error: errorPromotions } = useActivePromotions();
+    const { data: involvedProductIds } = usePromotionInvolvedProductIds();
+    const involvedSet = new Set<number>(involvedProductIds ?? []);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value, type} = e.target;
@@ -55,6 +61,7 @@ export default function SimpleMenuScreen() {
         const menuData = {
             name: formData.name,
             description: formData.description,
+            category: formData.category || undefined,
             price: Math.floor(Number(formData.price)),
             disponibility: formData.disponibility,
         };
@@ -75,7 +82,7 @@ export default function SimpleMenuScreen() {
                 onSuccess: (res: MenuCreatedResponse) => {
                     console.log("Respuesta exitosa:", res);
                     queryClient.invalidateQueries({queryKey: ["menus"]});
-                    setFormData({name: "", description: "", price: "", disponibility: true});
+                    setFormData({name: "", description: "", category: "", price: "", disponibility: true});
                     setIngredientRows([]);
                     setCreatedResult(res);
                     alert("Menú creado correctamente con ingredientes ✅");
@@ -93,7 +100,7 @@ export default function SimpleMenuScreen() {
                 onSuccess: (res: Menu) => {
                     console.log("Menú sin ingredientes creado exitosamente");
                     queryClient.invalidateQueries({queryKey: ["menus"]});
-                    setFormData({name: "", description: "", price: "", disponibility: true});
+                    setFormData({name: "", description: "", category: "", price: "", disponibility: true});
                     setCreatedResult({menu: res, ingredients: []});
                     alert("Menú creado correctamente ✅");
                 },
@@ -198,6 +205,18 @@ export default function SimpleMenuScreen() {
                                 value={formData.description}
                                 onChange={handleChange}
                                 className="form-textarea"
+                            />
+                        </div>
+
+                        <div className="form-group">
+                            <label className="form-label">Categoría:</label>
+                            <input
+                                type="text"
+                                name="category"
+                                value={formData.category}
+                                onChange={handleChange}
+                                placeholder="(e.g. Ensaladas, Pastas)"
+                                className="form-input"
                             />
                         </div>
 
@@ -308,6 +327,35 @@ export default function SimpleMenuScreen() {
             )}
 
             {/* Lista de menús */}
+            {/* Sección de promociones activas (lista horizontal que wrappea cuando llena el ancho) */}
+            <div style={{ width: "100%", margin: "1rem 0" }}>
+                <div style={{ padding: "1rem", backgroundColor: "#f0f8ff", border: "1px solid #cfe8ff", borderRadius: 8 }}>
+                    <h2 style={{ color: "#0d6efd", margin: 0, paddingBottom: "0.5rem", borderBottom: "2px solid #0d6efd", textAlign: "center" }}>Promociones activas</h2>
+
+                    {loadingPromotions ? (
+                        <div style={{ textAlign: "center", padding: "1rem 0" }}>Cargando promociones...</div>
+                    ) : errorPromotions ? (
+                        <div style={{ textAlign: "center", color: "red", padding: "1rem 0" }}>Error al cargar promociones activas.</div>
+                    ) : activePromotions && activePromotions.length > 0 ? (
+                        <div className="items-grid items-grid-horizontal" style={{ marginTop: 12 }}>
+                            {activePromotions.map((p) => (
+                                <div key={p.id} className="grid-item" style={{ borderColor: "#0d6efd" }}>
+                                    <h3 className="item-title" style={{ color: "#0d6efd" }}>{p.name}</h3>
+                                    <p className="item-description">{p.description}</p>
+                                    <div style={{ fontSize: "0.85rem", color: "#555" }}>
+                                        {p.type ? <span style={{ marginRight: 8 }}>Tipo: {p.type}</span> : null}
+                                        <span>Desde: {new Date(p.start_date).toLocaleDateString()}</span>
+                                        <span style={{ marginLeft: 8 }}>Hasta: {new Date(p.end_date).toLocaleDateString()}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div style={{ textAlign: "center", color: "#555", padding: "1rem 0" }}>No hay promociones activas.</div>
+                    )}
+                </div>
+            </div>
+
             <div style={{width: "100%", margin: "2rem 0"}}>
                 {menus && menus.length > 0 ? (
                     <>
@@ -332,11 +380,14 @@ export default function SimpleMenuScreen() {
                             </h2>
                             {menus.filter(menu => menu.disponibility).length > 0 ? (
                                 <div className="items-grid">
-                                    {menus.filter(menu => menu.disponibility).map((menu) => (
-                                        <div key={menu.id} className="grid-item"
-                                             style={{borderColor: "#28a745", borderWidth: "2px"}}>
-                                            <h3 className="item-title" style={{color: "#28a745"}}>{menu.name}</h3>
+                                {menus.filter(menu => menu.disponibility).map((menu) => (
+                                    <div key={menu.id} className="grid-item"
+                                                style={{borderColor: "#28a745", borderWidth: "2px"}}>
+                                            <h3 className="item-title" style={{color: "#28a745"}}>
+                                                {menu.name} {involvedSet.has(menu.id) && <span className="availability-badge promo-badge">Promo</span>}
+                                            </h3>
                                             <p className="item-description">{menu.description}</p>
+                                            {menu.category ? <div style={{ fontSize: '0.85rem', color: '#666', marginTop: 6 }}>Categoría: <strong>{menu.category}</strong></div> : null}
                                             <div className="item-info">
                                                 <span className="item-info-label">Precio:</span>
                                                 <span className="item-info-value">${menu.price}</span>
@@ -360,41 +411,57 @@ export default function SimpleMenuScreen() {
                                                     </ul>
                                                 </div>
                                             )}
-                                            {isAdmin ? (<></>): 
-                                            <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                                                              <label htmlFor={`qty-${menu.id}`} style={{ fontSize: "0.9rem" }}>
-                                                                Cantidad:
-                                                              </label>
-                                                              <input
-                                                                id={`qty-${menu.id}`}
-                                                                type="number"
-                                                                min="1"
-                                                                value={quantities[menu.id] || 1}
-                                                                onChange={(e) => handleQuantityChange(menu.id, Number(e.target.value))}
-                                                                style={{
-                                                                  width: "60px",
-                                                                  padding: "0.3rem",
-                                                                  borderRadius: "4px",
-                                                                  border: "1px solid #ccc",
-                                                                  textAlign: "center",
-                                                                }}
-                                                              />
-                                                          <button
-                                                            style={{
-                                                              backgroundColor: "#007bff",
-                                                              color: "white",
-                                                              border: "none",
-                                                              borderRadius: "4px",
-                                                              padding: "0.5rem 1rem",
-                                                              cursor: "pointer",
-                                                              alignSelf: "flex-start"
-                                                            }}
-                                                            onClick={() => addToCart(menu.id)} 
-                                                          >
-                                                            Agregar al carrito
-                                                          </button>
-                                                          </div>
-                                                  }
+                                            {isAdmin ? (
+                                                <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem", justifyContent: "center" }}>
+                                                    <button
+                                                        type="button"
+                                                        className="danger-button"
+                                                        onClick={async () => {
+                                                            if (!window.confirm(`¿Seguro que querés eliminar el menú "${menu.name}"? Esta acción no se puede deshacer.`)) return;
+                                                            try {
+                                                                await deleteMutation.mutateAsync(menu.id);
+                                                                alert("Menú eliminado");
+                                                            } catch (err) {
+                                                                alert("Error eliminando el menú: " + (err instanceof Error ? err.message : String(err)));
+                                                            }
+                                                        }}
+                                                    >Eliminar</button>
+                                                </div>
+                                            ) : (
+                                                <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                                    <label htmlFor={`qty-${menu.id}`} style={{ fontSize: "0.9rem" }}>
+                                                        Cantidad:
+                                                    </label>
+                                                    <input
+                                                        id={`qty-${menu.id}`}
+                                                        type="number"
+                                                        min="1"
+                                                        value={quantities[menu.id] || 1}
+                                                        onChange={(e) => handleQuantityChange(menu.id, Number(e.target.value))}
+                                                        style={{
+                                                            width: "60px",
+                                                            padding: "0.3rem",
+                                                            borderRadius: "4px",
+                                                            border: "1px solid #ccc",
+                                                            textAlign: "center",
+                                                        }}
+                                                    />
+                                                    <button
+                                                        style={{
+                                                            backgroundColor: "#007bff",
+                                                            color: "white",
+                                                            border: "none",
+                                                            borderRadius: "4px",
+                                                            padding: "0.5rem 1rem",
+                                                            cursor: "pointer",
+                                                            alignSelf: "flex-start"
+                                                        }}
+                                                        onClick={() => addToCart(menu.id)}
+                                                    >
+                                                        Agregar al carrito
+                                                    </button>
+                                                </div>
+                                            )}
                                         </div>
                                     ))}
                                 </div>
@@ -428,13 +495,16 @@ export default function SimpleMenuScreen() {
                             }}>
                                 ❌ Menús No Disponibles ({menus.filter(menu => !menu.disponibility).length})
                             </h2>
-                            {menus.filter(menu => !menu.disponibility).length > 0 ? (
+                                    {menus.filter(menu => !menu.disponibility).length > 0 ? (
                                 <div className="items-grid">
                                     {menus.filter(menu => !menu.disponibility).map((menu) => (
                                         <div key={menu.id} className="grid-item"
                                              style={{borderColor: "#dc3545", borderWidth: "2px", opacity: 0.8}}>
-                                            <h3 className="item-title" style={{color: "#dc3545"}}>{menu.name}</h3>
+                                            <h3 className="item-title" style={{color: "#dc3545"}}>
+                                              {menu.name} {involvedSet.has(menu.id) && <span className="availability-badge promo-badge">Promo</span>}
+                                            </h3>
                                             <p className="item-description">{menu.description}</p>
+                                            {menu.category ? <div style={{ fontSize: '0.85rem', color: '#666', marginTop: 6 }}>Categoría: <strong>{menu.category}</strong></div> : null}
                                             <div className="item-info">
                                                 <span className="item-info-label">Precio:</span>
                                                 <span className="item-info-value">${menu.price}</span>

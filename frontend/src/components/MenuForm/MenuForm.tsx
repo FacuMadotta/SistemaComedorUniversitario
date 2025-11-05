@@ -15,6 +15,7 @@ export default function MenuForm() {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
+    category: "",
     price: "",
     disponibility: true,
   });
@@ -56,6 +57,7 @@ export default function MenuForm() {
       menu: {
         name: formData.name,
         description: formData.description,
+        category: formData.category || undefined,
         price: Number(formData.price),
         disponibility: formData.disponibility,
       },
@@ -67,7 +69,7 @@ export default function MenuForm() {
       createWithIngredients.mutate(payload, {
         onSuccess: (res: MenuCreatedResponse) => {
           queryClient.invalidateQueries({ queryKey: ["menus"] });
-          setFormData({ name: "", description: "", price: "", disponibility: true });
+          setFormData({ name: "", description: "", category: "", price: "", disponibility: true });
           setIngredientRows([]);
           setCreatedResult(res);
           alert("Menú creado correctamente ✅");
@@ -82,7 +84,7 @@ export default function MenuForm() {
       mutation.mutate(payload.menu, {
         onSuccess: (res: Menu) => {
           queryClient.invalidateQueries({ queryKey: ["menus"] });
-          setFormData({ name: "", description: "", price: "", disponibility: true });
+          setFormData({ name: "", description: "", category: "", price: "", disponibility: true });
           setIngredientRows([]);
           // Convertir Menu a MenuCreatedResponse para consistencia
           setCreatedResult({ menu: res, ingredients: [] });
@@ -128,6 +130,17 @@ export default function MenuForm() {
           value={formData.name}
           onChange={handleChange}
           required
+        />
+      </div>
+
+      <div>
+        <label>Categoría (opcional): </label>
+        <input
+          type="text"
+          name="category"
+          value={formData.category}
+          onChange={handleChange}
+          placeholder="(ej. Ensaladas, Pastas, Bebidas)"
         />
       </div>
 

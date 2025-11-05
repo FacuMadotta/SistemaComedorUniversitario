@@ -68,6 +68,12 @@ export default function SimpleIngredientScreen() {
   };
 
   const handleUpdateSubmit = (id: number) => {
+    const quantity = Number(editFormData.quantity);
+    if (isNaN(quantity) || quantity < 0) {
+      alert("Por favor, ingresa una cantidad válida.");
+      return;
+    }
+
     const updatedIngredient = {
       name: editFormData.name,
       quantity: Number(editFormData.quantity),

@@ -71,6 +71,9 @@ export function useHandleResponse() {
       mutate();
       throw new Error("Attempting token refresh");
     } else if (response.ok) {
+      if (response.status === 204) {
+        return parse(undefined);
+      }
       return parse(await response.json());
     } else {
       throw new Error(`Failed with status ${response.status}: ${await response.text()}`);

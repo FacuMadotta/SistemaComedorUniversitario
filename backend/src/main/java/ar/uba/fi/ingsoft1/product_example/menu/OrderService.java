@@ -1,15 +1,17 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
-import ar.uba.fi.ingsoft1.product_example.common.exception.ClientNotFound;
 import ar.uba.fi.ingsoft1.product_example.common.exception.OrderNotFound;
 import ar.uba.fi.ingsoft1.product_example.common.exception.MenuNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.OutOfStockException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-import ar.uba.fi.ingsoft1.product_example.menu.Stock;
+import ar.uba.fi.ingsoft1.product_example.promotions.CartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.MenuCartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.ApplyPromotionResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
+
 import java.util.List;
 import java.util.Map;
 import java.time.LocalTime;
@@ -22,22 +24,18 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final MenuRepository menuRepository;
     private final IngredientRepository ingredientRepository;
+    private final PromotionService promotionService;
 
     public Order createOrder(Long clientId, Map<Long, Integer> menuQuantities) {
 
-        long totalPrice = 0;
-        for (Map.Entry<Long, Integer> entry : menuQuantities.entrySet()) {
-            Menu menu = menuRepository.findById(entry.getKey())
-                    .orElseThrow(() -> new MenuNotFoundException(entry.getKey()));
-            totalPrice += menu.getPrice() * entry.getValue();
-        }
+        Long finalPrice = calculateFinalPrice(menuQuantities);
 
         Order order = Order.builder()
-                .clientId(clientId)
-                .menuQuantities(menuQuantities)
-                .price(totalPrice)
-                .status(OrderStatus.ORDEN_TOMADA)
-                .build();
+            .clientId(clientId)
+            .menuQuantities(menuQuantities)
+            .price(finalPrice)
+            .status(OrderStatus.ORDEN_TOMADA)
+            .build();
 
         return orderRepository.save(order);
     }
@@ -114,5 +112,33 @@ public class OrderService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede borrar un pedido en preparación o listo para retirar");
         }
         orderRepository.deleteById(id);
+    }
+
+    private Long calculateFinalPrice(Map<Long, Integer> menuQuantities) {
+        long totalPrice = 0;
+        java.util.List<MenuCartDTO> products = new java.util.ArrayList<>();
+            for (Map.Entry<Long, Integer> entry : menuQuantities.entrySet()) {
+                Menu menu = menuRepository.findById(entry.getKey())
+                        .orElseThrow(() -> new MenuNotFoundException(entry.getKey()));
+                totalPrice += menu.getPrice() * entry.getValue();
+            products.add(MenuCartDTO.builder()
+                .productId(menu.getId())
+                .quantity(entry.getValue())
+                .unitPrice(menu.getPrice().doubleValue())
+                .build());
+            }
+
+        CartDTO cart = CartDTO.builder()
+            .totalAmount((double) totalPrice)
+            .products(products)
+            .build();
+
+        ApplyPromotionResponseDTO applyResponse = promotionService.applyPromotion(cart);
+        Double discount = applyResponse != null && applyResponse.getDiscountAmount() != null ? applyResponse.getDiscountAmount() : 0.0;
+
+        double finalPriceDouble = (double) totalPrice - discount;
+        if (finalPriceDouble < 0) finalPriceDouble = 0;
+        long finalPrice = Math.round(finalPriceDouble);
+        return finalPrice;
     }
 }
