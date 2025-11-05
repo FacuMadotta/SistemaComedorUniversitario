@@ -134,6 +134,13 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
       if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción 2x1";
       if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese la cantidad de unidades gratis mayor a 0";
     }
+    if (conditions) {
+      if (conditions.some(c => (c.condition_type === "MINIMUM_QUANTITY" || c.condition_type === "CATEGORY_COUNT" || c.condition_type === "MINIMUM_AMOUNT") && (c.amount === null || c.amount === undefined))) return "Ingrese una cantidad en las condiciones que lo requieran";
+      if (conditions.some(c => c.amount !== null && c.amount !== undefined && c.amount <= 0)) return "Ingrese una cantidad mayor a 0 en las condiciones que lo requieran";
+      if (conditions.some(c => c.condition_type === "MINIMUM_QUANTITY" && !c.condition_value)) return "Seleccione un producto en las condiciones de cantidad mínima de producto";
+      if (conditions.some(c => c.condition_type === "CATEGORY_COUNT" && !c.condition_value)) return "Ingrese una categoría en las condiciones de cantidad por categoría";
+      if (conditions.some(c => c.condition_type === "SPECIFIC_DAY" && (c.week_day === null || c.week_day === undefined))) return "Seleccione un día específico en las condiciones que lo requieran";
+    }
     return null;
   };
 
