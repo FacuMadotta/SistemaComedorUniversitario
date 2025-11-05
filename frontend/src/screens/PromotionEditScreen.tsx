@@ -11,7 +11,6 @@ export const PromotionEditScreen = ({ id }: Props) => {
 
   return (
     <CommonLayout>
-      <h2>{id ? "Editar promoción" : "Crear promoción"}</h2>
   <PromotionForm id={id} onSaved={() => setLocation('/promotions')} />
     </CommonLayout>
   );

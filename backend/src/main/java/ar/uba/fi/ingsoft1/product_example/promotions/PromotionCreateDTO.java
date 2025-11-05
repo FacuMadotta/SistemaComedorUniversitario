@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -21,9 +22,11 @@ import lombok.Setter;
 public class PromotionCreateDTO {
 
     @NotBlank(message = "El nombre de la promoción no puede estar vacío")
+    @Size(max = 50, message = "El nombre de la promoción no puede exceder los 50 caracteres")
     private String name;
 
     @NotBlank(message = "La descripción de la promoción no puede estar vacía")
+    @Size(max = 100, message = "La descripción de la promoción no puede exceder los 100 caracteres")
     private String description;
 
     @NotNull(message = "La fecha de inicio de la promoción no puede estar vacía")

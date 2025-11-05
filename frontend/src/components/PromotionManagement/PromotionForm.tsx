@@ -97,8 +97,10 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
 
   const validate = (): string | null => {
     if (!name) return "Nombre requerido";
+    if (name.trim().length > 50) return "El nombre no puede superar los 50 caracteres";
     if (!startDate || !endDate) return "Fechas requeridas";
     if (new Date(startDate) > new Date(endDate)) return "Fecha inicio mayor a fin";
+    if ((description ?? "").trim().length > 100) return "La descripción no puede superar los 100 caracteres";
     if (type === "porcentaje_producto") {
       if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción por porcentaje";
       if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese un porcentaje mayor a 0";
@@ -173,97 +175,82 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 800 }}>
-      <div>
-        <label>Nombre</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
+    <div className="form-container" style={{ maxWidth: 900, margin: '0 auto', alignContent: 'center' }}>
+      <h2 className="form-title" style={{ textAlign: 'center', margin: '0 auto'}}>{editingId ? "Editar promoción" : "Crear promoción"}</h2>
+      <form onSubmit={handleSubmit} className="centered-form">
+        <div className="form-group">
+          <label className="form-label">Nombre</label>
+          <input className="form-input" maxLength={50} value={name} onChange={(e) => setName(e.target.value)} />
+        </div>
 
-      <div>
-        <label>Descripción</label>
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
-      </div>
+        <div className="form-group">
+          <label className="form-label">Descripción</label>
+          <textarea className="form-textarea" maxLength={100} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
 
-      <div>
-        <label>Tipo</label>
-        <select value={type} onChange={(e) => setType(e.target.value as any)}>
-          <option value="2x1">Producto gratis</option>
-          <option value="porcentaje">Monto total (fijo / porcentaje)</option>
-          <option value="porcentaje_producto">Porcentaje por producto</option>
-        </select>
-      </div>
-
-      <div>
-        <label>Fecha inicio</label>
-        <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-      </div>
-
-      <div>
-        <label>Fecha fin</label>
-        <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-      </div>
-
-      <div>
-        <label>
-          <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Activa
-        </label>
-      </div>
-
-      <div style={{ marginTop: 12 }}>
-        <h4>Condición</h4>
-        {/* Support single condition for now */}
-        <div>
-          <label>Tipo</label>
-          <select
-            value={conditions[0]?.condition_type ?? ""}
-            onChange={(e) => {
-              const newType = e.target.value;
-              setConditions([{ ...(conditions[0] ?? {}), condition_type: newType }]);
-            }}
-          >
-            <option value="">-- ninguno --</option>
-            <option value="MINIMUM_QUANTITY">Cantidad mínima producto</option>
-            <option value="MINIMUM_AMOUNT">Monto mínimo</option>
-            <option value="SPECIFIC_DAY">Día específico</option>
-            <option value="CATEGORY_COUNT">Cantidad por categoría</option>
+        <div className="form-group">
+          <label className="form-label">Tipo de promoción</label>
+          <select className="form-input" value={type} onChange={(e) => setType(e.target.value as any)}>
+            <option value="2x1">Producto gratis</option>
+            <option value="porcentaje">Monto total (fijo / porcentaje)</option>
+            <option value="porcentaje_producto">Porcentaje por producto</option>
           </select>
+        </div>
 
-          {conditions[0]?.condition_type === "MINIMUM_QUANTITY" && (
-            <>
-              <label>Producto objetivo</label>
-              <select value={conditions[0]?.condition_value ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), condition_value: e.target.value }])}>
-                <option value="">-- ninguno --</option>
-                {menus?.map((m) => (
-                  <option key={m.id} value={String(m.id)}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-              <label>Cantidad mínima requerida</label>
-              <input
-                type="number"
-                value={conditions[0]?.amount ?? ""}
-                onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), amount: e.target.value ? Number(e.target.value) : null }])}
-              />
-            </>
-          )}
+        <div style={{ display: "flex", gap: 12, justifyContent: "space-between", flexWrap: "wrap" }}>
+          <div className="form-group" style={{ flex: 1, minWidth: 220 }}>
+            <label className="form-label">Fecha inicio</label>
+            <input className="form-input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          </div>
+          <div className="form-group" style={{ flex: 1, minWidth: 220 }}>
+            <label className="form-label">Fecha fin</label>
+            <input className="form-input" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+          </div>
+          <div className="form-group" style={{ display: "flex", alignItems: "center", justifyContent: "center", minWidth: 160 }}>
+            <br />
+            <label className="checkbox-label">
+              <input className="form-checkbox" type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Activa
+            </label>
+          </div>
+        </div>
 
-          {conditions[0]?.condition_type === "MINIMUM_AMOUNT" && (
-            <>
-              <label>Monto mínimo</label>
-              <input
-                type="number"
-                step="0.01"
-                value={conditions[0]?.amount ?? ""}
-                onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), amount: e.target.value ? Number(e.target.value) : null }])}
-              />
-            </>
-          )}
+        <div style={{ marginTop: 12 }}>
+          <h4 style={{ marginBottom: 8, color: '#333' }}>Condición</h4>
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
+            <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }}
+              value={conditions[0]?.condition_type ?? ""}
+              onChange={(e) => {
+                const newType = e.target.value;
+                setConditions([{ ...(conditions[0] ?? {}), condition_type: newType }]);
+              }}
+            >
+              <option value="">-- ninguno --</option>
+              <option value="MINIMUM_QUANTITY">Cantidad mínima producto</option>
+              <option value="MINIMUM_AMOUNT">Monto mínimo</option>
+              <option value="SPECIFIC_DAY">Día específico</option>
+              <option value="CATEGORY_COUNT">Cantidad por categoría</option>
+            </select>
 
-          {conditions[0]?.condition_type === "SPECIFIC_DAY" && (
-            <>
-              <label>Día de la semana</label>
-              <select value={conditions[0]?.week_day ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), week_day: e.target.value ? Number(e.target.value) : null }])}>
+            {conditions[0]?.condition_type === "MINIMUM_QUANTITY" && (
+              <>
+                <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={conditions[0]?.condition_value ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), condition_value: e.target.value }])}>
+                  <option value="">-- ninguno --</option>
+                  {menus?.map((m) => (
+                    <option key={m.id} value={String(m.id)}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={conditions[0]?.amount ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), amount: e.target.value ? Number(e.target.value) : null }])} />
+              </>
+            )}
+
+            {conditions[0]?.condition_type === "MINIMUM_AMOUNT" && (
+              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" step="0.01" placeholder="Monto mínimo" value={conditions[0]?.amount ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), amount: e.target.value ? Number(e.target.value) : null }])} />
+            )}
+
+            {conditions[0]?.condition_type === "SPECIFIC_DAY" && (
+              <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={conditions[0]?.week_day ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), week_day: e.target.value ? Number(e.target.value) : null }])}>
                 <option value="">-- ninguno --</option>
                 <option value={1}>Lunes</option>
                 <option value={2}>Martes</option>
@@ -273,49 +260,35 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                 <option value={6}>Sábado</option>
                 <option value={7}>Domingo</option>
               </select>
-            </>
-          )}
+            )}
 
-          {conditions[0]?.condition_type === "CATEGORY_COUNT" && (
-            <>
-              <label>Categoría objetivo</label>
-              <input
-                value={conditions[0]?.condition_value ?? ""}
-                onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), condition_value: e.target.value }])}
-              />
-              <label>Cantidad mínima en categoría</label>
-              <input
-                type="number"
-                value={conditions[0]?.amount ?? ""}
-                onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), amount: e.target.value ? Number(e.target.value) : null }])}
-              />
-            </>
-          )}
-        </div>
-      </div>
-
-      <div style={{ marginTop: 12 }}>
-        <h4>Beneficio</h4>
-        <div>
-          <label>Tipo</label>
-          {/* Benefit type is inferred from promotion type, but allow override */}
-          <select value={benefit.benefit_type} onChange={(e) => setBenefit((b) => ({ ...b, benefit_type: e.target.value }))}>
-            {type === "porcentaje" && (
+            {conditions[0]?.condition_type === "CATEGORY_COUNT" && (
               <>
-                <option value="PERCENTAGE_DISCOUNT">Porcentaje (monto total)</option>
-                <option value="FIXED_AMOUNT_DISCOUNT">Monto fijo</option>
+                <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} placeholder="Categoría objetivo" value={conditions[0]?.condition_value ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), condition_value: e.target.value }])} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={conditions[0]?.amount ?? ""} onChange={(e) => setConditions([{ ...(conditions[0] ?? {}), amount: e.target.value ? Number(e.target.value) : null }])} />
               </>
             )}
-            {type === "porcentaje_producto" && <option value="PRODUCT_DISCOUNT">Porcentaje (por producto)</option>}
-            {type === "2x1" && <option value="BUY_X_GET_Y_FREE">Producto gratis</option>}
-          </select>
+          </div>
+        </div>
 
-          {(benefit.benefit_type === "PERCENTAGE_DISCOUNT" || benefit.benefit_type === "PRODUCT_DISCOUNT") && (
-            <>
-              {benefit.benefit_type === "PRODUCT_DISCOUNT" && (
+        <div style={{ marginTop: 12 }}>
+          <h4 style={{ marginBottom: 8, color: '#333' }}>Beneficio</h4>
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
+            <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={benefit.benefit_type} onChange={(e) => setBenefit((b) => ({ ...b, benefit_type: e.target.value }))}>
+              {type === "porcentaje" && (
                 <>
-                  <label>Producto objetivo</label>
-                  <select value={benefit.target_product_id ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, target_product_id: e.target.value ? Number(e.target.value) : null }))}>
+                  <option value="PERCENTAGE_DISCOUNT">Porcentaje (monto total)</option>
+                  <option value="FIXED_AMOUNT_DISCOUNT">Monto fijo</option>
+                </>
+              )}
+              {type === "porcentaje_producto" && <option value="PRODUCT_DISCOUNT">Porcentaje (por producto)</option>}
+              {type === "2x1" && <option value="BUY_X_GET_Y_FREE">Producto gratis</option>}
+            </select>
+
+            {(benefit.benefit_type === "PERCENTAGE_DISCOUNT" || benefit.benefit_type === "PRODUCT_DISCOUNT") && (
+              <>
+                {benefit.benefit_type === "PRODUCT_DISCOUNT" && (
+                  <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={benefit.target_product_id ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, target_product_id: e.target.value ? Number(e.target.value) : null }))}>
                     <option value="">-- ninguno --</option>
                     {menus?.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -323,42 +296,36 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                       </option>
                     ))}
                   </select>
-                </>
-              )}
-              <label>% Descuento</label>
-              <input type="number" step="0.01" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
-            </>
-          )}
+                )}
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" step="0.01" placeholder="% Descuento" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
+              </>
+            )}
 
-          {benefit.benefit_type === "FIXED_AMOUNT_DISCOUNT" && (
-            <>
-              <label>Valor a descontar</label>
-              <input type="number" step="0.01" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
-            </>
-          )}
+            {benefit.benefit_type === "FIXED_AMOUNT_DISCOUNT" && (
+              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" step="0.01" placeholder="Valor a descontar" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
+            )}
 
-          {benefit.benefit_type === "BUY_X_GET_Y_FREE" && (
-            <>
-              <label>Producto objetivo</label>
-              <select value={benefit.target_product_id ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, target_product_id: e.target.value ? Number(e.target.value) : null }))}>
-                <option value="">-- ninguno --</option>
-                {menus?.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-              <label>Unidades gratis</label>
-              <input type="number" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
-            </>
-          )}
+            {benefit.benefit_type === "BUY_X_GET_Y_FREE" && (
+              <>
+                <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={benefit.target_product_id ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, target_product_id: e.target.value ? Number(e.target.value) : null }))}>
+                  <option value="">-- ninguno --</option>
+                  {menus?.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Unidades gratis" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
+              </>
+            )}
+          </div>
         </div>
-      </div>
 
-      <div style={{ marginTop: 12 }}>
-        <button type="submit">Guardar</button>
-      </div>
-    </form>
+        <div className="button-container">
+          <button type="submit" className="primary-button">{editingId ? "Actualizar" : "Crear"}</button>
+        </div>
+      </form>
+    </div>
   );
 };
 
