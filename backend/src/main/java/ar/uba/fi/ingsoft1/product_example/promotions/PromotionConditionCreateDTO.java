@@ -1,0 +1,27 @@
+package ar.uba.fi.ingsoft1.product_example.promotions;
+
+import jakarta.validation.constraints.NotBlank;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
+
+@Builder
+@Getter
+@Setter
+public class PromotionConditionCreateDTO {
+
+    Long promotion_id;
+
+    @NotBlank(message = "El tipo de condición es requerido")
+    String condition_type;
+
+    String condition_value;
+    Integer amount;
+
+    Integer week_day;
+
+    public String toString() {
+        return "PromotionConditionCreateDTO{promotion_id=" + promotion_id + ", condition_type='" + condition_type + "', condition_value='" + condition_value +
+               "', amount=" + amount + ", week_day=" + week_day + "}";
+    }
+}

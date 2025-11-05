@@ -21,6 +21,7 @@ public class MenuListDTO {
     private Long price;
     private boolean disponibility;
     private Integer estimatedTime;
+    private String category;
     private List<StockItemDTO> stockItems;
     
     public static MenuListDTO fromEntity(Menu menu) {
@@ -36,6 +37,7 @@ public class MenuListDTO {
             .description(menu.getDescription())
             .price(menu.getPrice())
             .disponibility(menu.isDisponibility())
+            .category(menu.getCategory())
             .stockItems(stockItems)
             .estimatedTime(menu.getEstimatedTime())
             .build();

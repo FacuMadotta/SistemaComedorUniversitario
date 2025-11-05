@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMenuList } from "@/services/menuService";
 import { useOrderCreate } from "@/services/orderService";
+import { useApplyPromotions } from "@/services/promotionService";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useUserInfo } from "@/services/AuthUtils";
 
@@ -26,6 +27,10 @@ export default function CartScreen() {
     titular: ""
   });
 
+  const [discount, setDiscount] = useState<number>(0);
+  const [promotion, setPromotion] = useState<any | null>(null);
+  const { apply } = useApplyPromotions();
+
   const userInfo = useUserInfo();
   const clientId = userInfo?.id;
 
@@ -46,6 +51,43 @@ export default function CartScreen() {
   useEffect(() => {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
+
+    useEffect(() => {
+    if (!menus?.length || cart.length === 0) {
+      if (discount !== 0) setDiscount(0);
+      if (promotion !== null) setPromotion(null);
+      return;
+    }
+
+    const selectedMenus = menus.filter(menu => cart.some(item => item.id === menu.id));
+    const total = selectedMenus.reduce((acc, menu) => {
+      const item = cart.find(ci => ci.id === menu.id);
+      return acc + (item ? menu.price * item.quantity : 0);
+    }, 0);
+
+    const cartDto = {
+      totalAmount: total,
+      products: selectedMenus.map((menu) => {
+        const item = cart.find(ci => ci.id === menu.id)!;
+        return {
+          productId: menu.id,
+          quantity: item.quantity,
+          unitPrice: menu.price,
+        };
+      }),
+    };
+
+    apply(cartDto)
+      .then((res) => {
+        setDiscount(res.discountAmount ?? 0);
+        setPromotion(res.appliedPromotion ?? null);
+      })
+      .catch((err) => {
+        console.error("Error applying promotions:", err);
+        setDiscount(0);
+        setPromotion(null);
+      });
+  }, [cart, menus, apply]);
 
   if (isLoading) return <p>Cargando menús...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar el carrito.</p>;
@@ -144,8 +186,11 @@ export default function CartScreen() {
                 );
               })}
             </ul>
-            <h3>Total: ${total}</h3>
 
+            <h3>Total: ${total.toFixed(2)}</h3>
+            <h4>Descuento aplicado: ${discount?.toFixed(2) ?? 0}</h4>
+            <h3>Total con descuento: ${(total - (discount ?? 0)).toFixed(2)}</h3>
+            {promotion && <p>Promoción aplicada: {promotion.name}</p>}
             {!showPaymentForm ? (
               <button
                 onClick={() => setShowPaymentForm(true)}
@@ -169,6 +214,7 @@ export default function CartScreen() {
                 </button>
               </div>
             )}
+
           </div>
         )}
       </div>
