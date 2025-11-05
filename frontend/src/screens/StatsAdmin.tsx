@@ -213,6 +213,7 @@ const StatsAdmin = () => {
     
     if (startDate && endDate && startDate <= endDate) {
       setValidationError(null);
+      setError(null);
       loadAll(startDate, endDate);
     } else {
       if (startDate && endDate && startDate > endDate) {
@@ -291,9 +292,9 @@ const StatsAdmin = () => {
           ) : (
             <div
               style={{
-                width: "100%",
-                height: Math.max(250, consumption.length * 40),
-              }}
+                  width: "100%",
+                  height: Math.max(320, consumption.length * 40),
+                }}
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -337,9 +338,9 @@ const StatsAdmin = () => {
           ) : (
             <div
               style={{
-                width: "100%",
-                height: Math.max(250, topProducts.length * 40),
-              }}
+                  width: "100%",
+                  height: Math.max(320, topProducts.length * 40),
+                }}
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -384,7 +385,7 @@ const StatsAdmin = () => {
           ) : dailyDemand.length === 0 ? (
             <div>No hay datos</div>
           ) : (
-            <div style={{ width: "100%", height: 350 }}>
+            <div style={{ width: "100%", height: 420 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={dailyDemand}
@@ -430,7 +431,7 @@ const StatsAdmin = () => {
           ) : periods.length === 0 ? (
             <div>No hay datos</div>
           ) : (
-            <div style={{ width: "100%", height: 400 }}>
+            <div style={{ width: "100%", height: 480 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart
                   data={periods} 
