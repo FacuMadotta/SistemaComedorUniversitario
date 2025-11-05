@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
-import ar.uba.fi.ingsoft1.product_example.menu.Menu;
 import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.MinimumAmountConditionEvaluator;
@@ -15,7 +14,7 @@ public class ConditionEvaluatorFactory {
             case MINIMUM_QUANTITY -> new MinimumQuantityConditionEvaluator(menuRepository);
             case MINIMUM_AMOUNT -> new MinimumAmountConditionEvaluator();
             case SPECIFIC_DAY -> new SpecificDayConditionEvaluator();
-            case CATEGORY_COUNT -> new CategoryCountConditionEvaluator();
+            case CATEGORY_COUNT -> new CategoryCountConditionEvaluator(menuRepository);
             default -> throw new NotEvaluatorException("Invalid condition type: " + type);
         };
     };

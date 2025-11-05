@@ -3,13 +3,18 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ar.uba.fi.ingsoft1.product_example.menu.Menu;
 import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.Operator;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.WeekDay;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.CategoryCountConditionEvaluator;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.InvalidConditionCategoryValueException;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotAmountException;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -18,11 +23,13 @@ class PromotionConditionServiceTest {
 
     private PromotionConditionRepository conditionRepository;
     private PromotionConditionService conditionService;
+    private MenuRepository menuRepository;
 
     @BeforeEach
     void setUp() {
         conditionRepository = mock(PromotionConditionRepository.class);
-        conditionService = new PromotionConditionService(conditionRepository, mock(MenuRepository.class));
+        menuRepository = mock(MenuRepository.class);
+        conditionService = new PromotionConditionService(conditionRepository, menuRepository);
     }
 
     @Test
@@ -96,4 +103,69 @@ class PromotionConditionServiceTest {
         assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart));
     }
 
+        @Test
+    public void evaluateCategoryCount_returnsTrue_whenCategoryCountMeetsAmount() {
+        CategoryCountConditionEvaluator evaluator = new CategoryCountConditionEvaluator(menuRepository);
+
+        PromotionCondition condition = PromotionCondition.builder()
+                .condition_value("Ensaladas")
+                .operator(Operator.GREATER_OR_EQUAL)
+                .amount(2)
+                .build();
+
+        MenuCartDTO item1 = MenuCartDTO.builder().productId(1L).quantity(1).unitPrice(100.0).build();
+        MenuCartDTO item2 = MenuCartDTO.builder().productId(2L).quantity(1).unitPrice(120.0).build();
+
+        CartDTO cart = CartDTO.builder().totalAmount(220.0).products(List.of(item1, item2)).build();
+
+        when(menuRepository.findById(1L)).thenReturn(Optional.of(Menu.builder().id(1L).category("Ensaladas").build()));
+        when(menuRepository.findById(2L)).thenReturn(Optional.of(Menu.builder().id(2L).category("Ensaladas").build()));
+
+        assertTrue(evaluator.evaluate(condition, cart));
+    }
+
+    @Test
+    public void evaluateCategoryCount_returnsFalse_whenNoProductsInCategory() {
+        CategoryCountConditionEvaluator evaluator = new CategoryCountConditionEvaluator(menuRepository);
+
+        PromotionCondition condition = PromotionCondition.builder()
+                .condition_value("Pastas")
+                .operator(Operator.GREATER_OR_EQUAL)
+                .amount(1)
+                .build();
+
+        MenuCartDTO item1 = MenuCartDTO.builder().productId(3L).quantity(1).unitPrice(90.0).build();
+
+        CartDTO cart = CartDTO.builder().totalAmount(90.0).products(List.of(item1)).build();
+
+        when(menuRepository.findById(3L)).thenReturn(Optional.of(Menu.builder().id(3L).category("Ensaladas").build()));
+
+        assertFalse(evaluator.evaluate(condition, cart));
+    }
+
+    @Test
+    public void verifyColumnsCategoryCount_throwsWhenCategoryValueEmpty() {
+        CategoryCountConditionEvaluator evaluator = new CategoryCountConditionEvaluator(menuRepository);
+
+        PromotionCondition condition = PromotionCondition.builder()
+                .condition_value("")
+                .operator(Operator.GREATER_OR_EQUAL)
+                .amount(1)
+                .build();
+
+        assertThrows(InvalidConditionCategoryValueException.class, () -> evaluator.verifyColumns(condition));
+    }
+
+    @Test
+    public void verifyColumnsCategoryCount_throwsWhenAmountNotPositive() {
+        CategoryCountConditionEvaluator evaluator = new CategoryCountConditionEvaluator(menuRepository);
+
+        PromotionCondition condition = PromotionCondition.builder()
+                .condition_value("Ensaladas")
+                .operator(Operator.GREATER_OR_EQUAL)
+                .amount(0)
+                .build();
+
+        assertThrows(NotAmountException.class, () -> evaluator.verifyColumns(condition));
+    }
 }
