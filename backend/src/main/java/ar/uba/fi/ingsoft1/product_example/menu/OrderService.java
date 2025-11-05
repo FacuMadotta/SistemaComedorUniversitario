@@ -14,7 +14,10 @@ import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
 
 import java.util.List;
 import java.util.Map;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +29,29 @@ public class OrderService {
     private final IngredientRepository ingredientRepository;
     private final PromotionService promotionService;
 
+    private static final int PLUS_TIME_PER_MENU = 5; 
+
     public Order createOrder(Long clientId, Map<Long, Integer> menuQuantities) {
+
+        long totalPrice = 0;
+        int totalMenus = 0;
+        int maxEstimatedTime = 0; 
+        for (Map.Entry<Long, Integer> entry : menuQuantities.entrySet()) {
+            Menu menu = menuRepository.findById(entry.getKey())
+                    .orElseThrow(() -> new MenuNotFoundException(entry.getKey()));
+            totalPrice += menu.getPrice() * entry.getValue();
+            int cantidad = entry.getValue();
+            totalMenus += cantidad;
+
+            if (menu.getEstimatedTime() != null && menu.getEstimatedTime() > maxEstimatedTime) {
+                maxEstimatedTime = menu.getEstimatedTime();
+            }
+        }
+        int tiempoTotalEstimado = maxEstimatedTime + (PLUS_TIME_PER_MENU * (totalMenus-1));
+
+        ZonedDateTime createdAt = ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+        ZonedDateTime estimatedReadyTime = createdAt.plusMinutes(tiempoTotalEstimado);
+
 
         Long finalPrice = calculateFinalPrice(menuQuantities);
 
@@ -35,6 +60,8 @@ public class OrderService {
             .menuQuantities(menuQuantities)
             .price(finalPrice)
             .status(OrderStatus.ORDEN_TOMADA)
+            .timeOrdered(createdAt)
+            .estimatedReadyTime(estimatedReadyTime)
             .build();
 
         return orderRepository.save(order);

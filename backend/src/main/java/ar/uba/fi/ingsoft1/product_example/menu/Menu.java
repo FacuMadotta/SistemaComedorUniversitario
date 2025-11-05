@@ -42,6 +42,10 @@ public class Menu {
     @Column(nullable = false)
     private boolean disponibility;
 
+    @Column(nullable = false)
+    @Builder.Default
+    private Integer estimatedTime = 15;
+
     @Column(nullable = true)
     @Size(min = 1, message = "La categoría no puede estar vacía")
     private String category;

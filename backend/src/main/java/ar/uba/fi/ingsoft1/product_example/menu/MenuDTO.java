@@ -16,6 +16,7 @@ public class MenuDTO {
     private String name;
     private String description;
     private Long price;
+    private Integer estimatedTime;
     private boolean disponibility;
     private String category;
     
@@ -26,6 +27,7 @@ public class MenuDTO {
             .description(menu.getDescription())
             .price(menu.getPrice())
             .disponibility(menu.isDisponibility())
+            .estimatedTime(menu.getEstimatedTime())
             .category(menu.getCategory())
             .build();
     }

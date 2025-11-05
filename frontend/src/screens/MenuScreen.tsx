@@ -24,6 +24,7 @@ export default function SimpleMenuScreen() {
         category: "",
         price: "",
         disponibility: true,
+        estimatedTime: "",
     });
 
     const [ingredientRows, setIngredientRows] = useState<Array<{
@@ -64,6 +65,7 @@ export default function SimpleMenuScreen() {
             category: formData.category || undefined,
             price: Math.floor(Number(formData.price)),
             disponibility: formData.disponibility,
+            estimatedTime: formData.estimatedTime ? Number(formData.estimatedTime) : 0,
         };
 
         console.log("Datos del menú:", menuData);
@@ -82,7 +84,7 @@ export default function SimpleMenuScreen() {
                 onSuccess: (res: MenuCreatedResponse) => {
                     console.log("Respuesta exitosa:", res);
                     queryClient.invalidateQueries({queryKey: ["menus"]});
-                    setFormData({name: "", description: "", category: "", price: "", disponibility: true});
+                    setFormData({ name: "", description: "", category: "", price: "", disponibility: true, estimatedTime: "" });
                     setIngredientRows([]);
                     setCreatedResult(res);
                     alert("Menú creado correctamente con ingredientes ✅");
@@ -100,7 +102,7 @@ export default function SimpleMenuScreen() {
                 onSuccess: (res: Menu) => {
                     console.log("Menú sin ingredientes creado exitosamente");
                     queryClient.invalidateQueries({queryKey: ["menus"]});
-                    setFormData({name: "", description: "", category: "", price: "", disponibility: true});
+                    setFormData({ name: "", description: "", category: "", price: "", disponibility: true, estimatedTime: "" });
                     setCreatedResult({menu: res, ingredients: []});
                     alert("Menú creado correctamente ✅");
                 },
@@ -233,6 +235,21 @@ export default function SimpleMenuScreen() {
                                 min="0"
                                 step="1"
                                 className="form-input-price"
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label className="form-label">
+                                Tiempo Estimado (minutos):
+                            </label>
+                            <input
+                                type="number"
+                                name="estimatedTime"
+                                value={formData.estimatedTime}
+                                onChange={handleChange}
+                                required
+                                min="1"
+                                step="1"
+                                className="form-input-estimated-time"
                             />
                         </div>
 
@@ -411,6 +428,43 @@ export default function SimpleMenuScreen() {
                                                     </ul>
                                                 </div>
                                             )}
+<<<<<<< frontend/src/screens/MenuScreen.tsx
+                                            {isAdmin ? (<></>): 
+                                            <div style={{ marginTop: "0.5rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                                                              <label htmlFor={`qty-${menu.id}`} style={{ fontSize: "0.9rem" }}>
+                                                                Cantidad:
+                                                              </label>
+                                                              <input
+                                                                id={`qty-${menu.id}`}
+                                                                type="number"
+                                                                min="1"
+                                                                value={quantities[menu.id] || 1}
+                                                                onChange={(e) => handleQuantityChange(menu.id, Number(e.target.value))}
+                                                                style={{
+                                                                  width: "60px",
+                                                                  padding: "0.3rem",
+                                                                  borderRadius: "4px",
+                                                                  border: "1px solid #ccc",
+                                                                  textAlign: "center",
+                                                                }}
+                                                              />
+                                                          <button
+                                                            style={{
+                                                              backgroundColor: "#007bff",
+                                                              color: "white",
+                                                              border: "none",
+                                                              borderRadius: "4px",
+                                                              padding: "0.5rem 1rem",
+                                                              cursor: "pointer",
+                                                              alignSelf: "flex-start"
+                                                            }}
+                                                            onClick={() => addToCart(menu.id)} 
+                                                          >
+                                                            🛒
+                                                          </button>
+                                                          </div>
+                                                  }
+=======
                                             {isAdmin ? (
                                                 <div style={{ marginTop: "0.5rem", display: "flex", gap: "0.5rem", justifyContent: "center" }}>
                                                     <button
@@ -462,6 +516,7 @@ export default function SimpleMenuScreen() {
                                                     </button>
                                                 </div>
                                             )}
+>>>>>>> frontend/src/screens/MenuScreen.tsx
                                         </div>
                                     ))}
                                 </div>

@@ -5,6 +5,7 @@ export interface Menu {
   category?: string;
   price: number;
   disponibility: boolean;
+  estimatedTime: number; 
   stockItems?: Stock[];
 }
 

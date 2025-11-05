@@ -78,6 +78,7 @@ public class MenuService {
         existing.setCategory(updatedMenu.getCategory());
         existing.setPrice(updatedMenu.getPrice());
         existing.setDisponibility(updatedMenu.isDisponibility());
+        existing.setEstimatedTime(updatedMenu.getEstimatedTime());
         
         Menu savedMenu = menuRepository.save(existing);
         
