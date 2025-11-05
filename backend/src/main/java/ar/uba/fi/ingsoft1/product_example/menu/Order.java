@@ -15,8 +15,6 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.Map;
-import java.time.ZonedDateTime;
-import java.time.ZoneId;
 
 @Entity
 @Table(name = "orders")
@@ -45,9 +43,7 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
-    private LocalDate dateOrdered;
-
-    private LocalTime timeDelivered;
+    private ZonedDateTime timeDelivered;
 
     private ZonedDateTime timeOrdered;
     
@@ -56,9 +52,6 @@ public class Order {
 
     @PrePersist
     public void prePersist() {
-        ZoneId appZone = ZoneId.of("America/Argentina/Buenos_Aires");
-        ZonedDateTime nowInAppZone = ZonedDateTime.now(appZone);
-        this.dateOrdered = nowInAppZone.toLocalDate();
         this.timeOrdered = ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
     }
 }

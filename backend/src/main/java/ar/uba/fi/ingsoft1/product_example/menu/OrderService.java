@@ -123,7 +123,7 @@ public class OrderService {
             }
         }
         if (newStatus == OrderStatus.ENTREGADO) {
-            order.setTimeDelivered(LocalTime.now());
+            order.setTimeDelivered(ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires")));
         }
         order.setStatus(newStatus);
         return orderRepository.save(order);

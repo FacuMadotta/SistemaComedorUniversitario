@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.ZonedDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
@@ -16,39 +18,39 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             "Menu menu " +
             "WHERE menu.id = KEY(m) " +
             "AND o.status = :status " +
-            "AND o.dateOrdered >= COALESCE(:from, o.dateOrdered) " +
-            "AND o.dateOrdered <= COALESCE(:to, o.dateOrdered) " +
+            "AND o.timeOrdered >= COALESCE(:from, o.timeOrdered) " +
+            "AND o.timeOrdered <= COALESCE(:to, o.timeOrdered) " +
             "GROUP BY menu.name " +
             "ORDER BY SUM(VALUE(m)) DESC")
     List<ProductConsumptionDTO> getProductConsumptionReport(
             @Param("status") OrderStatus status,
-            @Param("from") LocalDate from,
-            @Param("to") LocalDate to
+            @Param("from") ZonedDateTime from,
+            @Param("to") ZonedDateTime to
     );
 
-    @Query("SELECT new ar.uba.fi.ingsoft1.product_example.menu.PeriodDemandDTO(CAST(o.dateOrdered AS STRING), COUNT(o)) " +
+    @Query("SELECT new ar.uba.fi.ingsoft1.product_example.menu.PeriodDemandDTO(CAST(o.timeOrdered AS STRING), COUNT(o)) " +
            "FROM Order o " +
            "WHERE o.status = :status " +
-            "AND o.dateOrdered >= COALESCE(:from, o.dateOrdered) " +
-            "AND o.dateOrdered <= COALESCE(:to, o.dateOrdered) " +
-           "GROUP BY o.dateOrdered " +
-           "ORDER BY o.dateOrdered ASC")
+            "AND o.timeOrdered >= COALESCE(:from, o.timeOrdered) " +
+            "AND o.timeOrdered <= COALESCE(:to, o.timeOrdered) " +
+           "GROUP BY o.timeOrdered " +
+           "ORDER BY o.timeOrdered ASC")
     List<PeriodDemandDTO> getDemandByDay(
             @Param("status") OrderStatus status,
-            @Param("from") LocalDate from,
-            @Param("to") LocalDate to
+            @Param("from") ZonedDateTime from,
+            @Param("to") ZonedDateTime to
     );
 
     @Query("SELECT new ar.uba.fi.ingsoft1.product_example.menu.PeriodDemandDTO(CAST(FUNCTION('date_part', 'hour', o.timeOrdered) AS STRING), COUNT(o)) " +
             "FROM Order o " +
             "WHERE o.status = :status " +
-            "AND o.dateOrdered >= COALESCE(:from, o.dateOrdered) " +
-            "AND o.dateOrdered <= COALESCE(:to, o.dateOrdered) " +
+            "AND o.timeOrdered >= COALESCE(:from, o.timeOrdered) " +
+            "AND o.timeOrdered <= COALESCE(:to, o.timeOrdered) " +
             "GROUP BY FUNCTION('date_part', 'hour', o.timeOrdered) " +
             "ORDER BY FUNCTION('date_part', 'hour', o.timeOrdered) ASC")
     List<PeriodDemandDTO> getDemandByHour(
             @Param("status") OrderStatus status,
-            @Param("from") LocalDate from,
-            @Param("to") LocalDate to
+            @Param("from") ZonedDateTime from,
+            @Param("to") ZonedDateTime to
     );
 }

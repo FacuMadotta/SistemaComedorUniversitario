@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.ZonedDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -17,17 +19,17 @@ public class StatisticsService {
     private final OrderRepository orderRepository;
     private final MenuRepository menuRepository;
 
-    public List<ProductConsumptionDTO> getProductConsumption(LocalDate from, LocalDate to) {
+    public List<ProductConsumptionDTO> getProductConsumption(ZonedDateTime from, ZonedDateTime to) {
         return orderRepository.getProductConsumptionReport(OrderStatus.ENTREGADO, from, to);
     }
 
-    public List<ProductConsumptionDTO> getTopProducts(int n, LocalDate from, LocalDate to) {
+    public List<ProductConsumptionDTO> getTopProducts(int n, ZonedDateTime from, ZonedDateTime to) {
         List<ProductConsumptionDTO> all = getProductConsumption(from, to);
         if (n <= 0) n = 5;
         return all.stream().limit(n).collect(Collectors.toList());
     }
 
-    public List<PeriodDemandDTO> getPeriodsDemand(String period, LocalDate from, LocalDate to) {
+    public List<PeriodDemandDTO> getPeriodsDemand(String period, ZonedDateTime from, ZonedDateTime to) {
         
         if ("day".equalsIgnoreCase(period)) {
             return orderRepository.getDemandByDay(OrderStatus.ENTREGADO, from, to);

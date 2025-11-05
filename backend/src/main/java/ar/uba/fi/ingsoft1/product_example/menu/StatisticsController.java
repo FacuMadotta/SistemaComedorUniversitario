@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.time.ZonedDateTime;
+import java.time.ZoneId;
 
 @RestController
 @RequestMapping("/stats")
@@ -19,8 +21,10 @@ public class StatisticsController {
     public ResponseEntity<List<ProductConsumptionDTO>> consumption(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-
-        List<ProductConsumptionDTO> data = statisticsService.getProductConsumption(from, to);
+        
+        ZonedDateTime fromZ = from != null ? from.atStartOfDay(ZoneId.of("America/Argentina/Buenos_Aires")) : null;
+        ZonedDateTime toZ = to != null ? to.plusDays(1).atStartOfDay(ZoneId.of("America/Argentina/Buenos_Aires")) : null;
+        List<ProductConsumptionDTO> data = statisticsService.getProductConsumption(fromZ, toZ);
         return ResponseEntity.ok(data);
     }
 
@@ -29,8 +33,9 @@ public class StatisticsController {
             @RequestParam(defaultValue = "5") int n,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-
-        List<ProductConsumptionDTO> data = statisticsService.getTopProducts(n, from, to);
+        ZonedDateTime fromZ = from != null ? from.atStartOfDay(ZoneId.of("America/Argentina/Buenos_Aires")) : null;
+        ZonedDateTime toZ = to != null ? to.plusDays(1).atStartOfDay(ZoneId.of("America/Argentina/Buenos_Aires")) : null;
+        List<ProductConsumptionDTO> data = statisticsService.getTopProducts(n, fromZ, toZ);
         return ResponseEntity.ok(data);
     }
 
@@ -39,8 +44,9 @@ public class StatisticsController {
             @RequestParam(defaultValue = "hour") String period,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-
-        List<PeriodDemandDTO> data = statisticsService.getPeriodsDemand(period, from, to);
+        ZonedDateTime fromZ = from != null ? from.atStartOfDay(ZoneId.of("America/Argentina/Buenos_Aires")) : null;
+        ZonedDateTime toZ = to != null ? to.plusDays(1).atStartOfDay(ZoneId.of("America/Argentina/Buenos_Aires")) : null;
+        List<PeriodDemandDTO> data = statisticsService.getPeriodsDemand(period, fromZ, toZ);
         return ResponseEntity.ok(data);
     }
 }
