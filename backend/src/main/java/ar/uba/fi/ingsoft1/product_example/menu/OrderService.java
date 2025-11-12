@@ -14,6 +14,7 @@ import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
 import ar.uba.fi.ingsoft1.product_example.user.EmailService;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
+import ar.uba.fi.ingsoft1.product_example.common.exception.ClientNotFound;
 
 import java.util.List;
 import java.util.Map;
@@ -133,7 +134,7 @@ public class OrderService {
         }
         if (newStatus == OrderStatus.PARA_RETIRAR) {
             User client = userRepository.findById(order.getClientId())
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con id " + order.getClientId()));
+                .orElseThrow(() -> new ClientNotFound(order.getClientId()));
 
             List<Menu> menus = menuRepository.findAllById(order.getMenuQuantities().keySet());
             emailService.sendOrderByMail(client.getUsername(), client.getName(), order, order.getMenuQuantities(), menus);
