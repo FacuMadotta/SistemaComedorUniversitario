@@ -18,6 +18,9 @@ import java.util.Optional;
 import jakarta.servlet.http.HttpServletRequest;
 import ar.uba.fi.ingsoft1.product_example.web.ControllerResponseHelper;
 import ar.uba.fi.ingsoft1.product_example.web.ApiResponse;
+import java.util.Map;
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @RestController
 @RequestMapping("/users")
@@ -168,5 +171,32 @@ class UserRestController {
         } catch (Exception e) {
             return ControllerResponseHelper.internalError(request);
         }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !(authentication.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "No autenticado o token inválido"));
+        }
+        Long userId = userDetails.id();
+        Optional<User> userOpt = userService.findById(userId);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Usuario no encontrado"));
+        }
+        User user = userOpt.get();
+        return ResponseEntity.ok(Map.of(
+            "id", user.getId(),
+            "username", user.getUsername(),
+            "role", user.getRole(),
+            "name", user.getName(),
+            "surname", user.getSurname(),
+            "age", user.getAge(),
+            "direction", user.getDirection(),
+            "profile_image", user.getProfile_image()
+        ));
     }
 }

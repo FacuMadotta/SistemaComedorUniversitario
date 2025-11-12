@@ -18,6 +18,7 @@ import CartScreen from "@/screens/OrderScreen";
 import OrderHistoryScreen from "@/screens/OrderHistory";
 import OrderHistoryReadOnly from "./screens/OrderHistoryUser";
 import StatsAdmin from "@/screens/StatsAdmin";
+import ProfileScreen from "@/screens/ProfileScreen";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -67,6 +68,9 @@ export const Navigation = () => {
           </Route>
           <Route path="/myorders">
             <OrderHistoryReadOnly />
+          </Route>
+          <Route path="/profile">
+            <ProfileScreen />
           </Route>
           <Route path="/">
             <MainScreen />

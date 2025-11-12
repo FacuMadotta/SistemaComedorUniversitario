@@ -69,6 +69,21 @@ export function useValidateResetToken() {
   });
 }
 
+export async function getUserById(token: string) {
+  const response = await fetch(`${BASE_API_URL}/users/me`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Error al obtener la información del usuario");
+  }
+
+  return response.json();
+}
+
 async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
   const response = await fetch(BASE_API_URL + endpoint, {
     method,

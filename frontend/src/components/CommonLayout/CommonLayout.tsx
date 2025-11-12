@@ -65,6 +65,9 @@ const LoggedInLinks = () => {
         <Link href="/promotions">Promociones</Link>
       </li> : <></>}
       <li>
+        <Link href="/profile">Mi Perfil</Link>
+      </li>
+      <li>
         <button onClick={logOut}>Log out</button>
       </li>
     </>
