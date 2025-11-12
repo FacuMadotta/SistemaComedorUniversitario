@@ -189,7 +189,6 @@ class UserRestController {
         }
         User user = userOpt.get();
         return ResponseEntity.ok(Map.of(
-            "id", user.getId(),
             "username", user.getUsername(),
             "role", user.getRole(),
             "name", user.getName(),
