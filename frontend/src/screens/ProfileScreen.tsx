@@ -5,7 +5,6 @@ import { useAccessTokenGetter } from "@/services/TokenContext";
 import { getUserById } from "@/services/UserServices";
 
 interface UserData {
-  id: number;
   username: string;
   role: string;
   name: string;
@@ -94,7 +93,9 @@ export default function UserProfile() {
           />
           <h2 style={{ color: textColor }}>{userData.name} {userData.surname}</h2>
           <p style={{ color: textColor }}><strong>Usuario:</strong> {userData.username}</p>
-          <p style={{ color: textColor }}><strong>Rol:</strong> {userData.role}</p>
+          <p style={{ color: textColor }}>
+            <strong>Rol:</strong> {userData.role === "ROLE_ADMIN" ? "Administrador" : "Usuario"}
+          </p>
           <p style={{ color: textColor }}><strong>Edad:</strong> {userData.age}</p>
           <p style={{ color: textColor }}><strong>Dirección:</strong> {userData.direction}</p>
         </div>
