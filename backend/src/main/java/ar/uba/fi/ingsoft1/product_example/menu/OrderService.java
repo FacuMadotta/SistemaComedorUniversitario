@@ -128,6 +128,12 @@ public class OrderService {
                 ingredient.setQuantity(ingredient.getQuantity() - required);
                 ingredientRepository.save(ingredient);
             }
+
+            User client = userRepository.findById(order.getClientId())
+                .orElseThrow(() -> new ClientNotFound(order.getClientId()));
+
+            List<Menu> menus = menuRepository.findAllById(order.getMenuQuantities().keySet());
+            emailService.sendStatusOrderByMail(client.getUsername(), client.getName(), order, order.getMenuQuantities(), menus);
         }
         if (newStatus == OrderStatus.ENTREGADO) {
             order.setTimeDelivered(ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires")));
