@@ -3,7 +3,7 @@ export type OrderStatus = "ORDEN_TOMADA" | "PREPARANDO" | "PARA_RETIRAR" | "ENTR
 export interface Order { 
   id: number; 
   clientId: number; 
-  menus: Record<number, number>; 
+  menuQuantities?: Record<number, number>; 
   price: number; 
   status: OrderStatus; 
   estimatedReadyTime?: string;
