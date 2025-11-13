@@ -192,4 +192,8 @@ class UserService implements UserDetailsService {
     public Optional<User> findById(Long id) {
         return userRepository.findById(id);
     }
+
+    public User saveUser(User user) {
+        return userRepository.save(user);
+    }
 }

@@ -198,4 +198,33 @@ class UserRestController {
             "profile_image", user.getProfile_image()
         ));
     }
+
+    @PatchMapping("/modify")
+    public ResponseEntity<?> updateUser(@Valid @RequestBody UserProfileDTO data) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "No autenticado o token inválido"));
+        }
+
+        Long userId = userDetails.id();
+
+        Optional<User> userOpt = userService.findById(userId);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Usuario no encontrado"));
+        }
+
+        User user = userOpt.get();
+
+        if (data.username() != null) user.setUsername(data.username());
+        if (data.direction() != null) user.setDirection(data.direction());
+        if (data.age() != null) user.setAge(data.age());
+        if (data.profile_image() != null) user.setProfile_image(data.profile_image());
+
+        userService.saveUser(user);
+
+        return ResponseEntity.ok(Map.of("message", "Usuario actualizado correctamente"));
+    }
 }

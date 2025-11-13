@@ -1,11 +1,22 @@
 package ar.uba.fi.ingsoft1.product_example.user;
 
+import ar.uba.fi.ingsoft1.product_example.user.validator.ValidProfileImage;
+import jakarta.validation.constraints.Min;
+
 public record UserProfileDTO(
     String username,
+
     String role,
+
     String name,
+
     String surname,
+
+    @Min(0)
     Integer age,
+
     String direction,
+
+    @ValidProfileImage(maxSizeKB = 2048, message = "La imagen de perfil debe ser una imagen válida en formato PNG o JPEG y no debe superar los 512 KB")
     String profile_image
 ) {}

@@ -84,6 +84,24 @@ export async function getUserById(token: string) {
   return response.json();
 }
 
+export async function updateUser(token: string, body: any) {
+  const res = await fetch(`${BASE_API_URL}/users/modify`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    throw new Error("Error al actualizar usuario");
+  }
+
+  return res.json();
+}
+
+
 async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
   const response = await fetch(BASE_API_URL + endpoint, {
     method,
