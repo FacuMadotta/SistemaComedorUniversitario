@@ -3,6 +3,7 @@ import { useClientOrders } from "@/services/orderService";
 import { useUserInfo } from "@/services/AuthUtils";
 import { useState } from "react";
 import { useDeleteOrder } from "@/services/orderService";
+import { useMenuList } from "@/services/menuService";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function OrderHistoryReadOnly() {
@@ -10,18 +11,28 @@ export default function OrderHistoryReadOnly() {
   const clientId = userInfo?.id;
   const queryClient = useQueryClient();
   const { data: orders, isLoading, error } = useClientOrders(clientId ?? 0);
+  const { data: menus } = useMenuList();
 
   const [statusFilter, setStatusFilter] = useState<string>("");
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
   const { mutate: deleteOrder } = useDeleteOrder();
+  const [expandedOrderId, setExpandedOrderId] = useState<number | null>(null);
 
   if (isLoading) return <p>Cargando historial...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar el historial.</p>;
 
   const ordersList = (orders || []).sort((a, b) => a.id - b.id);
 
-  const filteredOrders = statusFilter
-    ? ordersList.filter((order) => order.status === statusFilter)
-    : ordersList;
+  const filteredOrders = ordersList.filter((order) => {
+    const matchesStatus = statusFilter ? order.status === statusFilter : true;
+    const orderDate = order.timeOrdered ? new Date(order.timeOrdered) : null;
+
+    const matchesStart = startDate ? orderDate && orderDate >= new Date(startDate) : true;
+    const matchesEnd = endDate ? orderDate && orderDate <= new Date(endDate + "T23:59:59") : true;
+
+    return matchesStatus && matchesStart && matchesEnd;
+  });
 
   const handleDelete = (orderId: number) => {
     if (!confirm('¿Confirma borrar el pedido?')) return;
@@ -31,23 +42,46 @@ export default function OrderHistoryReadOnly() {
     });
   }
 
+  const getMenuName = (menuId: number) =>
+    menus?.find((m) => m.id === menuId)?.name ?? `Menú #${menuId}`;
+
   return (
     <CommonLayout>
       <div style={{ padding: "2rem", maxWidth: "800px", margin: "0 auto" }}>
         <h1>Historial de Pedidos</h1>
-        <div style={{ marginBottom: "1rem" }}>
-          <label>Filtrar por estado: </label>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="">Todos</option>
-            <option value="PREPARANDO">Preparando</option>
-            <option value="ORDEN_TOMADA">Orden tomada</option>
-            <option value="ENTREGADO">Entregado</option>
-            <option value="PARA_RETIRAR">Para retirar</option>
-            <option value="CANCELADO">Cancelado</option>
-          </select>
+        <div style={{ marginBottom: "1rem", display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+          <div>
+            <label>Filtrar por estado: </label>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="">Todos</option>
+              <option value="PREPARANDO">Preparando</option>
+              <option value="ORDEN_TOMADA">Orden tomada</option>
+              <option value="ENTREGADO">Entregado</option>
+              <option value="PARA_RETIRAR">Para retirar</option>
+              <option value="CANCELADO">Cancelado</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Desde: </label>
+            <input
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label>Hasta: </label>
+            <input
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+            />
+          </div>
         </div>
 
         {filteredOrders.length === 0 ? (
@@ -84,6 +118,42 @@ export default function OrderHistoryReadOnly() {
                 >
                   Cancelar
                 </button>
+                <button
+                    onClick={() =>
+                      setExpandedOrderId(expandedOrderId === order.id ? null : order.id)
+                    }
+                    style={{ marginLeft: "12px" }}
+                  >
+                    {expandedOrderId === order.id ? "Ocultar Detalle" : "Ver Detalle"}
+                  </button>
+
+                  {expandedOrderId === order.id && order.menuQuantities && (
+                    <div
+                    style={{
+                      marginTop: "8px",
+                      padding: "10px 12px",
+                      borderRadius: "10px",
+                      backgroundColor:
+                        window.matchMedia("(prefers-color-scheme: dark)").matches
+                          ? "#222" 
+                          : "#f0f0f0", 
+                      color:
+                        window.matchMedia("(prefers-color-scheme: dark)").matches
+                          ? "#fff" 
+                          : "#000", 
+                      transition: "background-color 0.2s ease-in-out, color 0.2s ease-in-out",
+                    }}
+                    >
+                      <u>Detalle del pedido:</u>
+                      <ul>
+                        {Object.entries(order.menuQuantities).map(([menuId, qty]) => (
+                          <li key={menuId}>
+                            {getMenuName(Number(menuId))} × {qty}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
               </li>
 
             ))}

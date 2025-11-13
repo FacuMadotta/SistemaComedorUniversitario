@@ -11,6 +11,10 @@ import ar.uba.fi.ingsoft1.product_example.promotions.CartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.MenuCartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.ApplyPromotionResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
+import ar.uba.fi.ingsoft1.product_example.user.EmailService;
+import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
+import ar.uba.fi.ingsoft1.product_example.common.exception.ClientNotFound;
 
 import java.util.List;
 import java.util.Map;
@@ -28,6 +32,9 @@ public class OrderService {
     private final MenuRepository menuRepository;
     private final IngredientRepository ingredientRepository;
     private final PromotionService promotionService;
+    private final EmailService emailService;
+    private final UserRepository userRepository;
+
 
     private static final int PLUS_TIME_PER_MENU = 5; 
 
@@ -121,9 +128,22 @@ public class OrderService {
                 ingredient.setQuantity(ingredient.getQuantity() - required);
                 ingredientRepository.save(ingredient);
             }
+
+            User client = userRepository.findById(order.getClientId())
+                .orElseThrow(() -> new ClientNotFound(order.getClientId()));
+
+            List<Menu> menus = menuRepository.findAllById(order.getMenuQuantities().keySet());
+            emailService.sendStatusOrderByMail(client.getUsername(), client.getName(), order, order.getMenuQuantities(), menus);
         }
         if (newStatus == OrderStatus.ENTREGADO) {
             order.setTimeDelivered(ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires")));
+        }
+        if (newStatus == OrderStatus.PARA_RETIRAR) {
+            User client = userRepository.findById(order.getClientId())
+                .orElseThrow(() -> new ClientNotFound(order.getClientId()));
+
+            List<Menu> menus = menuRepository.findAllById(order.getMenuQuantities().keySet());
+            emailService.sendOrderByMail(client.getUsername(), client.getName(), order, order.getMenuQuantities(), menus);
         }
         order.setStatus(newStatus);
         return orderRepository.save(order);
