@@ -3,6 +3,7 @@ import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useUserInfo } from "@/services/AuthUtils";
 import { useAccessTokenGetter } from "@/services/TokenContext";
 import { getUserById, updateUser } from "@/services/UserServices";
+import { UpdateUserSchema } from "@/models/UpdateUser"
 
 interface UserData {
   username: string;
@@ -37,7 +38,6 @@ export default function UserProfile() {
   const [message, setMessage] = useState<string | null>(null);
   const [isDarkMode, setIsDarkMode] = useState(false);
 
-  // Detectar dark mode
   useEffect(() => {
     const darkModeQuery = window.matchMedia("(prefers-color-scheme: dark)");
     setIsDarkMode(darkModeQuery.matches);
@@ -47,7 +47,6 @@ export default function UserProfile() {
     return () => darkModeQuery.removeEventListener("change", handleChange);
   }, []);
 
-  // Cargar usuario
   useEffect(() => {
     const loadUser = async () => {
       try {
@@ -72,13 +71,29 @@ export default function UserProfile() {
     loadUser();
   }, [userInfo?.id, getAccessToken]);
 
-  // Guardar
   const handleSave = async () => {
     if (!editData) return;
 
     try {
       const token = await getAccessToken();
       const body: any = {};
+
+      const parsed = UpdateUserSchema.safeParse(editData);
+
+      if (!parsed.success) {
+        const msgs = parsed.error.issues.map((issue) => {
+          const field = String(issue.path[0]);
+          return `${field}: ${issue.message}`;
+        });
+      
+        setMessage(
+          "Revisá los datos ingresados:\n" +
+          msgs.join("\n")
+        );
+      
+        setTimeout(() => setMessage(null), 4000);
+        return;
+      }
 
       if (editData.username !== userData?.username) body.username = editData.username;
       if (editData.direction !== userData?.direction) body.direction = editData.direction;
@@ -93,7 +108,8 @@ export default function UserProfile() {
       setMessage("Datos actualizados correctamente");
       setTimeout(() => setMessage(null), 2500);
     } catch {
-      setError("No se pudo actualizar el usuario");
+      setMessage("No se pudo actualizar el usuario.");
+      setTimeout(() => setMessage(null), 2500);
     }
   };
 
@@ -148,7 +164,7 @@ export default function UserProfile() {
                   if (!e.target.files?.length) return;
                   const file = e.target.files[0];
 
-                  const base64 = await fileToBase64(file); // <-- convertir a Base64 REAL
+                  const base64 = await fileToBase64(file);
 
                   setEditData({ ...editData, profile_image: base64 });
                 }}
@@ -258,7 +274,11 @@ export default function UserProfile() {
             Guardar cambios
           </button>
 
-          {message && <p style={{ color: "green", marginTop: 10 }}>{message}</p>}
+          {message && (
+            <p style={{ color: message.includes("correctamente") ? "green" : "red", marginBottom: 20 }}>
+              {message}
+            </p>
+          )}
         </div>
       </div>
     </CommonLayout>
