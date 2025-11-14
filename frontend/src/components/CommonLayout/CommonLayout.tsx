@@ -44,7 +44,7 @@ const LoggedInLinks = () => {
   return (
     <>
       <li>
-        <Link href="/under-construction">Main Page</Link>
+        <Link href="/under-construction">🏠</Link>
       </li>
       <li>
         <Link href="/menu">Menús</Link>
