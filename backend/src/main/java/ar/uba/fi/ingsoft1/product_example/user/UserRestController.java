@@ -227,4 +227,28 @@ class UserRestController {
 
         return ResponseEntity.ok(Map.of("message", "Usuario actualizado correctamente"));
     }
+
+    @PatchMapping("/modify/role")
+    public ResponseEntity<?> updateUserRole(@Valid @RequestBody UserRoleDTO data) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "No autenticado o token inválido"));
+        }
+
+        Optional<User> userOpt = userService.findById(data.userId());
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Usuario no encontrado"));
+        }
+
+        User user = userOpt.get();
+
+        if (data.role() != null) user.setRole(data.role());
+
+        userService.saveUser(user);
+
+        return ResponseEntity.ok(Map.of("message", "Rol de usuario actualizado correctamente"));
+    }
 }
