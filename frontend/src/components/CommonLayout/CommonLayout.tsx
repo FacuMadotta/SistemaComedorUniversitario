@@ -1,5 +1,5 @@
-import React from "react";
-import { Link } from "wouter";
+import React, { useEffect } from "react";
+import { Link, useLocation } from "wouter";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
 import { useToken } from "@/services/TokenContext";
@@ -9,6 +9,13 @@ import styles from "./CommonLayout.module.css";
 
 export const CommonLayout = ({ children }: React.PropsWithChildren) => {
   const [tokenState] = useToken();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (tokenState.state === "LOGGED_OUT") {
+      setLocation("/signup"); 
+    }
+  }, [tokenState]);
 
   return (
     <div className={styles.mainLayout}>
@@ -37,9 +44,11 @@ const LoggedInLinks = () => {
   const [, setTokenState] = useToken();
   const isAdmin = useIsAdmin();
   const isChef = useIsChef();
+  const [, setLocation] = useLocation();
 
   const logOut = () => {
     setTokenState({ state: "LOGGED_OUT" });
+    setLocation("/signup");
   };
 
   return (
