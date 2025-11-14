@@ -88,14 +88,24 @@ export const SignupScreen = () => {
             <formData.AppField
               name="role"
               children={(field) => (
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={field.state.value === "ROLE_ADMIN"}
-                    onChange={() => field.handleChange(field.state.value === "ROLE_ADMIN" ? "ROLE_USER" : "ROLE_ADMIN")}
-                  />
-                  Admin
-                </label>
+                <>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={field.state.value === "ROLE_ADMIN"}
+                      onChange={() => field.handleChange(field.state.value === "ROLE_ADMIN" ? "ROLE_USER" : "ROLE_ADMIN")}
+                    />
+                    Admin
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={field.state.value === "ROLE_CHEF"}
+                      onChange={() => field.handleChange(field.state.value === "ROLE_CHEF" ? "ROLE_USER" : "ROLE_CHEF")}
+                    />
+                    Chef
+                  </label>
+                </>
               )}
             />
           </formData.FormContainer>
