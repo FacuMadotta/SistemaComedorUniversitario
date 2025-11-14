@@ -194,7 +194,11 @@ export default function UserProfile() {
 
           <p style={{ color: textColor }}>
             <strong>Rol: </strong>
-            {userData.role === "ROLE_ADMIN" ? "Administrador" : "Usuario"}
+            {userData.role === "ROLE_ADMIN"
+              ? "Administrador"
+              : userData.role === "ROLE_CHEF"
+              ? "Cocinero"
+              : "Usuario"}
           </p>
 
           <div style={{ display: "flex", justifyContent: "center", gap: 8, alignItems: "center" }}>
