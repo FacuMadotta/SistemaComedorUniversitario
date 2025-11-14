@@ -70,9 +70,10 @@ public class SecurityConfig {
                         .requestMatchers("/promotions/apply").authenticated()
                         .requestMatchers("/promotions/active").authenticated()
                         .requestMatchers("/promotions/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/users/admin").hasRole("ADMIN")
+                        .requestMatchers("/users/modify/role").hasRole("ADMIN")
                         .requestMatchers("/users/me").permitAll()
                         .requestMatchers("/users/modify").permitAll()
-                        .requestMatchers("/users/modify/role").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))

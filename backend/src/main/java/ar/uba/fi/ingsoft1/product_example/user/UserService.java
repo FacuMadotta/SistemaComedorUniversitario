@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 @Service
 @Transactional
@@ -195,5 +196,19 @@ class UserService implements UserDetailsService {
 
     public User saveUser(User user) {
         return userRepository.save(user);
+    }
+
+    public List<UserDataDTO> getAllUsers() {
+        return userRepository.findAll()
+                .stream()
+                .filter(user -> !user.getRole().equals("ROLE_ADMIN"))
+                .map(user -> new UserDataDTO(
+                        user.getId(),
+                        user.getUsername(),
+                        user.getName(),
+                        user.getSurname(),
+                        user.getRole()
+                ))
+                .toList();
     }
 }

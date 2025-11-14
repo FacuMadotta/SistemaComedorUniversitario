@@ -251,4 +251,10 @@ class UserRestController {
 
         return ResponseEntity.ok(Map.of("message", "Rol de usuario actualizado correctamente"));
     }
+
+    @GetMapping("/admin")
+    @Operation(summary = "Get all users")
+    public ResponseEntity<?> getAllUsers() {
+        return ResponseEntity.ok(userService.getAllUsers());
+    }
 }

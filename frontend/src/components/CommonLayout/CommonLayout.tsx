@@ -65,6 +65,9 @@ const LoggedInLinks = () => {
       {isAdmin ? <li>
         <Link href="/promotions">Promociones</Link>
       </li> : <></>}
+      {isAdmin ? <li>
+        <Link href="/users">Usuarios</Link>
+      </li> : <></>}
       <li>
         <Link href="/profile">Mi Perfil</Link>
       </li>

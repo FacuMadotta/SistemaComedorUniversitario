@@ -69,6 +69,21 @@ export function useValidateResetToken() {
   });
 }
 
+export async function getUsers(token: string) {
+  const response = await fetch(`${BASE_API_URL}/users/admin`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Error al obtener la lista de usuarios");
+  }
+
+  return response.json();
+}
+
 export async function getUserById(token: string) {
   const response = await fetch(`${BASE_API_URL}/users/me`, {
     headers: {
@@ -82,6 +97,23 @@ export async function getUserById(token: string) {
   }
 
   return response.json();
+}
+
+export async function updateUserRole(token: string, body: {userId: number; role: string}) {
+  const res = await fetch(`${BASE_API_URL}/users/modify/role`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    throw new Error("Error al actualizar rol de usuario");
+  }
+
+  return res.json();
 }
 
 export async function updateUser(token: string, body: any) {
