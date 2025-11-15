@@ -68,8 +68,10 @@ export const SignupScreen = () => {
                         onChange={(e) => field.handleChange(Number(e.target.value) || 0)}
                         onBlur={field.handleBlur}
                       />
-                      <ErrorContainer 
-                        errors={field.state.meta.errors.map(() => ({ message: "Invalid age" }))} 
+                      <ErrorContainer
+                        errors={field.state.meta.errors.map((err) => ({
+                          message: err ? (typeof err === "string" ? err : String(err.message ?? err)) : "Invalid age",
+                        }))}
                       />
                     </div>
                   </div>
@@ -96,14 +98,6 @@ export const SignupScreen = () => {
                       onChange={() => field.handleChange(field.state.value === "ROLE_ADMIN" ? "ROLE_USER" : "ROLE_ADMIN")}
                     />
                     Admin
-                  </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={field.state.value === "ROLE_CHEF"}
-                      onChange={() => field.handleChange(field.state.value === "ROLE_CHEF" ? "ROLE_USER" : "ROLE_CHEF")}
-                    />
-                    Chef
                   </label>
                 </>
               )}
