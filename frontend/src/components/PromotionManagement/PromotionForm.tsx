@@ -38,6 +38,8 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     week_day?: number | null;
   }>({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
 
+  const [editingConditionIndex, setEditingConditionIndex] = useState<number | null>(null);
+
   const [benefit, setBenefit] = useState<{
     benefit_type: string;
     value: string;
@@ -299,11 +301,38 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
             )}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <button type="button" className="secondary-button" onClick={() => {
-                if (!tempCondition.condition_type) return alert('Seleccione un tipo de condición antes de agregar');
-                setConditions([...conditions, tempCondition]);
-                setTempCondition({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
-              }}>Agregar condición</button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => {
+                  if (!tempCondition.condition_type) return alert('Seleccione un tipo de condición antes de agregar');
+                  if (editingConditionIndex !== null && editingConditionIndex >= 0 && editingConditionIndex < conditions.length) {
+                    const next = [...conditions];
+                    next[editingConditionIndex] = tempCondition;
+                    setConditions(next);
+                    setEditingConditionIndex(null);
+                  } else {
+                    setConditions([...conditions, tempCondition]);
+                  }
+
+                  setTempCondition({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
+                }}
+              >
+                {editingConditionIndex !== null ? "Confirmar edición" : "Agregar condición"}
+              </button>
+
+              {editingConditionIndex !== null && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => {
+                    setEditingConditionIndex(null);
+                    setTempCondition({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
+                  }}
+                >
+                  Cancelar
+                </button>
+              )}
             </div>
           </div>
 
@@ -316,8 +345,34 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     <div style={{ color: '#333' }}>
                       <span>{showCondition(c)}</span>
                     </div>
-                    <div>
-                      <button type="button" className="danger-button" onClick={() => setConditions(conditions.filter((_, i) => i !== idx))}>Eliminar</button>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => {
+                          // populate editor with existing condition
+                          setTempCondition({
+                            condition_type: c.condition_type,
+                            condition_value: c.condition_value,
+                            amount: c.amount ?? null,
+                            week_day: c.week_day ?? null,
+                          });
+                          setEditingConditionIndex(idx);
+                        }}
+                      >
+                        Editar
+                      </button>
+                      <button type="button" className="danger-button" onClick={() => {
+                        setConditions(conditions.filter((_, i) => i !== idx));
+                        if (editingConditionIndex !== null) {
+                          if (editingConditionIndex === idx) {
+                            setEditingConditionIndex(null);
+                            setTempCondition({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
+                          } else if (editingConditionIndex > idx) {
+                            setEditingConditionIndex(editingConditionIndex - 1);
+                          }
+                        }
+                      }}>Eliminar</button>
                     </div>
                   </li>
                 ))}
