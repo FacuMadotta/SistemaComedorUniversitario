@@ -20,4 +20,14 @@ public class PromotionConditionCreateDTO {
 
     Integer week_day;
 
+    public static PromotionConditionCreateDTO fromEntity(PromotionCondition condition) {
+        return PromotionConditionCreateDTO.builder()
+                .promotion_id(condition.getPromotion().getId())
+                .condition_type(condition.getCondition_type().name())
+                .condition_value(condition.getCondition_value())
+                .amount(condition.getAmount())
+                .week_day(condition.getWeek_day() != null ? condition.getWeek_day().ordinal() : null)
+                .build();
+    }
+
 }

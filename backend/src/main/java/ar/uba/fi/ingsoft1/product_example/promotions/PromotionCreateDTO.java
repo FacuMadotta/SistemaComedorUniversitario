@@ -21,6 +21,9 @@ import lombok.Setter;
 @NoArgsConstructor
 public class PromotionCreateDTO {
 
+    @NotNull(message = "El id de la promoción no puede estar vacío")
+    private Long id;
+
     @NotBlank(message = "El nombre de la promoción no puede estar vacío")
     @Size(max = 50, message = "El nombre de la promoción no puede exceder los 50 caracteres")
     private String name;
@@ -44,4 +47,22 @@ public class PromotionCreateDTO {
     @NotNull(message = "Los beneficios de la promoción no pueden estar vacíos")
     private PromotionBenefitCreateDTO benefits;
 
+    public static PromotionCreateDTO fromEntity(Promotion promotion, List<PromotionCondition> conditions, PromotionBenefit benefit) {
+        List<PromotionConditionCreateDTO> conditionDTOs = conditions.stream()
+                .map(cond -> PromotionConditionCreateDTO.fromEntity(cond))
+                .toList();
+
+        PromotionBenefitCreateDTO benefitDTO = PromotionBenefitCreateDTO.fromEntity(benefit);
+
+        return PromotionCreateDTO.builder()
+                .id(promotion.getId())
+                .name(promotion.getName())
+                .description(promotion.getDescription())
+                .start_date(promotion.getStart_date())
+                .end_date(promotion.getEnd_date())
+                .active(promotion.isActive())
+                .conditions(conditionDTOs)
+                .benefits(benefitDTO)
+                .build();
+    }
 }

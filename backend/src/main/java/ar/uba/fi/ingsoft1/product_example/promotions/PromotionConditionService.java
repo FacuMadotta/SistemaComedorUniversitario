@@ -106,4 +106,8 @@ public class PromotionConditionService {
                 .week_day(weekDay)
                 .build();
     }
+
+    public List<PromotionCondition> getConditionsByPromotionId(Long promotionId) {
+        return promotionConditionRepository.findByPromotionId(promotionId);
+    }
 }

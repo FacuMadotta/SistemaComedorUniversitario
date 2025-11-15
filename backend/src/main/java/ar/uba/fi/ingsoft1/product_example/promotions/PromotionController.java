@@ -36,7 +36,7 @@ public class PromotionController {
     @GetMapping("/{id}")
     @Operation(summary = "Get a promotion by ID")
     @ResponseStatus(org.springframework.http.HttpStatus.OK)
-    public Promotion getPromotionById(@PathVariable Long id) {
+    public PromotionCreateDTO getPromotionById(@PathVariable Long id) {
         return promotionService.getPromotionById(id);
     }
 
