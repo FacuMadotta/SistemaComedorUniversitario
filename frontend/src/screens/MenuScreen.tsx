@@ -91,7 +91,7 @@ export default function SimpleMenuScreen() {
                 },
                 onError: (error: Error) => {
                     console.error("Error completo:", error);
-                    alert("Error al crear el menú ❌");
+                    alert(`Error al crear el menú: ${error.message}`);
                 },
             });
         } else {
@@ -108,7 +108,7 @@ export default function SimpleMenuScreen() {
                 },
                 onError: (error: Error) => {
                     console.error(error);
-                    alert("Error al crear el menú ❌");
+                    alert(`Error al crear el menú: ${error.message}`);
                 },
             });
         }

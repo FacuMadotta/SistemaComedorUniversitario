@@ -78,7 +78,22 @@ export function useHandleResponse() {
       }
       return parse(await response.json());
     } else {
-      throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
+      // Extraer mensaje de error del backend
+      let errorMessage = `Error ${response.status}`;
+      try {
+        const errorData = await response.json();
+        // El backend devuelve { message: "...", status: ..., error: "...", timestamp: "...", path: "..." }
+        if (errorData.message) {
+          errorMessage = errorData.message;
+        }
+      } catch {
+        // Si no se puede parsear el JSON, usar el texto plano
+        const text = await response.text();
+        if (text) {
+          errorMessage = text;
+        }
+      }
+      throw new Error(errorMessage);
     }
   }, [mutate]);
 }

@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.InsufficientIngredientQuantityException;
+
 @Service
 public class MenuIngredientService {
     private final MenuService menuService;
@@ -38,9 +40,11 @@ public class MenuIngredientService {
             Ingredient existingIngredient = ingredientService.getIngredientById(ingredient.getIngredientId());
             
             if (existingIngredient.getQuantity() < ingredient.getQuantityNeeded()) {
-                throw new RuntimeException("No hay suficiente cantidad del ingrediente '" + 
-                    existingIngredient.getName() + "'. Disponible: " + existingIngredient.getQuantity() + 
-                    ", Requerido: " + ingredient.getQuantityNeeded());
+                throw new InsufficientIngredientQuantityException(
+                    existingIngredient.getName(), 
+                    existingIngredient.getQuantity(), 
+                    ingredient.getQuantityNeeded()
+                );
             }
         }
     }

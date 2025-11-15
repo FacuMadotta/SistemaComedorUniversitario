@@ -24,33 +24,50 @@ import java.util.Map;
 @ControllerAdvice
 public class GlobalPromotionExceptionHandler extends GlobalExceptionHandler {
 
-    @ExceptionHandler({InvalidConditionTypeException.class,
-                        InvalidOperatorException.class,
-                        InvalidBenefitTypeException.class,
-                        InvalidWeekdayException.class,
-                        NotEvaluatorException.class
-                    })
-    public ResponseEntity<Map<String, Object>> handleInvalidPromotionDomainExceptions(RuntimeException ex, WebRequest request) {
+    @ExceptionHandler(PromotionNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handlePromotionNotFoundException(
+            PromotionNotFoundException ex, WebRequest request) {
+        return makeResponseEntity(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(PromotionAlreadyExists.class)
+    public ResponseEntity<Map<String, Object>> handlePromotionAlreadyExists(
+            PromotionAlreadyExists ex, WebRequest request) {
+        return makeResponseEntity(HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidPromotionBenefitException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidPromotionBenefit(
+            InvalidPromotionBenefitException ex, WebRequest request) {
+        return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidBenefitTypeException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidBenefitType(
+            InvalidBenefitTypeException ex, WebRequest request) {
+        return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidWeekdayException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidWeekday(
+            InvalidWeekdayException ex, WebRequest request) {
+        return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler({InvalidConditionTypeException.class, InvalidOperatorException.class})
+    public ResponseEntity<Map<String, Object>> handleInvalidPromotionDomainExceptions(
+            RuntimeException ex, WebRequest request) {
         return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
     }
 
     @ExceptionHandler({NotAmountException.class,
                         NotWeekdayException.class,
-                        InvalidPromotionBenefitException.class,
                         InvalidConditionCategoryValueException.class,
-                        InvalidConditionProductIdException.class
+                        InvalidConditionProductIdException.class,
+                        NotEvaluatorException.class
                     })
-    public ResponseEntity<Map<String, Object>> handleConditionEvaluatorExceptions(IllegalArgumentException ex, WebRequest request) {
+    public ResponseEntity<Map<String, Object>> handleConditionEvaluatorExceptions(
+            RuntimeException ex, WebRequest request) {
         return makeResponseEntity(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
-    }
-
-    @ExceptionHandler(PromotionNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handlePromotionNotFoundException(PromotionNotFoundException ex, WebRequest request) {
-        return makeResponseEntity(HttpStatus.NOT_FOUND, ex.getMessage(), request);
-    }
-
-    @ExceptionHandler(PromotionAlreadyExists.class)
-    public ResponseEntity<Map<String, Object>> handlePromotionAlreadyExists(PromotionAlreadyExists ex, WebRequest request) {
-        return makeResponseEntity(HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 }

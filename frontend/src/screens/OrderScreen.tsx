@@ -161,7 +161,7 @@ export default function CartScreen() {
           queryClient.invalidateQueries({ queryKey: ["orders", clientId] });
           window.location.href = "/myorders";
         },
-        onError: () => alert("Error al crear el pedido ❌")
+        onError: (error: Error) => alert(`Error al crear el pedido: ${error.message}`)
       }
     );
   };

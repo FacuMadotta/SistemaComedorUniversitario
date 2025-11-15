@@ -69,7 +69,7 @@ public class GlobalExceptionHandler {
         return makeResponseEntity(HttpStatus.UNAUTHORIZED, message, request);
     }
     
-    private static Map<String, Object> createErrorResponse(HttpStatus status, String message, String path) {
+    protected static Map<String, Object> createErrorResponse(HttpStatus status, String message, String path) {
         Map<String, Object> errorResponse = new LinkedHashMap<>();
         errorResponse.put("timestamp", OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
         errorResponse.put("status", status.value());
