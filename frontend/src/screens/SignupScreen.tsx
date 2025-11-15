@@ -4,11 +4,13 @@ import { SignupRequestSchema } from "@/models/Login";
 import { useSignup } from "@/services/UserServices";
 import {ImageField} from "@/components/form-components/InputFields/InputFields";
 import { ErrorContainer } from "@/components/form-components/ErrorContainer/ErrorContainer";
+import { useState } from "react";
 
 import styles from "../styles/SignupScreen.module.css";
 import inputStyles from "@/components/form-components/InputFields/InputFields.module.css";
 
 export const SignupScreen = () => {
+  const [isAdmin, setIsAdmin] = useState(false);
   const { mutate, error, isSuccess, data } = useSignup();
 
   const formData = useAppForm({
@@ -21,6 +23,7 @@ export const SignupScreen = () => {
         direction:"",
         role: "ROLE_USER",
         profile_image:"",
+        adminPassword: "",
     },
     validators: {
       onChange: SignupRequestSchema,
@@ -34,7 +37,7 @@ export const SignupScreen = () => {
       <CommonLayout>
         <div className={styles.successContainer}>
           <h1>Registro Exitoso</h1>
-          <p>{data.message || "Usuario creado exitosamente. Revisa tu email para confirmar la cuenta."}</p>
+          <p>{(data as any)?.message || "Usuario creado exitosamente. Revisa tu email para confirmar la cuenta."}</p>
           <p>
             <a href="/login">Ir al Login</a>
           </p>
@@ -69,8 +72,8 @@ export const SignupScreen = () => {
                         onBlur={field.handleBlur}
                       />
                       <ErrorContainer
-                        errors={field.state.meta.errors.map((err) => ({
-                          message: err ? (typeof err === "string" ? err : String(err.message ?? err)) : "Invalid age",
+                        errors={field.state.meta.errors.map((err: any) => ({
+                          message: err ? (typeof err === "string" ? err : String((err as any).message ?? err)) : "Invalid age",
                         }))}
                       />
                     </div>
@@ -95,13 +98,23 @@ export const SignupScreen = () => {
                     <input
                       type="checkbox"
                       checked={field.state.value === "ROLE_ADMIN"}
-                      onChange={() => field.handleChange(field.state.value === "ROLE_ADMIN" ? "ROLE_USER" : "ROLE_ADMIN")}
+                      onChange={() => {
+                        const newRole = field.state.value === "ROLE_ADMIN" ? "ROLE_USER" : "ROLE_ADMIN";
+                        field.handleChange(newRole);
+                        setIsAdmin(newRole === "ROLE_ADMIN");
+                      }}
                     />
                     Admin
                   </label>
                 </>
               )}
             />
+            {isAdmin && (
+              <formData.AppField
+                name="adminPassword"
+                children={(field) => <field.PasswordField label="Admin Password" />}
+              />
+            )}
           </formData.FormContainer>
         </formData.AppForm>
       </div>

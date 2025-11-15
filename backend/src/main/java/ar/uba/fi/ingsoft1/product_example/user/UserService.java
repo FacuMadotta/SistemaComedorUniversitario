@@ -8,6 +8,7 @@ import ar.uba.fi.ingsoft1.product_example.user.enums.TokenValidationResult;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -28,6 +29,9 @@ class UserService implements UserDetailsService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final RefreshTokenService refreshTokenService;
+
+    @Value("${app.admin.creation.password}")
+    private String adminCreationPassword;
 
     @Autowired
     UserService(
@@ -65,11 +69,16 @@ class UserService implements UserDetailsService {
     Optional<User> createUserUnverified(UserCreateDTO data) {
         if (userRepository.findByUsername(data.username()).isPresent()) {
             return Optional.empty();
-        } else {
-            var user = data.asUser(passwordEncoder::encode);
-            userRepository.save(user);
-            return Optional.of(user);
         }
+        if ("ROLE_ADMIN".equals(data.role())) {
+            if (data.adminPassword() == null || !data.adminPassword().equals(adminCreationPassword)) {
+                throw new IllegalArgumentException("Contraseña de administrador incorrecta");
+            }
+        }
+        
+        var user = data.asUser(passwordEncoder::encode);
+        userRepository.save(user);
+        return Optional.of(user);
     }
 
     Optional<TokenDTO> loginUser(UserCredentials data) {

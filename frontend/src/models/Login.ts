@@ -9,6 +9,15 @@ export const SignupRequestSchema = z.object({
     direction: z.string().min(1, "Direction must not be empty"),
     role: z.string(),
     profile_image: z.string(),
+    adminPassword: z.string(),
+}).refine((data) => {
+    if (data.role === "ROLE_ADMIN") {
+        return data.adminPassword.length > 0;
+    }
+    return true;
+}, {
+    message: "Admin password is required for admin users",
+    path: ["adminPassword"],
 });
 
 export type SignupRequest = z.infer<typeof SignupRequestSchema>;
