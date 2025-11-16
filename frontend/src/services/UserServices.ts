@@ -4,6 +4,8 @@ import { BASE_API_URL } from "@/config/app-query-client";
 import { AuthResponseSchema, LoginRequest, SignupRequest, ForgotPasswordRequest, ResetPasswordRequest } from "@/models/Login";
 import { useToken } from "@/services/TokenContext";
 
+const TOKEN_STORAGE_KEY = "tokens";
+
 export function useLogin() {
   const [, setToken] = useToken();
 
@@ -144,7 +146,11 @@ export async function auth(method: "PUT" | "POST", endpoint: string, data: objec
     },
     body: JSON.stringify(data),
   });
-
+  if (response.status === 401) {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    window.location.href = "/login";
+    throw new Error("Sesión expirada, por favor volvé a iniciar sesión.");
+  }
   if (response.ok) {
     return AuthResponseSchema.parse(await response.json());
   } else {
