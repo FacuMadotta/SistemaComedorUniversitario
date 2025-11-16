@@ -127,7 +127,8 @@ export async function updateUser(token: string, body: any) {
   });
 
   if (!res.ok) {
-    throw new Error("Error al actualizar usuario");
+    const errorData = await res.json().catch(() => ({ message: "Error desconocido" }));
+    throw new Error(errorData.message || `Error ${res.status}`);
   }
 
   return res.json();

@@ -107,8 +107,9 @@ export default function UserProfile() {
       setEditing(null);
       setMessage("Datos actualizados correctamente");
       setTimeout(() => setMessage(null), 2500);
-    } catch {
-      setMessage("No se pudo actualizar el usuario.");
+    } catch (error: any) {
+      const errMsg = error instanceof Error ? error.message : String(error);
+      setMessage(errMsg || "No se pudo actualizar el usuario.");
       setTimeout(() => setMessage(null), 2500);
     }
   };
