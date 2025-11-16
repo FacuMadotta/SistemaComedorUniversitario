@@ -45,9 +45,11 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     value: string;
     target_product_id?: number | null;  
   }>({ benefit_type: "", value: "0", target_product_id: null });
+  const [initializing, setInitializing] = useState(false);
 
   useEffect(() => {
     if (editingId && promotionQuery.data) {
+      setInitializing(true);
       const p = promotionQuery.data;
       setName(p.name);
       setDescription((p as any).description ?? "");
@@ -79,6 +81,8 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
           target_product_id: (p as any).benefits.target_product_id ?? null,
         });
       }
+      // finished initializing from server
+      setTimeout(() => setInitializing(false), 0);
     }
   }, [editingId, promotionQuery.data]);
 
@@ -100,6 +104,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
   };
 
   useEffect(() => {
+    if (initializing) return;
     if (type === "2x1") {
       setBenefit((b) => {
         if (b.benefit_type !== "BUY_X_GET_Y_FREE") {
