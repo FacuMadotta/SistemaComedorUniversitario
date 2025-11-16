@@ -28,13 +28,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("to") ZonedDateTime to
     );
 
-    @Query("SELECT new ar.uba.fi.ingsoft1.product_example.menu.PeriodDemandDTO(CAST(DATE(o.timeOrdered) AS STRING), COUNT(o)) " +
-           "FROM Order o " +
-           "WHERE o.status = :status " +
-            "AND o.timeOrdered >= COALESCE(:from, o.timeOrdered) " +
-            "AND o.timeOrdered <= COALESCE(:to, o.timeOrdered) " +
-           "GROUP BY DATE(o.timeOrdered) " +
-           "ORDER BY DATE(o.timeOrdered) ASC")
+    @Query("SELECT new ar.uba.fi.ingsoft1.product_example.menu.PeriodDemandDTO(CAST(FUNCTION('to_char', FUNCTION('timezone', 'America/Argentina/Buenos_Aires', o.timeOrdered), 'YYYY-MM-DD') AS string), COUNT(o)) " +
+            "FROM Order o " +
+            "WHERE o.status = :status " +
+             "AND o.timeOrdered >= COALESCE(:from, o.timeOrdered) " +
+             "AND o.timeOrdered <= COALESCE(:to, o.timeOrdered) " +
+            "GROUP BY CAST(FUNCTION('to_char', FUNCTION('timezone', 'America/Argentina/Buenos_Aires', o.timeOrdered), 'YYYY-MM-DD') AS string) " +
+            "ORDER BY CAST(FUNCTION('to_char', FUNCTION('timezone', 'America/Argentina/Buenos_Aires', o.timeOrdered), 'YYYY-MM-DD') AS string) ASC")
     List<PeriodDemandDTO> getDemandByDay(
             @Param("status") OrderStatus status,
             @Param("from") ZonedDateTime from,
