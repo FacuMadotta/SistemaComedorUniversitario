@@ -126,7 +126,18 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     if (!name) return "Nombre requerido";
     if (name.trim().length > 50) return "El nombre no puede superar los 50 caracteres";
     if (!startDate || !endDate) return "Fechas requeridas";
-    if (new Date(startDate) > new Date(endDate)) return "Fecha inicio mayor a fin";
+    const parseYMD = (s?: string) => {
+      if (!s) return null;
+      const datePart = String(s).split("T")[0];
+      const parts = datePart.split("-").map((x) => Number(x));
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+
+    const sd = parseYMD(startDate);
+    const ed = parseYMD(endDate);
+    if (!sd || !ed) return "Fechas inválidas";
+    if (sd > ed) return "La fecha de inicio no puede ser mayor que la fecha de fin";
     if ((description ?? "").trim().length > 100) return "La descripción no puede superar los 100 caracteres";
     if (type === "porcentaje_producto") {
       if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción por porcentaje";

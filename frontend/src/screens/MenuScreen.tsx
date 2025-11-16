@@ -42,6 +42,14 @@ export default function SimpleMenuScreen() {
     const { data: involvedProductIds } = usePromotionInvolvedProductIds();
     const involvedSet = new Set<number>(involvedProductIds ?? []);
 
+    const parseYMD = (s?: string | null) => {
+        if (!s) return null;
+        const datePart = String(s).split("T")[0];
+        const parts = datePart.split("-").map((x) => Number(x));
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const {name, value, type} = e.target;
         if (type === "checkbox" && "checked" in e.target) {
@@ -363,8 +371,14 @@ export default function SimpleMenuScreen() {
                                     <p className="item-description">{p.description}</p>
                                     <div style={{ fontSize: "0.85rem", color: "#555" }}>
                                         {p.type ? <span style={{ marginRight: 8 }}>Tipo: {p.type}</span> : null}
-                                        <span>Desde: {new Date(p.start_date).toLocaleDateString()}</span>
-                                        <span style={{ marginLeft: 8 }}>Hasta: {new Date(p.end_date).toLocaleDateString()}</span>
+                                        <span>Desde: {(() => {
+                                            const sd = parseYMD(p.start_date);
+                                            return sd ? sd.toLocaleDateString() : "-";
+                                        })()}</span>
+                                        <span style={{ marginLeft: 8 }}>Hasta: {(() => {
+                                            const ed = parseYMD(p.end_date);
+                                            return ed ? ed.toLocaleDateString() : "-";
+                                        })()}</span>
                                     </div>
                                 </div>
                             ))}
