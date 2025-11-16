@@ -4,6 +4,7 @@ import { useUserInfo } from "@/services/AuthUtils";
 import { useAccessTokenGetter } from "@/services/TokenContext";
 import { getUserById, updateUser } from "@/services/UserServices";
 import { UpdateUserSchema } from "@/models/UpdateUser";
+import defaultProfileImage from "@/imgs/default_profile_image.png";
 
 interface UserData {
   username: string;
@@ -15,7 +16,7 @@ interface UserData {
   profile_image: string;
 }
 
-const DEFAULT_PROFILE_IMAGE = "/default_profile_image.png";
+const DEFAULT_PROFILE_IMAGE = defaultProfileImage;
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -74,7 +75,15 @@ export default function UserProfile() {
   }, [userInfo?.id, getAccessToken]);
 
   const handleSave = async () => {
-    if (!editData) return;
+    if (!editData || !userData) return;
+
+    const hasChanges =
+      editData.username !== userData.username ||
+      editData.direction !== userData.direction ||
+      editData.age !== userData.age ||
+      editData.profile_image !== userData.profile_image;
+
+    if (!hasChanges) return;
 
     try {
       const token = await getAccessToken();
@@ -97,10 +106,10 @@ export default function UserProfile() {
         return;
       }
 
-      if (editData.username !== userData?.username) body.username = editData.username;
-      if (editData.direction !== userData?.direction) body.direction = editData.direction;
-      if (editData.age !== userData?.age) body.age = editData.age;
-      if (editData.profile_image !== userData?.profile_image)
+      if (editData.username !== userData.username) body.username = editData.username;
+      if (editData.direction !== userData.direction) body.direction = editData.direction;
+      if (editData.age !== userData.age) body.age = editData.age;
+      if (editData.profile_image !== userData.profile_image)
         body.profile_image = editData.profile_image;
 
       await updateUser(token, body);
@@ -119,6 +128,14 @@ export default function UserProfile() {
   if (loading) return <CommonLayout><p>Cargando datos...</p></CommonLayout>;
   if (error) return <CommonLayout><p style={{ color: "red" }}>{error}</p></CommonLayout>;
   if (!userData || !editData) return <CommonLayout><p>No se encontró información del usuario</p></CommonLayout>;
+
+  const hasChanges =
+    editData.username !== userData.username ||
+    editData.direction !== userData.direction ||
+    editData.age !== userData.age ||
+    editData.profile_image !== userData.profile_image;
+
+  const canRemovePhoto = !!editData.profile_image;
 
   const cardBgColor = isDarkMode ? "#1e1e1e" : "#f7f7f7";
   const textColor = isDarkMode ? "#f0f0f0" : "#000";
@@ -154,10 +171,10 @@ export default function UserProfile() {
             }}
           >
             <div style={{
-                position: "relative",
-                width: 120,
-                height: 120,
-              }}>
+              position: "relative",
+              width: 120,
+              height: 120,
+            }}>
               <img
                 src={editData.profile_image || DEFAULT_PROFILE_IMAGE}
                 alt="Foto"
@@ -180,41 +197,43 @@ export default function UserProfile() {
                   setEditData({ ...editData, profile_image: base64 });
                 }}
               />
-                   <button
-                      onClick={() => document.getElementById("fileInput")?.click()}
-                      style={{
-                        position: "absolute",
-                        right: 4,
-                        bottom: 4,
-                        padding: 4,
-                        borderRadius: "999px",
-                        border: "none",
-                        backgroundColor: isDarkMode ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.12)",
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      {PencilIcon("#f9fafb")}
-                    </button>
-
-                </div>
-
               <button
-                onClick={() => {
-                  setEditData({ ...editData, profile_image: "" });
-                }}
+                onClick={() => document.getElementById("fileInput")?.click()}
                 style={{
-                  padding: "6px 16px",
-                  fontSize: "0.9rem",
+                  position: "absolute",
+                  right: 4,
+                  bottom: 4,
+                  padding: 4,
                   borderRadius: "999px",
-                  border: "1px solid #dc3545",
-                  backgroundColor: isDarkMode ? "#2b1517" : "#fff5f5",
-                  color: "#dc3545",
+                  border: "none",
+                  backgroundColor: isDarkMode ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.12)",
                   cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                 }}
               >
+                {PencilIcon("#f9fafb")}
+              </button>
+            </div>
+
+            <button
+              onClick={() => {
+                if (!canRemovePhoto) return;
+                setEditData({ ...editData, profile_image: "" });
+              }}
+              disabled={!canRemovePhoto}
+              style={{
+                padding: "6px 16px",
+                fontSize: "0.9rem",
+                borderRadius: "999px",
+                border: "1px solid #dc3545",
+                backgroundColor: isDarkMode ? "#2b1517" : "#fff5f5",
+                color: "#dc3545",
+                cursor: canRemovePhoto ? "pointer" : "not-allowed",
+                opacity: canRemovePhoto ? 1 : 0.5,
+              }}
+            >
               Quitar foto
             </button>
           </div>
@@ -295,13 +314,15 @@ export default function UserProfile() {
 
           <button
             onClick={handleSave}
+            disabled={!hasChanges}
             style={{
               marginTop: 20,
               padding: "10px 20px",
-              backgroundColor: "#007bff",
+              backgroundColor: hasChanges ? "#007bff" : "#6b7280",
               color: "#fff",
               borderRadius: "6px",
-              cursor: "pointer"
+              cursor: hasChanges ? "pointer" : "not-allowed",
+              opacity: hasChanges ? 1 : 0.6,
             }}
           >
             Guardar cambios
