@@ -134,7 +134,7 @@ export async function updateUser(token: string, body: any) {
 }
 
 
-async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
+export async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
   const response = await fetch(BASE_API_URL + endpoint, {
     method,
     headers: {
