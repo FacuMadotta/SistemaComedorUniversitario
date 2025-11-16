@@ -218,7 +218,17 @@ class UserRestController {
 
         User user = userOpt.get();
 
-        if (data.username() != null) user.setUsername(data.username());
+        if (data.username() != null) {
+            String newUsername = data.username();
+            if (!newUsername.equals(user.getUsername())) {
+                Optional<User> other = userService.findByUsername(newUsername);
+                if (other.isPresent() && other.get().getId() != null && !other.get().getId().equals(user.getId())) {
+                    return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "El email ingresado ya existe en el sistema"));
+                }
+                user.setUsername(newUsername);
+            }
+        }
+
         if (data.direction() != null) user.setDirection(data.direction());
         if (data.age() != null) user.setAge(data.age());
         if (data.profile_image() != null) user.setProfile_image(data.profile_image());
