@@ -3,7 +3,7 @@ import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useUserInfo } from "@/services/AuthUtils";
 import { useAccessTokenGetter } from "@/services/TokenContext";
 import { getUserById, updateUser } from "@/services/UserServices";
-import { UpdateUserSchema } from "@/models/UpdateUser"
+import { UpdateUserSchema } from "@/models/UpdateUser";
 
 interface UserData {
   username: string;
@@ -14,6 +14,8 @@ interface UserData {
   direction: string;
   profile_image: string;
 }
+
+const DEFAULT_PROFILE_IMAGE = "/default_profile_image.png";
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -85,12 +87,12 @@ export default function UserProfile() {
           const field = String(issue.path[0]);
           return `${field}: ${issue.message}`;
         });
-      
+
         setMessage(
           "Revisá los datos ingresados:\n" +
           msgs.join("\n")
         );
-      
+
         setTimeout(() => setMessage(null), 4000);
         return;
       }
@@ -99,7 +101,7 @@ export default function UserProfile() {
       if (editData.direction !== userData?.direction) body.direction = editData.direction;
       if (editData.age !== userData?.age) body.age = editData.age;
       if (editData.profile_image !== userData?.profile_image)
-        body.profile_image = editData.profile_image;      
+        body.profile_image = editData.profile_image;
 
       await updateUser(token, body);
 
@@ -142,20 +144,30 @@ export default function UserProfile() {
           backgroundColor: cardBgColor,
           boxShadow: `0 2px 5px ${shadowColor}`,
         }}>
-
-          <div style={{ position: "relative", display: "inline-block" }}>
-            <img
-              src={editData.profile_image}
-              alt="Foto"
-              style={{
-                width: "120px",
-                height: "120px",
-                borderRadius: "50%",
-                objectFit: "cover",
-                marginBottom: "1rem",
-              }}
-            />
-
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "0.75rem",
+              marginBottom: "1rem",
+            }}
+          >
+            <div style={{
+                position: "relative",
+                width: 120,
+                height: 120,
+              }}>
+              <img
+                src={editData.profile_image || DEFAULT_PROFILE_IMAGE}
+                alt="Foto"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                }}
+              />
               <input
                 id="fileInput"
                 type="file"
@@ -164,26 +176,46 @@ export default function UserProfile() {
                 onChange={async (e) => {
                   if (!e.target.files?.length) return;
                   const file = e.target.files[0];
-
                   const base64 = await fileToBase64(file);
-
                   setEditData({ ...editData, profile_image: base64 });
                 }}
               />
+                   <button
+                      onClick={() => document.getElementById("fileInput")?.click()}
+                      style={{
+                        position: "absolute",
+                        right: 4,
+                        bottom: 4,
+                        padding: 4,
+                        borderRadius: "999px",
+                        border: "none",
+                        backgroundColor: isDarkMode ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.12)",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {PencilIcon("#f9fafb")}
+                    </button>
 
-            <button
-              onClick={() => document.getElementById("fileInput")?.click()}
-              style={{
-                position: "absolute",
-                bottom: 10,
-                right: 10,
-                background: "rgba(0,0,0,0.6)",
-                borderRadius: "50%",
-                padding: "6px",
-                cursor: "pointer",
-              }}
-            >
-              {PencilIcon("#fff")}
+                </div>
+
+              <button
+                onClick={() => {
+                  setEditData({ ...editData, profile_image: "" });
+                }}
+                style={{
+                  padding: "6px 16px",
+                  fontSize: "0.9rem",
+                  borderRadius: "999px",
+                  border: "1px solid #dc3545",
+                  backgroundColor: isDarkMode ? "#2b1517" : "#fff5f5",
+                  color: "#dc3545",
+                  cursor: "pointer",
+                }}
+              >
+              Quitar foto
             </button>
           </div>
 
