@@ -81,7 +81,6 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
           target_product_id: (p as any).benefits.target_product_id ?? null,
         });
       }
-      // finished initializing from server
       setTimeout(() => setInitializing(false), 0);
     }
   }, [editingId, promotionQuery.data]);
@@ -155,6 +154,13 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     if (type === "porcentaje_producto") {
       if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción por porcentaje";
       if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese un porcentaje mayor a 0";
+      if (Number(benefit.value) > 100) return "El porcentaje no puede ser mayor a 100";
+    }
+
+    // For percentage discounts on total amount
+    if (benefit.benefit_type === "PERCENTAGE_DISCOUNT") {
+      if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese un porcentaje mayor a 0";
+      if (Number(benefit.value) > 100) return "El porcentaje no puede ser mayor a 100";
     }
     if (type === "2x1" || benefit.benefit_type === "BUY_X_GET_Y_FREE") {
       if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción 2x1";
@@ -296,12 +302,18 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     </option>
                   ))}
                 </select>
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, amount: e.target.value ? Number(e.target.value) : null })} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => {
+                  const v = e.target.value ? Number(e.target.value) : null;
+                  setTempCondition({ ...tempCondition, amount: v !== null ? Math.max(0, v) : null });
+                }} />
               </>
             )}
 
             {tempCondition.condition_type === "MINIMUM_AMOUNT" && (
-              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" step="0.01" placeholder="Monto mínimo" value={tempCondition.amount ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, amount: e.target.value ? Number(e.target.value) : null })} />
+              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" min="0" step="0.01" placeholder="Monto mínimo" value={tempCondition.amount ?? ""} onChange={(e) => {
+                const v = e.target.value ? Number(e.target.value) : null;
+                setTempCondition({ ...tempCondition, amount: v !== null ? Math.max(0, v) : null });
+              }} />
             )}
 
             {tempCondition.condition_type === "SPECIFIC_DAY" && (
@@ -320,7 +332,10 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
             {tempCondition.condition_type === "CATEGORY_COUNT" && (
               <>
                 <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} placeholder="Categoría objetivo" value={tempCondition.condition_value ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, condition_value: e.target.value })} />
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, amount: e.target.value ? Number(e.target.value) : null })} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => {
+                  const v = e.target.value ? Number(e.target.value) : null;
+                  setTempCondition({ ...tempCondition, amount: v !== null ? Math.max(0, v) : null });
+                }} />
               </>
             )}
 
@@ -431,12 +446,25 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     ))}
                   </select>
                 )}
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" step="0.01" placeholder="% Descuento" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" max="100" step="0.01" placeholder="% Descuento" value={benefit.value} onChange={(e) => {
+                  const raw = e.target.value;
+                  const num = Number(raw);
+                  if (raw === "" || isNaN(num)) {
+                    setBenefit((b) => ({ ...b, value: raw }));
+                  } else {
+                    const clamped = Math.min(100, Math.max(0, num));
+                    setBenefit((b) => ({ ...b, value: String(clamped) }));
+                  }
+                }} />
               </>
             )}
 
             {benefit.benefit_type === "FIXED_AMOUNT_DISCOUNT" && (
-              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" step="0.01" placeholder="Valor a descontar" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
+              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" min="0" step="0.01" placeholder="Valor a descontar" value={benefit.value} onChange={(e) => {
+                const raw = e.target.value;
+                const num = Number(raw);
+                setBenefit((b) => ({ ...b, value: raw !== "" && !isNaN(num) && num < 0 ? "0" : raw }));
+              }} />
             )}
 
             {benefit.benefit_type === "BUY_X_GET_Y_FREE" && (
@@ -449,7 +477,11 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     </option>
                   ))}
                 </select>
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Unidades gratis" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" placeholder="Unidades gratis" value={benefit.value} onChange={(e) => {
+                  const raw = e.target.value;
+                  const num = Number(raw);
+                  setBenefit((b) => ({ ...b, value: raw !== "" && !isNaN(num) && num < 0 ? "0" : raw }));
+                }} />
               </>
             )}
           </div>
