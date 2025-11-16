@@ -55,6 +55,14 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
       setStartDate((p as any).start_date?.split?.("T")?.[0] ?? (p as any).start_date ?? "");
       setEndDate((p as any).end_date?.split?.("T")?.[0] ?? (p as any).end_date ?? "");
   setActive(p.active ?? true);
+      if ((p as any).type) {
+        setType((p as any).type);
+      } else if ((p as any).benefits) {
+        const bt = (p as any).benefits.benefit_type;
+        if (bt === "BUY_X_GET_Y_FREE") setType("2x1");
+        else if (bt === "PERCENTAGE_DISCOUNT" || bt === "FIXED_AMOUNT_DISCOUNT") setType("porcentaje");
+        else if (bt === "PRODUCT_DISCOUNT") setType("porcentaje_producto");
+      }
       // Attempt to map existing conditions/benefits if returned by backend
       if ((p as any).conditions) {
         setConditions((p as any).conditions.map((c: any) => ({
