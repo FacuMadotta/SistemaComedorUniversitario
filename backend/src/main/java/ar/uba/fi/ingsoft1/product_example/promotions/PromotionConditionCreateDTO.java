@@ -26,7 +26,7 @@ public class PromotionConditionCreateDTO {
                 .condition_type(condition.getCondition_type().name())
                 .condition_value(condition.getCondition_value())
                 .amount(condition.getAmount())
-                .week_day(condition.getWeek_day() != null ? condition.getWeek_day().ordinal() : null)
+                .week_day(condition.getWeek_day() != null ? condition.getWeek_day().getDayNumber() : null)
                 .build();
     }
 
