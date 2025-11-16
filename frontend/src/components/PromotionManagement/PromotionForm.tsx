@@ -16,6 +16,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
   const create = usePromotionCreate();
   const update = useEditPromotion();
 
+  const [isDark, setIsDark] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [type, setType] = useState<"2x1" | "porcentaje" | "porcentaje_producto">("2x1");
@@ -43,6 +44,14 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     value: string;
     target_product_id?: number | null;  
   }>({ benefit_type: "", value: "0", target_product_id: null });
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    setIsDark(mq.matches);
+    const listener = (e: MediaQueryListEvent) => setIsDark(e.matches);
+    mq.addEventListener("change", listener);
+    return () => mq.removeEventListener("change", listener);
+  }, []);
 
   useEffect(() => {
     if (editingId && promotionQuery.data) {
@@ -207,7 +216,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
   };
 
   return (
-    <div className="form-container" style={{ maxWidth: 900, margin: '0 auto', alignContent: 'center' }}>
+    <div className="form-container" style={{ maxWidth: 900, margin: '0 auto', alignContent: 'center', background: isDark ? "#1e1e1e" : "#fff"}}>
       <h2 className="form-title" style={{ textAlign: 'center', margin: '0 auto'}}>{editingId ? "Editar promoción" : "Crear promoción"}</h2>
       <form onSubmit={handleSubmit} className="centered-form">
         <div className="form-group">
@@ -247,7 +256,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
         </div>
 
         <div style={{ marginTop: 12 }}>
-          <h4 style={{ marginBottom: 8, color: '#333' }}>Condición</h4>
+          <h4 style={{ marginBottom: 8, color: isDark ? "#fff" : "#333" }}>Condición</h4>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
             <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }}
               value={tempCondition.condition_type ?? ""}
@@ -327,7 +336,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
         </div>
 
         <div style={{ marginTop: 12 }}>
-          <h4 style={{ marginBottom: 8, color: '#333' }}>Beneficio</h4>
+          <h4 style={{ marginBottom: 8, color: isDark ? "#fff" : "#333" }}>Beneficio</h4>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", justifyContent: "center" }}>
             <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={benefit.benefit_type} onChange={(e) => setBenefit((b) => ({ ...b, benefit_type: e.target.value }))}>
               {type === "porcentaje" && (
