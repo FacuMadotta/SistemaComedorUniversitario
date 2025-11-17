@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useUserInfo } from "@/services/AuthUtils";
+import logoFiuba from "@/imgs/logo_fiuba.png";
 
 export const MainScreen = () => {
   const user = useUserInfo();
@@ -156,7 +157,7 @@ export const MainScreen = () => {
       <div style={cardStyle}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
               <img
-                    src="/logo_fiuba.png"
+                    src={logoFiuba}
                     alt="FIUBA Logo"
                     style={{
                       width: "80px",
