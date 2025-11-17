@@ -23,17 +23,17 @@ export function Login({ onSubmit, submitError, onForgotPassword }: Props) {
 
   return (
     <div className={styles.loginContainer}>
-      <h1 className={styles.centered}>Log In</h1>
+      <h1 className={styles.centered}>Iniciar Sesión</h1>
       <formData.AppForm>
         <formData.FormContainer extraError={submitError}>
-          <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
-          <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
+          <formData.AppField name="username" children={(field) => <field.TextField label="Usuario" />} />
+          <formData.AppField name="password" children={(field) => <field.PasswordField label="Contraseña" />} />
         </formData.FormContainer>
       </formData.AppForm>
 
       <div className={styles.authLinks}>
         <button type="button" onClick={onForgotPassword}>
-          Forgot your password?
+          ¿Olvidaste tu contraseña?
         </button>
       </div>
     </div>

@@ -12,6 +12,15 @@ type User = {
   role: string;
 };
 
+const getRoleDisplayName = (role: string): string => {
+  const roleMap: Record<string, string> = {
+    ROLE_USER: "Usuario",
+    ROLE_CHEF: "Chef",
+    ROLE_ADMIN: "Administrador",
+  };
+  return roleMap[role] || role;
+};
+
 export default function UserListScreen() {
   const getAccessToken = useAccessTokenGetter();
   const queryClient = useQueryClient();
@@ -100,7 +109,7 @@ export default function UserListScreen() {
                 <div>
                   <div style={{ fontWeight: 600 }}>{u.name} {u.surname}</div>
                   <div style={{ color: "#555" }}>{u.username}</div>
-                  <div style={{ marginTop: 6, fontSize: "0.9rem" }}>Rol: {u.role}</div>
+                  <div style={{ marginTop: 6, fontSize: "0.9rem" }}>Rol: {getRoleDisplayName(u.role)}</div>
                 </div>
 
                 <div style={{ display: "flex", gap: "0.5rem" }}>

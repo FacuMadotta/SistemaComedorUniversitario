@@ -49,16 +49,16 @@ export const SignupScreen = () => {
   return (
     <CommonLayout>
       <div className={styles.signupContainer}>
-        <h1>Sign Up</h1>
+        <h1>Registrarse</h1>
         <formData.AppForm>
           <formData.FormContainer extraError={error}>
-            <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
-            <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
-              <formData.AppField name="name" children={(field) => <field.TextField label="Name" />} />
-              <formData.AppField name="surname" children={(field) => <field.TextField label="Surname" />} />
+            <formData.AppField name="username" children={(field) => <field.TextField label="Usuario" />} />
+            <formData.AppField name="password" children={(field) => <field.PasswordField label="Contraseña" />} />
+              <formData.AppField name="name" children={(field) => <field.TextField label="Nombre" />} />
+              <formData.AppField name="surname" children={(field) => <field.TextField label="Apellido" />} />
               <formData.AppField name="age" children={(field) => (
                   <div style={{ gridColumn: 'span 2', display: 'grid', gridTemplateColumns: '200px 1fr', alignItems: 'stretch', gap: '1rem' }}>
-                    <label htmlFor="age" className={inputStyles.label}>Age</label>
+                    <label htmlFor="age" className={inputStyles.label}>Edad</label>
                     <div className={inputStyles.dataContainer}>
                       <input
                         id="age"
@@ -73,18 +73,18 @@ export const SignupScreen = () => {
                       />
                       <ErrorContainer
                         errors={field.state.meta.errors.map((err: any) => ({
-                          message: err ? (typeof err === "string" ? err : String((err as any).message ?? err)) : "Invalid age",
+                          message: err ? (typeof err === "string" ? err : String((err as any).message ?? err)) : "Edad inválida",
                         }))}
                       />
                     </div>
                   </div>
               )} />
-              <formData.AppField name="direction" children={(field) => <field.TextField label="Direction" />} />
+              <formData.AppField name="direction" children={(field) => <field.TextField label="Dirección" />} />
               <formData.AppField
                   name="profile_image"
                   children={(field) => (
                       <ImageField
-                          label="ProfileImage"
+                          label="Imagen de Perfil"
                           value={field.state.value}
                           onChange={field.handleChange}
                       />
@@ -112,7 +112,7 @@ export const SignupScreen = () => {
             {isAdmin && (
               <formData.AppField
                 name="adminPassword"
-                children={(field) => <field.PasswordField label="Admin Password" />}
+                children={(field) => <field.PasswordField label="Contraseña de Administrador" />}
               />
             )}
           </formData.FormContainer>

@@ -24,10 +24,10 @@ const LoggedOutLinks = () => {
   return (
     <>
       <li>
-        <Link href="/login">Log in</Link>
+        <Link href="/login">Iniciar Sesión</Link>
       </li>
       <li>
-        <Link href="/signup">Sign Up</Link>
+        <Link href="/signup">Registrarse</Link>
       </li>
     </>
   );
@@ -47,7 +47,7 @@ const LoggedInLinks = () => {
   return (
     <>
       <li>
-        <Link href="/under-construction">Main Page</Link>
+        <Link href="/under-construction">Página Principal</Link>
       </li>
       {isChef ? <></> : <li>
         <Link href="/menu">Menús</Link>
@@ -74,7 +74,7 @@ const LoggedInLinks = () => {
         <Link href="/profile">Mi Perfil</Link>
       </li>
       <li>
-        <button onClick={logOut}>Log out</button>
+        <button onClick={logOut}>Cerrar Sesión</button>
       </li>
     </>
   );
