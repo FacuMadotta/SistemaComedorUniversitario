@@ -18,8 +18,6 @@ import ar.uba.fi.ingsoft1.product_example.common.exception.ClientNotFound;
 
 import java.util.List;
 import java.util.Map;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
@@ -43,12 +41,17 @@ public class OrderService {
         long totalPrice = 0;
         int totalMenus = 0;
         int maxEstimatedTime = 0; 
+        
+        Map<Long, String> menuNames = new java.util.HashMap<>();
+
         for (Map.Entry<Long, Integer> entry : menuQuantities.entrySet()) {
             Menu menu = menuRepository.findById(entry.getKey())
                     .orElseThrow(() -> new MenuNotFoundException(entry.getKey()));
             totalPrice += menu.getPrice() * entry.getValue();
             int cantidad = entry.getValue();
             totalMenus += cantidad;
+
+            menuNames.put(menu.getId(), menu.getName());
 
             if (menu.getEstimatedTime() != null && menu.getEstimatedTime() > maxEstimatedTime) {
                 maxEstimatedTime = menu.getEstimatedTime();
@@ -65,6 +68,7 @@ public class OrderService {
         Order order = Order.builder()
             .clientId(clientId)
             .menuQuantities(menuQuantities)
+            .menuNames(menuNames) // Guardamos los nombres en la orden
             .price(finalPrice)
             .status(OrderStatus.ORDEN_TOMADA)
             .timeOrdered(createdAt)
@@ -80,7 +84,6 @@ public class OrderService {
     }
 
     public List<Order> getOrdersByClient(Long clientId) {
-        // Si el cliente no tiene pedidos, devuelve una lista vacía en lugar de lanzar una excepción.
         return orderRepository.findByClientId(clientId);
     }
 
@@ -93,8 +96,14 @@ public class OrderService {
                 Long menuId = entry.getKey();
                 Integer quantityOrdered = entry.getValue();
 
-                Menu menu = menuRepository.findById(menuId)
-                        .orElseThrow(() -> new MenuNotFoundException(entry.getKey()));
+                var menuOptional = menuRepository.findById(menuId);
+                
+                if (menuOptional.isEmpty()) {
+                    order.setStatus(OrderStatus.CANCELADO);
+                    return orderRepository.save(order);
+                }
+
+                Menu menu = menuOptional.get();
 
                 for (Stock stockItem : menu.getStockItems()) {
                     Long ingredientId = stockItem.getIngredient().getId();

@@ -17,8 +17,9 @@ export default function AllOrders() {
   if (isLoading) return <p>Cargando pedidos...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar los pedidos.</p>;
 
-  const ordersList = (orders || []).filter(order => order.status !== "ENTREGADO" && order.status !== "CANCELADO")
-                                    .sort((a, b) => a.id - b.id);
+  const ordersList = (orders || [])
+    .filter(order => order.status !== "ENTREGADO" && order.status !== "CANCELADO")
+    .sort((a, b) => a.id - b.id);
 
   const handleStatusChange = (orderId: number, newStatus: OrderStatus) => {
     setUpdatingId(orderId);
@@ -28,7 +29,7 @@ export default function AllOrders() {
       {
         onSuccess: (updatedOrder) => {
           if (updatedOrder.status === "CANCELADO") {
-            alert("El pedido fue cancelado automáticamente por falta de stock.");
+            alert("El pedido fue cancelado automáticamente por falta de stock o porque el menú fue eliminado.");
           }
           queryClient.invalidateQueries({ queryKey: ["allOrders"] });
           setUpdatingId(null);
@@ -41,9 +42,15 @@ export default function AllOrders() {
     );
   };
 
-  const getMenuName = (id: number) => {
+  // MODIFICADO: Acepta la orden completa para buscar en menuNames (snapshot)
+  const getMenuName = (id: number, order: any) => {
+    // 1. Prioridad: Nombre histórico guardado en la orden
+    if (order.menuNames && order.menuNames[id]) {
+      return order.menuNames[id];
+    }
+    // 2. Fallback: Buscar en la lista actual de menús
     const menu = menus?.find((m) => m.id === id);
-    return menu ? menu.name : `Menu ${id}`;
+    return menu ? menu.name : `Menú #${id} (Eliminado)`;
   };
 
   return (
@@ -118,7 +125,7 @@ export default function AllOrders() {
                     <ul style={{ marginTop: "6px" }}>
                       {Object.entries(order.menuQuantities).map(([menuId, qty]) => (
                         <li key={menuId}>
-                          {getMenuName(Number(menuId))} × {qty}
+                          {getMenuName(Number(menuId), order)} × {qty}
                         </li>
                       ))}
                     </ul>
