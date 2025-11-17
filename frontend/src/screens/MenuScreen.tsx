@@ -592,7 +592,7 @@ export default function SimpleMenuScreen() {
                         borderRadius: "8px",
                         border: "1px solid #dee2e6"
                     }}>
-                        No hay menús disponibles. ¡Crea el primero!
+                        No hay menús disponibles.
                     </p>
                 )}
             </div>
