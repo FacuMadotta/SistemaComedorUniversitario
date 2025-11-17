@@ -4,6 +4,8 @@ import { BASE_API_URL } from "@/config/app-query-client";
 import { AuthResponseSchema, LoginRequest, SignupRequest, ForgotPasswordRequest, ResetPasswordRequest } from "@/models/Login";
 import { useToken } from "@/services/TokenContext";
 
+const TOKEN_STORAGE_KEY = "tokens";
+
 export function useLogin() {
   const [, setToken] = useToken();
 
@@ -69,7 +71,73 @@ export function useValidateResetToken() {
   });
 }
 
-async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
+export async function getUsers(token: string) {
+  const response = await fetch(`${BASE_API_URL}/users/admin`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Error al obtener la lista de usuarios");
+  }
+
+  return response.json();
+}
+
+export async function getUserById(token: string) {
+  const response = await fetch(`${BASE_API_URL}/users/me`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("Error al obtener la información del usuario");
+  }
+
+  return response.json();
+}
+
+export async function updateUserRole(token: string, body: {userId: number; role: string}) {
+  const res = await fetch(`${BASE_API_URL}/users/modify/role`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    throw new Error("Error al actualizar rol de usuario");
+  }
+
+  return res.json();
+}
+
+export async function updateUser(token: string, body: any) {
+  const res = await fetch(`${BASE_API_URL}/users/modify`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({ message: "Error desconocido" }));
+    throw new Error(errorData.message || `Error ${res.status}`);
+  }
+
+  return res.json();
+}
+
+
+export async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
   const response = await fetch(BASE_API_URL + endpoint, {
     method,
     headers: {
@@ -78,7 +146,11 @@ async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
     },
     body: JSON.stringify(data),
   });
-
+  if (response.status === 401) {
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    window.location.href = "/login";
+    throw new Error("Sesión expirada, por favor volvé a iniciar sesión.");
+  }
   if (response.ok) {
     return AuthResponseSchema.parse(await response.json());
   } else {

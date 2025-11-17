@@ -412,8 +412,7 @@ export default function SimpleMenuScreen() {
                                                 <span className="item-info-value">${menu.price}</span>
                                             </div>
                                             <div style={{textAlign: "center", marginTop: "1rem"}}>
-                                                <span
-                                                    className="availability-badge availability-available">Disponible</span>
+                                                <span className="availability-badge availability-available">Disponible</span>
                                             </div>
                                             {menu.stockItems && menu.stockItems.length > 0 && (
                                                 <div className="item-ingredients">

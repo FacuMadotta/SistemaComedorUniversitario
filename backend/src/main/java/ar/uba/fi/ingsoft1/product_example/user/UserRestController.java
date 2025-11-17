@@ -18,6 +18,9 @@ import java.util.Optional;
 import jakarta.servlet.http.HttpServletRequest;
 import ar.uba.fi.ingsoft1.product_example.web.ControllerResponseHelper;
 import ar.uba.fi.ingsoft1.product_example.web.ApiResponse;
+import java.util.Map;
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @RestController
 @RequestMapping("/users")
@@ -168,5 +171,100 @@ class UserRestController {
         } catch (Exception e) {
             return ControllerResponseHelper.internalError(request);
         }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser() {
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !(authentication.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "No autenticado o token inválido"));
+        }
+        Long userId = userDetails.id();
+        Optional<User> userOpt = userService.findById(userId);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Usuario no encontrado"));
+        }
+        User user = userOpt.get();
+        return ResponseEntity.ok(Map.of(
+            "username", user.getUsername(),
+            "role", user.getRole(),
+            "name", user.getName(),
+            "surname", user.getSurname(),
+            "age", user.getAge(),
+            "direction", user.getDirection(),
+            "profile_image", user.getProfile_image()
+        ));
+    }
+
+    @PatchMapping("/modify")
+    public ResponseEntity<?> updateUser(@Valid @RequestBody UserProfileDTO data) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "No autenticado o token inválido"));
+        }
+
+        Long userId = userDetails.id();
+
+        Optional<User> userOpt = userService.findById(userId);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Usuario no encontrado"));
+        }
+
+        User user = userOpt.get();
+
+        if (data.username() != null) {
+            String newUsername = data.username();
+            if (!newUsername.equals(user.getUsername())) {
+                Optional<User> other = userService.findByUsername(newUsername);
+                if (other.isPresent() && other.get().getId() != null && !other.get().getId().equals(user.getId())) {
+                    return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "El email ingresado ya existe en el sistema"));
+                }
+                user.setUsername(newUsername);
+            }
+        }
+
+        if (data.direction() != null) user.setDirection(data.direction());
+        if (data.age() != null) user.setAge(data.age());
+        if (data.profile_image() != null) user.setProfile_image(data.profile_image());
+
+        userService.saveUser(user);
+
+        return ResponseEntity.ok(Map.of("message", "Usuario actualizado correctamente"));
+    }
+
+    @PatchMapping("/modify/role")
+    public ResponseEntity<?> updateUserRole(@Valid @RequestBody UserRoleDTO data) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "No autenticado o token inválido"));
+        }
+
+        Optional<User> userOpt = userService.findById(data.userId());
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Usuario no encontrado"));
+        }
+
+        User user = userOpt.get();
+
+        if (data.role() != null) user.setRole(data.role());
+
+        userService.saveUser(user);
+
+        return ResponseEntity.ok(Map.of("message", "Rol de usuario actualizado correctamente"));
+    }
+
+    @GetMapping("/admin")
+    @Operation(summary = "Get all users")
+    public ResponseEntity<?> getAllUsers() {
+        return ResponseEntity.ok(userService.getAllUsers());
     }
 }

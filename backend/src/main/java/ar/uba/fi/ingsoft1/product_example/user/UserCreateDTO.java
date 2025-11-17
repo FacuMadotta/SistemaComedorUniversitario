@@ -41,7 +41,10 @@ public record UserCreateDTO(
         String role,
 
         @ValidProfileImage(maxSizeKB = 2048, message = "La imagen de perfil debe ser una imagen válida en formato PNG o JPEG y no debe superar los 512 KB")
-        String profile_image
+        String profile_image,
+
+        // Contraseña requerida solo para crear usuarios admin
+        String adminPassword
 
         ) implements UserCredentials {
 

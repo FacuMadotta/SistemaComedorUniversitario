@@ -70,7 +70,7 @@ export default function SimpleIngredientScreen() {
   const handleUpdateSubmit = (id: number) => {
     const quantity = Number(editFormData.quantity);
     if (isNaN(quantity) || quantity < 0) {
-      alert("Por favor, ingresa una cantidad válida.");
+      alert("Por favor, ingresá una cantidad válida.");
       return;
     }
 
@@ -210,13 +210,13 @@ export default function SimpleIngredientScreen() {
                           marginLeft: "0.5rem",
                           fontWeight: "normal"
                         }}>
-                          (Sin stock)
+                          (Sin Stock)
                         </span>
                       )}
                     </h3>
                     
                     <div className="item-info">
-                      <span className="item-info-label">Cantidad disponible:</span>
+                      <span className="item-info-label">Cantidad Disponible:</span>
                       <span 
                         className="item-info-value"
                         style={{ 

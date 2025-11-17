@@ -24,7 +24,7 @@ export const PromotionList: React.FC = () => {
     return p.active && s <= now && now <= e;
   };
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <div>Cargando...</div>;
   if (!data) return <div>No hay promociones</div>;
 
   return (

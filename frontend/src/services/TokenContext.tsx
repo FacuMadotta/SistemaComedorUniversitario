@@ -2,7 +2,7 @@
 import React, { Dispatch, useCallback, useContext, useState } from "react";
 
 import { AuthResponse, AuthResponseSchema } from "@/models/Login";
-import { useRefresh } from "@/services/UserServices";
+import { useRefresh, auth } from "@/services/UserServices";
 
 const TOKEN_STORAGE_KEY = "tokens";
 
@@ -34,6 +34,18 @@ export const TokenProvider = ({ children }: React.PropsWithChildren) => {
     },
     [setInternalState],
   );
+  React.useEffect(() => {
+    if (state.state === "LOGGED_IN") {
+      auth("PUT", "/sessions", { refreshToken: state.tokens.refreshToken })
+        .then(newTokens => {
+          setState({ state: "LOGGED_IN", tokens: newTokens });
+        })
+        .catch(err => {
+          console.error("Error auto-refresh:", err);
+          setState({ state: "LOGGED_OUT" });
+        });
+    }
+  }, []);
   return <TokenContext.Provider value={[state, setState]}>{children}</TokenContext.Provider>;
 };
 

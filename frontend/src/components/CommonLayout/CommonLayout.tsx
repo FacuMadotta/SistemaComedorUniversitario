@@ -1,9 +1,9 @@
 import React from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary/ErrorBoundary";
 import { useToken } from "@/services/TokenContext";
-import { useIsAdmin } from "@/services/AuthUtils";
+import { useIsAdmin, useIsChef } from "@/services/AuthUtils";
 
 import styles from "./CommonLayout.module.css";
 
@@ -24,10 +24,10 @@ const LoggedOutLinks = () => {
   return (
     <>
       <li>
-        <Link href="/login">Log in</Link>
+        <Link href="/login">Iniciar Sesión</Link>
       </li>
       <li>
-        <Link href="/signup">Sign Up</Link>
+        <Link href="/signup">Registrarse</Link>
       </li>
     </>
   );
@@ -36,36 +36,45 @@ const LoggedOutLinks = () => {
 const LoggedInLinks = () => {
   const [, setTokenState] = useToken();
   const isAdmin = useIsAdmin();
+  const isChef = useIsChef();
+  const [, setLocation] = useLocation();
 
   const logOut = () => {
     setTokenState({ state: "LOGGED_OUT" });
+    setLocation("/signup");
   };
 
   return (
     <>
       <li>
-        <Link href="/under-construction">Main Page</Link>
+        <Link href="/under-construction">Página Principal</Link>
       </li>
-      <li>
+      {isChef ? <></> : <li>
         <Link href="/menu">Menús</Link>
-      </li>
+      </li>}
       {isAdmin ? <li>
         <Link href="/ingredients">Ingredientes</Link>
       </li> : <></>}
       {isAdmin ? <li>
         <Link href="/stats">Estadísticas</Link>
       </li> : <></>}
-      {isAdmin ? <></> : <li>
+      {(isAdmin || isChef) ? <></> : <li>
         <Link href="/myorders">Historial</Link>
       </li> }
-      {isAdmin ? <li>
+      {(isAdmin || isChef) ? <li>
         <Link href="/orders">Ordenes</Link>
       </li> : <></> }
       {isAdmin ? <li>
         <Link href="/promotions">Promociones</Link>
       </li> : <></>}
+      {isAdmin ? <li>
+        <Link href="/users">Usuarios</Link>
+      </li> : <></>}
       <li>
-        <button onClick={logOut}>Log out</button>
+        <Link href="/profile">Mi Perfil</Link>
+      </li>
+      <li>
+        <button onClick={logOut}>Cerrar Sesión</button>
       </li>
     </>
   );
