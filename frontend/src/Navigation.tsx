@@ -18,6 +18,7 @@ import OrderHistoryReadOnly from "./screens/OrderHistoryUser";
 import StatsAdmin from "@/screens/StatsAdmin";
 import ProfileScreen from "@/screens/ProfileScreen";
 import UserListScreen from "@/screens/UserListScreen";
+import NotFoundScreen from "@/screens/NotFoundScreen";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -70,7 +71,7 @@ export const Navigation = () => {
             <MainScreen />
           </Route>
           <Route>
-            <Redirect href="/" />
+            <NotFoundScreen />
           </Route>
         </Switch>
       );
@@ -94,6 +95,9 @@ export const Navigation = () => {
           </Route>
           <Route path="/">
             <Redirect href="/signup" />
+          </Route>
+          <Route>
+            <NotFoundScreen />
           </Route>
         </Switch>
       );
