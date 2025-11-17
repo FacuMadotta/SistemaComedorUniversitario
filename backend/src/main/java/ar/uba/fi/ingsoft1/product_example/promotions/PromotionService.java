@@ -31,9 +31,14 @@ public class PromotionService {
             .toList();
     }
 
-	public Promotion getPromotionById(Long id) {
-		return promotionRepository.findById(id)
+	public PromotionCreateDTO getPromotionById(Long id) {
+		Promotion promocion = promotionRepository.findById(id)
 				.orElseThrow(() -> new PromotionNotFoundException(id));
+
+		List<PromotionCondition> conditions = conditionService.getConditionsByPromotionId(id);
+		PromotionBenefit benefit = benefitService.getBenefitByPromotionId(id);
+
+		return PromotionCreateDTO.fromEntity(promocion, conditions, benefit);
 	}
 
     @Transactional(rollbackOn = Exception.class)
@@ -58,7 +63,8 @@ public class PromotionService {
 
 	@Transactional(rollbackOn = Exception.class)
 	public Promotion updatePromotion(Long id, PromotionUpdateDTO dto) {
-		Promotion promotion = getPromotionById(id);
+		Promotion promotion = promotionRepository.findById(id)
+		.orElseThrow(() -> new PromotionNotFoundException(id));
 
 		if (dto.getName() != null) {
 			if (!dto.getName().equals(promotion.getName())) {

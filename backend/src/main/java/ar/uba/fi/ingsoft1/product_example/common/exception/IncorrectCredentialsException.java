@@ -5,6 +5,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 public class IncorrectCredentialsException extends ResponseStatusException {
     public IncorrectCredentialsException() {
-        super(HttpStatus.UNAUTHORIZED, "Incorrect username or password");
+        super(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos");
     }
 }

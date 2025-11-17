@@ -35,10 +35,10 @@ public class CategoryCountConditionEvaluator implements ConditionEvaluator {
     @Override
     public boolean verifyColumns(PromotionCondition condition) {
         if (condition.getCondition_value() == null || condition.getCondition_value().isEmpty()) {
-            throw new InvalidConditionCategoryValueException("Condition name cannot be empty");
+            throw new InvalidConditionCategoryValueException("El nombre de la condición no puede estar vacío");
         }
         if (condition.getAmount() == null || condition.getAmount() <= 0) {
-            throw new NotAmountException("Product amount must be positive");
+            throw new NotAmountException("La cantidad de productos debe ser positiva");
         }
         return true;
     }

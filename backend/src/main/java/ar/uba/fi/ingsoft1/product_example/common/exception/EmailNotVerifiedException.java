@@ -5,6 +5,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 public class EmailNotVerifiedException extends ResponseStatusException {
     public EmailNotVerifiedException() {
-        super(HttpStatus.UNAUTHORIZED, "Email not verified");
+        super(HttpStatus.UNAUTHORIZED, "Email no verificado");
     }
 }

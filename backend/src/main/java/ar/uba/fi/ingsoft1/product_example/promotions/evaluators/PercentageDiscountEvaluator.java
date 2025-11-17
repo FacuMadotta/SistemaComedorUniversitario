@@ -18,7 +18,7 @@ public class PercentageDiscountEvaluator implements BenefitEvaluator {
     @Override
     public boolean verifyColumns(PromotionBenefit b) {
         if (b.getValue() == null || b.getValue() <= 0) {
-            throw new NotAmountPercentageException("Percentage value must be provided and positive");
+            throw new NotAmountPercentageException("El valor de porcentaje debe ser proporcionado y positivo");
         }
         return true;
     }

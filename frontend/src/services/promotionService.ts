@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { BASE_API_URL } from "@/config/app-query-client";
-import { Promotion, PromotionSchema, PromotionCreateRequest, PromotionUpdateRequest } from "@/models/Promotion";
+import { Promotion, PromotionSchema, PromotionCreateRequest, PromotionUpdateRequest, PromotionWithConditionSchema, PromotionWithCondition } from "@/models/Promotion";
 import { useAccessTokenGetter, useHandleResponse } from "./TokenContext";
 
 export function usePromotionList() {
@@ -30,7 +30,7 @@ export function usePromotion(id: number | string) {
 
   return useQuery({
     queryKey: ["promotion", id],
-    queryFn: async (): Promise<Promotion> => {
+    queryFn: async (): Promise<PromotionWithCondition> => {
       const response = await fetch(`${BASE_API_URL}/promotions/${id}`, {
         method: "GET",
         headers: {
@@ -39,7 +39,7 @@ export function usePromotion(id: number | string) {
         },
       });
 
-      return handleResponse(response, (json) => PromotionSchema.parse(json));
+      return handleResponse(response, (json) => PromotionWithConditionSchema.parse(json));
     },
     enabled: !!id,
   });

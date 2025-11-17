@@ -17,7 +17,7 @@ public class MinimumAmountConditionEvaluator implements ConditionEvaluator {
     @Override
     public boolean verifyColumns(PromotionCondition condition) {
         if (condition.getAmount() == null || condition.getAmount() <= 0) {
-            throw new NotAmountException("Amount must be positive for Minimum Amount Condition");
+            throw new NotAmountException("El monto para la condición de monto mínimo debe ser positivo");
         }
         return true;
     }

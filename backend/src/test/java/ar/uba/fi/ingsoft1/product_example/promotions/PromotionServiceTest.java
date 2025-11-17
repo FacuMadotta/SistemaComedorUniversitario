@@ -35,6 +35,7 @@ class PromotionServiceTest {
                 .build();
 
         PromotionCreateDTO dto = new PromotionCreateDTO(
+                1L,
                 "Promo 1",
                 "Desc",
                 LocalDate.of(2025,10,1),
@@ -79,6 +80,7 @@ class PromotionServiceTest {
                 .build();
 
         PromotionCreateDTO dto = new PromotionCreateDTO(
+                55L,
                 "Promo 2",
                 "Desc2",
                 LocalDate.of(2025,11,1),

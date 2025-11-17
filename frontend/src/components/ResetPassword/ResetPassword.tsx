@@ -30,7 +30,7 @@ export function ResetPassword({ onSubmit, submitError, isLoading, isSuccess, onB
           Tu contraseña ha sido restablecida con éxito. Ahora puedes iniciar sesión con tu nueva contraseña.
         </p>
         <button onClick={onBackToLogin}>
-          Go to Login
+          Ir al Login
         </button>
       </div>
     );

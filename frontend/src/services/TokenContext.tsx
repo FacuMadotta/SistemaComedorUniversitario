@@ -2,7 +2,7 @@
 import React, { Dispatch, useCallback, useContext, useState } from "react";
 
 import { AuthResponse, AuthResponseSchema } from "@/models/Login";
-import { useRefresh } from "@/services/UserServices";
+import { useRefresh, auth } from "@/services/UserServices";
 
 const TOKEN_STORAGE_KEY = "tokens";
 
@@ -34,6 +34,18 @@ export const TokenProvider = ({ children }: React.PropsWithChildren) => {
     },
     [setInternalState],
   );
+  React.useEffect(() => {
+    if (state.state === "LOGGED_IN") {
+      auth("PUT", "/sessions", { refreshToken: state.tokens.refreshToken })
+        .then(newTokens => {
+          setState({ state: "LOGGED_IN", tokens: newTokens });
+        })
+        .catch(err => {
+          console.error("Error auto-refresh:", err);
+          setState({ state: "LOGGED_OUT" });
+        });
+    }
+  }, []);
   return <TokenContext.Provider value={[state, setState]}>{children}</TokenContext.Provider>;
 };
 
@@ -78,7 +90,22 @@ export function useHandleResponse() {
       }
       return parse(await response.json());
     } else {
-      throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
+      // Extraer mensaje de error del backend
+      let errorMessage = `Error ${response.status}`;
+      try {
+        const errorData = await response.json();
+        // El backend devuelve { message: "...", status: ..., error: "...", timestamp: "...", path: "..." }
+        if (errorData.message) {
+          errorMessage = errorData.message;
+        }
+      } catch {
+        // Si no se puede parsear el JSON, usar el texto plano
+        const text = await response.text();
+        if (text) {
+          errorMessage = text;
+        }
+      }
+      throw new Error(errorMessage);
     }
   }, [mutate]);
 }

@@ -2,6 +2,6 @@ package ar.uba.fi.ingsoft1.product_example.promotions.evaluators.benefitExceptio
 
 public class NotAmountPercentageException extends IllegalArgumentException{
     public NotAmountPercentageException(String message) {
-        super("Invalid Amount percentage benefit: " + message);
+        super("Beneficio de porcentaje de monto inválido: " + message);
     }
 }

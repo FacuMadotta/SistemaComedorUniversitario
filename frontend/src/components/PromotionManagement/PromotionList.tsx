@@ -28,12 +28,25 @@ export const PromotionList: React.FC = () => {
 
   const isActiveNow = (p: Promotion) => {
     const now = new Date();
-    const s = new Date((p as any).start_date ?? (p as any).startDate);
-    const e = new Date((p as any).end_date ?? (p as any).endDate);
-    return p.active && s <= now && now <= e;
+    const startStr = (p as any).start_date ?? (p as any).startDate;
+    const endStr = (p as any).end_date ?? (p as any).endDate;
+
+    const parseYMD = (s?: string | null) => {
+      if (!s) return null;
+      const datePart = s.split("T")[0];
+      const parts = datePart.split("-").map((x) => Number(x));
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+
+    const s = parseYMD(startStr);
+    const e = parseYMD(endStr);
+    if (!s || !e) return false;
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return p.active && s <= today && today <= e;
   };
 
-  if (isLoading) return <div>Loading...</div>;
+  if (isLoading) return <div>Cargando...</div>;
   if (!data) return <div>No hay promociones</div>;
 
   return (
@@ -52,7 +65,18 @@ export const PromotionList: React.FC = () => {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <h3 className="item-title">{p.name}</h3>
                 <div style={{ fontSize: "0.85rem", marginTop: 8 }}>
-                  <div><strong>Vigencia:</strong> {new Date((p as any).start_date ?? (p as any).startDate).toLocaleDateString()} - {new Date((p as any).end_date ?? (p as any).endDate).toLocaleDateString()}</div>
+                  <div><strong>Vigencia:</strong> {(() => {
+                    const parseYMD = (s?: string | null) => {
+                      if (!s) return null;
+                      const datePart = s.split("T")[0];
+                      const parts = datePart.split("-").map((x) => Number(x));
+                      if (parts.length !== 3) return null;
+                      return new Date(parts[0], parts[1] - 1, parts[2]);
+                    };
+                    const sd = parseYMD((p as any).start_date ?? (p as any).startDate);
+                    const ed = parseYMD((p as any).end_date ?? (p as any).endDate);
+                    return `${sd ? sd.toLocaleDateString() : "-"} - ${ed ? ed.toLocaleDateString() : "-"}`;
+                  })()}</div>
                   {isActiveNow(p) ? <div style={{ marginTop: 6 }}><span className="availability-badge availability-available">Vigente</span></div> : null}
                 </div>
                 {((p.products ?? []).length > 0) && <div style={{ marginTop: 8, color: '#666', fontSize: '0.9rem' }}><strong>Productos:</strong> {(p.products ?? []).map((pr) => pr.name).join(", ")}</div>}

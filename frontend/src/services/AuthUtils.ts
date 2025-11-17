@@ -20,7 +20,8 @@ export function useUserInfo() {
         id: Number(payload.id),
         username: payload.sub,
         role: payload.role,
-        isAdmin: payload.role === "ROLE_ADMIN"
+        isAdmin: payload.role === "ROLE_ADMIN",
+        isChef: payload.role === "ROLE_CHEF"
       };
     } catch (error) {
       console.error("Error decoding JWT:", error);
@@ -37,4 +38,9 @@ export function useUserInfo() {
 export function useIsAdmin() {
   const userInfo = useUserInfo();
   return userInfo?.isAdmin ?? false;
+}
+
+export function useIsChef() {
+  const userInfo = useUserInfo();
+  return userInfo?.isChef ?? false;
 }

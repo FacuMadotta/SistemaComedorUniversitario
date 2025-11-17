@@ -91,7 +91,7 @@ export default function CartScreen() {
 
   if (isLoading) return <p>Cargando menús...</p>;
   if (error) return <p style={{ color: "red" }}>Error al cargar el carrito.</p>;
-  if (!clientId) return <p style={{ color: "red" }}>Usuario no logeado.</p>;
+  if (!clientId) return <p style={{ color: "red" }}>Usuario no identificado.</p>;
 
   const selectedMenus = menus?.filter(menu => cart.some(item => item.id === menu.id)) || [];
 
@@ -122,7 +122,7 @@ export default function CartScreen() {
     const { cardNumber, cvv, expiry, dni, firstName, lastName, direction, titular } = paymentData;
 
     if (!cardNumber || !cvv || !expiry || !dni || !firstName || !lastName || !direction || !titular) {
-      return alert("Completa todos los campos");
+      return alert("Completá todos los campos");
     }
 
     if (cardNumber.length !== 16) return alert("Número de tarjeta inválido");
@@ -161,7 +161,7 @@ export default function CartScreen() {
           queryClient.invalidateQueries({ queryKey: ["orders", clientId] });
           window.location.href = "/myorders";
         },
-        onError: () => alert("Error al crear el pedido ❌")
+        onError: (error: Error) => alert(`Error al crear el pedido: ${error.message}`)
       }
     );
   };

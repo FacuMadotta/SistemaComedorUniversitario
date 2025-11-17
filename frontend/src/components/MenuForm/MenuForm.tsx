@@ -78,7 +78,7 @@ export default function MenuForm() {
         },
         onError: (error: Error) => {
           console.error(error);
-          alert("Error al crear el menú ❌");
+          alert(`Error al crear el menú: ${error.message}`);
         },
       });
     } else {
@@ -94,7 +94,7 @@ export default function MenuForm() {
         },
         onError: (error: Error) => {
           console.error(error);
-          alert("Error al crear el menú ❌");
+          alert(`Error al crear el menú: ${error.message}`);
         },
       });
     }
