@@ -17,6 +17,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import ar.uba.fi.ingsoft1.product_example.common.exception.EmailNotVerifiedException;
+import ar.uba.fi.ingsoft1.product_example.common.exception.IncorrectCredentialsException;
+
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/sessions")
 @Tag(name = "2 - Sessions")
@@ -30,21 +35,37 @@ class SessionRestController {
     }
 
     @PostMapping(produces = "application/json")
-    @Operation(summary = "Log in, creating a new session")
+    @Operation(summary = "Iniciar sesión de usuario")
     @ResponseStatus(HttpStatus.CREATED)
-    @ApiResponse(responseCode = "401", description = "Invalid username or password supplied", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Nombre de usuario o contraseña inválidos", content = @Content)
     public TokenDTO login(
             @Valid @NonNull @RequestBody UserLoginDTO data
     ) throws MethodArgumentNotValidException {
-        return userService
-                .loginUser(data)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        Optional<TokenDTO> result = userService.loginUser(data);
+        
+        if (result.isPresent()) {
+            return result.get();
+        }
+        
+        Optional<User> userOpt = userService.findByUsername(data.username());
+        
+        if (userOpt.isEmpty()) {
+            throw new IncorrectCredentialsException();
+        }
+        
+        User user = userOpt.get();
+
+        if (!user.isEmail_verified()) {
+            throw new EmailNotVerifiedException();
+        }
+
+        throw new IncorrectCredentialsException();
     }
 
     @PutMapping(produces = "application/json")
-    @Operation(summary = "Refresh a session")
+    @Operation(summary = "Refrescar token de sesión")
     @ResponseStatus(HttpStatus.OK)
-    @ApiResponse(responseCode = "401", description = "Invalid refresh token supplied", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Token de actualización inválido", content = @Content)
     public TokenDTO refresh(
             @Valid @NonNull @RequestBody RefreshDTO data
     ) throws MethodArgumentNotValidException {

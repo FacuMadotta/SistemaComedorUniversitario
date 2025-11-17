@@ -18,17 +18,28 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+
 @Configuration
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
-
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions"};
+    
+    public static final String[] PUBLIC_ENDPOINTS = {
+        "/users", 
+        "/users/verification", 
+        "/users/resend-verification", 
+        "/users/password-reset-request",
+        "/users/password-reset",
+        "/users/password-reset/validate-token",
+        "/sessions"
+    };
 
     private final JwtAuthFilter authFilter;
+    private final OrderAuthorizationFilter orderAuthorizationFilter;
 
     @Autowired
-    SecurityConfig(JwtAuthFilter authFilter) {
+    SecurityConfig(JwtAuthFilter authFilter, OrderAuthorizationFilter orderAuthorizationFilter) {
         this.authFilter = authFilter;
+        this.orderAuthorizationFilter = orderAuthorizationFilter;
     }
 
     @Bean
@@ -45,14 +56,30 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers("/menu/**").hasAnyRole("ADMIN", "USER")
+                        .requestMatchers(HttpMethod.PUT, "/order/*/status").hasAnyRole("ADMIN", "CHEF")
+                        .requestMatchers(HttpMethod.GET, "/order/clients/**").hasRole("USER")
+                        .requestMatchers("/order/**").permitAll()
+                        .requestMatchers("/ingredients/**").hasRole("ADMIN")
+                        .requestMatchers("/stock/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/brands").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/products").hasRole("ADMIN")
                         .requestMatchers("/brands/**").authenticated()
                         .requestMatchers("/products/**").authenticated()
+                        .requestMatchers("/stats/**").hasRole("ADMIN")
+                        .requestMatchers("/promotions/involved-product-ids").permitAll()
+                        .requestMatchers("/promotions/apply").authenticated()
+                        .requestMatchers("/promotions/active").authenticated()
+                        .requestMatchers("/promotions/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/users/admin").hasRole("ADMIN")
+                        .requestMatchers("/users/modify/role").hasRole("ADMIN")
+                        .requestMatchers("/users/me").permitAll()
+                        .requestMatchers("/users/modify").permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(authFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(orderAuthorizationFilter, JwtAuthFilter.class)
                 .build();
     }
 

@@ -17,7 +17,7 @@ import static org.mockito.Mockito.when;
 class UserServiceTest {
 
     private UserService userService;
-
+    private UserRepository userRepository = mock(UserRepository.class);
     private static final String USERNAME = "user";
     private static final String PASSWORD = "password";
 
@@ -26,11 +26,14 @@ class UserServiceTest {
         var passwordEncoder = new BCryptPasswordEncoder();
         var passwordHash = passwordEncoder.encode(PASSWORD);
 
-        UserRepository userRepository = mock();
         when(userRepository.findByUsername(anyString()))
                 .thenReturn(Optional.empty());
+        
+        User testUser = new User(USERNAME, passwordHash, "ROLE_USER", "Test", "User", 25, "Test Address", "");
+        testUser.setEmail_verified(true);
+        
         when(userRepository.findByUsername(USERNAME))
-                .thenReturn(Optional.of(new User(USERNAME, passwordHash, "ROLE_USER")));
+                .thenReturn(Optional.of(testUser));
 
         var key = "0".repeat(64);
         userService = new UserService(
@@ -42,20 +45,28 @@ class UserServiceTest {
     }
 
     @Test
-    void loginUser() {
+    void whenLoginWithValidCredentialsAndVerifiedEmailShouldReturnToken() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
         assertNotNull(response.orElseThrow());
     }
 
     @Test
-    void loginWithWrongPassword() {
+    void whenLoginWithWrongPasswordShouldFail() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD + "_wrong"));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
-    void loginNonexistentUser() {
+    void whenLoginWithNonExistentUserShouldFail() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME + "_wrong", PASSWORD));
+        assertEquals(Optional.empty(), response);
+    }
+
+    @Test
+    void whenLoginWithUnverifiedEmailShouldFail() {
+        Optional<User> test_user = userRepository.findByUsername(USERNAME);
+        test_user.ifPresent(u -> u.setEmail_verified(false));
+        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
         assertEquals(Optional.empty(), response);
     }
 }

@@ -2,7 +2,7 @@
 import React, { Dispatch, useCallback, useContext, useState } from "react";
 
 import { AuthResponse, AuthResponseSchema } from "@/models/Login";
-import { useRefresh } from "@/services/UserServices";
+import { useRefresh, auth } from "@/services/UserServices";
 
 const TOKEN_STORAGE_KEY = "tokens";
 
@@ -34,6 +34,18 @@ export const TokenProvider = ({ children }: React.PropsWithChildren) => {
     },
     [setInternalState],
   );
+  React.useEffect(() => {
+    if (state.state === "LOGGED_IN") {
+      auth("PUT", "/sessions", { refreshToken: state.tokens.refreshToken })
+        .then(newTokens => {
+          setState({ state: "LOGGED_IN", tokens: newTokens });
+        })
+        .catch(err => {
+          console.error("Error auto-refresh:", err);
+          setState({ state: "LOGGED_OUT" });
+        });
+    }
+  }, []);
   return <TokenContext.Provider value={[state, setState]}>{children}</TokenContext.Provider>;
 };
 
@@ -48,7 +60,8 @@ export function useToken() {
 export function useAccessTokenGetter() {
   const [tokenState] = useToken();
 
-  return async function getAccessToken() {
+  // memoize returned function so its identity is stable across renders
+  return React.useCallback(async function getAccessToken() {
     switch (tokenState.state) {
       case "LOGGED_OUT":
         throw new Error("Auth needed for service");
@@ -57,25 +70,44 @@ export function useAccessTokenGetter() {
       case "LOGGED_IN":
         return tokenState.tokens.accessToken;
       default:
-        // Make the compiler check this is unreachable
-        return tokenState satisfies never;
+        // should be unreachable
+        throw new Error("Unexpected token state");
     }
-  };
+  }, [tokenState]);
 }
 
 export function useHandleResponse() {
   const { mutate } = useRefresh();
 
-  return async function handleResponse<T>(response: Response, parse: (json: unknown) => T) {
+  // memoize so callers can safely include this function in effect deps
+  return React.useCallback(async function handleResponse<T>(response: Response, parse: (json: unknown) => T) {
     if (response.status === 401) {
       mutate();
       throw new Error("Attempting token refresh");
     } else if (response.ok) {
+      if (response.status === 204) {
+        return parse(undefined);
+      }
       return parse(await response.json());
     } else {
-      throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
+      // Extraer mensaje de error del backend
+      let errorMessage = `Error ${response.status}`;
+      try {
+        const errorData = await response.json();
+        // El backend devuelve { message: "...", status: ..., error: "...", timestamp: "...", path: "..." }
+        if (errorData.message) {
+          errorMessage = errorData.message;
+        }
+      } catch {
+        // Si no se puede parsear el JSON, usar el texto plano
+        const text = await response.text();
+        if (text) {
+          errorMessage = text;
+        }
+      }
+      throw new Error(errorMessage);
     }
-  };
+  }, [mutate]);
 }
 
 const getInitialTokenState = (): TokenContextData => {

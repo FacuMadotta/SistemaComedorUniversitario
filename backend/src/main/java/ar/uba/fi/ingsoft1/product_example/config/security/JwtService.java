@@ -35,6 +35,7 @@ public class JwtService {
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .claim("role", claims.role())
+                .claim("id", claims.id())
                 .signWith(getSigningKey(), Jwts.SIG.HS256)
                 .compact();
     }
@@ -47,10 +48,12 @@ public class JwtService {
                     .parseSignedClaims(token)
                     .getPayload();
             if (claims.containsKey("sub")
-                    && claims.containsKey("role")
-                    && claims.get("role") instanceof String role
+                    && claims.containsKey("role") 
+                    && claims.containsKey("id")
+                    && claims.get("role") instanceof String role 
+                    && claims.get("id") instanceof Number idNumber
             ) {
-                return Optional.of(new JwtUserDetails(claims.getSubject(), role));
+                return Optional.of(new JwtUserDetails(idNumber.longValue(), claims.getSubject(), role));
             }
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

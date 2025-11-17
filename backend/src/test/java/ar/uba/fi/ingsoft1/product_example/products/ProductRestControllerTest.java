@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import ar.uba.fi.ingsoft1.product_example.menu.OrderService;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -27,6 +28,9 @@ class ProductRestControllerTest {
 
     @MockitoBean
     private ProductService productService;
+
+     @MockitoBean
+     private OrderService orderService;
 
     @Test
     @WithMockUser
