@@ -42,8 +42,12 @@ export default function OrderHistoryReadOnly() {
     });
   }
 
-  const getMenuName = (menuId: number) =>
-    menus?.find((m) => m.id === menuId)?.name ?? `Menú #${menuId}`;
+  const getMenuName = (menuId: number, order: any) => {
+    if (order.menuNames && order.menuNames[menuId]) {
+        return order.menuNames[menuId];
+    }
+    return menus?.find((m) => m.id === menuId)?.name ?? `Menú #${menuId} (Eliminado)`;
+  }
 
   return (
     <CommonLayout>
@@ -148,7 +152,7 @@ export default function OrderHistoryReadOnly() {
                       <ul>
                         {Object.entries(order.menuQuantities).map(([menuId, qty]) => (
                           <li key={menuId}>
-                            {getMenuName(Number(menuId))} × {qty}
+                            {getMenuName(Number(menuId), order)} × {qty}
                           </li>
                         ))}
                       </ul>

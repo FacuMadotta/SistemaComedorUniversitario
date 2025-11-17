@@ -4,13 +4,8 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
@@ -40,6 +35,12 @@ public class Order {
     @Column(name = "quantity")
     private Map<Long, Integer> menuQuantities = new HashMap<>();
 
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "order_menu_names", joinColumns = @JoinColumn(name = "order_id"))
+    @MapKeyColumn(name = "menu_id")
+    @Column(name = "menu_name")
+    private Map<Long, String> menuNames = new HashMap<>();
+
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
 
@@ -48,7 +49,6 @@ public class Order {
     private ZonedDateTime timeOrdered;
     
     private ZonedDateTime estimatedReadyTime;
-
 
     @PrePersist
     public void prePersist() {
