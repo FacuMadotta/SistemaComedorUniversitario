@@ -61,12 +61,15 @@ export default function AllOrders() {
                   <span style={{ color: "gray" }}>{order.status}</span>
                 ) : (
                   <select
-                    value={order.status}
-                    disabled={updatingId === order.id}
-                    onChange={e => handleStatusChange(order.id, e.target.value as OrderStatus)}
-                  >
+                      value={order.status}
+                      disabled={updatingId === order.id}
+                      onChange={e => handleStatusChange(order.id, e.target.value as OrderStatus)}>
+                {order.status !== "PREPARANDO" && order.status !== "PARA_RETIRAR" && (
                     <option value="ORDEN_TOMADA">ORDEN TOMADA</option>
+                  )}
+                  {order.status !== "PARA_RETIRAR" && (
                     <option value="PREPARANDO">PREPARANDO</option>
+                  )}
                     <option value="PARA_RETIRAR">PARA RETIRAR</option>
                     <option value="ENTREGADO">ENTREGADO</option>
                   </select>
