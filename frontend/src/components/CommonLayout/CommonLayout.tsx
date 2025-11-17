@@ -73,6 +73,9 @@ const LoggedInLinks = () => {
       <li>
         <Link href="/profile">Mi Perfil</Link>
       </li>
+      {(isAdmin || isChef) ? <></> : <li>
+        <Link href="/cart">🛒</Link>
+      </li> }
       <li>
         <button onClick={logOut}>Cerrar Sesión</button>
       </li>

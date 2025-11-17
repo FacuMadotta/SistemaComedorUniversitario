@@ -60,6 +60,8 @@ export const MainScreen = () => {
       actionButtons.push(
         { href: "/menu", label: "🛍️ Ver menús disponibles" },
         { href: "/myorders", label: "Historial" },
+        { href: "/cart", label: "Ver carrito" },
+        { href: "/profile", label: "Ver mi perfil" },
       );
     }
 
@@ -69,13 +71,16 @@ export const MainScreen = () => {
         { href: "/ingredients", label: "Ingredientes" },
         { href: "/promotions", label: "Promociones" },
         { href: "/stats", label: "Estadísticas" },
-        { href: "/orders", label: "Órdenes" }
+        { href: "/orders", label: "Órdenes" },
+        { href: "/users", label: "Editar Usuarios" },
+        { href: "/profile", label: "Ver mi perfil" },
       );
     }
 
     if (user.role === "ROLE_CHEF") {
       actionButtons.push(
-        { href: "/orders", label: "Pedidos Pendientes" }
+        { href: "/orders", label: "Pedidos Pendientes" },
+        { href: "/profile", label: "Ver mi perfil" },
       );
     }
 

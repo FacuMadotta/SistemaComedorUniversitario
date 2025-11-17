@@ -76,6 +76,9 @@ export const Navigation = () => {
           <Route path="/profile">
             <ProfileScreen />
           </Route>
+          <Route path="/cart">
+            <MainScreen />
+          </Route>
           <Route path="/">
             <MainScreen />
           </Route>
