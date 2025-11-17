@@ -93,7 +93,11 @@ export default function UserListScreen() {
         {!usersQuery.isLoading && (filtered.length === 0 ? (
           <div>No se encontraron usuarios.</div>
         ) : (
-          <div style={{ display: "grid", gap: "0.75rem" }}>
+          <div style={{ 
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "0.75rem",
+            width: "100%", }}>
             {filtered.map((u) => (
               <div
                 key={u.id}
@@ -104,6 +108,9 @@ export default function UserListScreen() {
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
+                  boxSizing: "border-box",
+                  flex: "0 0 260px",    
+                  maxWidth: "100%",
                 }}
               >
                 <div>
