@@ -1,8 +1,5 @@
 import { Redirect, Route, Switch } from "wouter";
 
-import { BrandCreateScreen } from "@/screens/BrandCreateScreen";
-import { BrandDetailScreen } from "@/screens/BrandDetailScreen";
-import { BrandListScreen } from "@/screens/BrandListScreen";
 import { PromotionListScreen } from "@/screens/PromotionListScreen";
 import { PromotionEditScreen } from "@/screens/PromotionEditScreen";
 import { LoginScreen } from "@/screens/LoginScreen";
@@ -12,6 +9,7 @@ import { VerifyEmailScreen } from "@/screens/VerifyEmailScreen";
 import { ForgotPasswordScreen } from "@/screens/ForgotPasswordScreen";
 import { ResetPasswordScreen } from "@/screens/ResetPasswordScreen";
 import { useToken } from "@/services/TokenContext";
+import { useIsAdmin, useIsChef } from "@/services/AuthUtils";
 import MenuScreen from "@/screens/MenuScreen";
 import IngredientScreen from "@/screens/IngredientScreen";
 import CartScreen from "@/screens/OrderScreen";
@@ -23,6 +21,8 @@ import UserListScreen from "@/screens/UserListScreen";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
+  const isAdmin = useIsAdmin();
+  const isChef = useIsChef();
   
   switch (tokenState.state) {
     case "LOGGED_IN":
@@ -32,52 +32,39 @@ export const Navigation = () => {
           <Route path="/verify-email">
             <VerifyEmailScreen />
           </Route>
-          <Route path="/brands">
-            <BrandListScreen />
-          </Route>
-          <Route path="/brands/new">
-            <BrandCreateScreen />
-          </Route>
-          <Route path="/brands/:id">
-            {({ id }) => <BrandDetailScreen id={id} />}
-          </Route>
-
           <Route path="/promotions">
-            <PromotionListScreen />
+            {isAdmin ? <PromotionListScreen /> : <Redirect href="/" />}
           </Route>
           <Route path="/promotions/new">
-            <PromotionEditScreen />
+            {isAdmin ? <PromotionEditScreen /> : <Redirect href="/" />}
           </Route>
           <Route path="/promotions/:id">
-            {({ id }) => <PromotionEditScreen id={id} />}
+            {({ id }) => isAdmin ? <PromotionEditScreen id={id} /> : <Redirect href="/" />}
           </Route>
-
           <Route path="/menu">
-            <MenuScreen />
+            {isChef ? <Redirect href="/" /> : <MenuScreen />}
           </Route>
           <Route path="/stats">
             <StatsAdmin />
+            {isAdmin ? <StatsAdmin /> : <Redirect href="/" />}
           </Route>
           <Route path="/ingredients">
-            <IngredientScreen />
+            {isAdmin ? <IngredientScreen /> : <Redirect href="/" />}
           </Route>
           <Route path="/cart">
-            <CartScreen />
+            {isAdmin || isChef ? <Redirect href="/" /> : < CartScreen />}
           </Route>
           <Route path="/orders">
-            <OrderHistoryScreen />
+            {isAdmin || isChef ?  < OrderHistoryScreen /> : <Redirect href="/" />}
           </Route>
           <Route path="/myorders">
-            <OrderHistoryReadOnly />
+            {isAdmin || isChef ? <Redirect href="/" /> : < OrderHistoryReadOnly />}
           </Route>
           <Route path="/users">
-            <UserListScreen />
+            {isAdmin ? <UserListScreen /> : <Redirect href="/" />}
           </Route>
           <Route path="/profile">
             <ProfileScreen />
-          </Route>
-          <Route path="/cart">
-            <MainScreen />
           </Route>
           <Route path="/">
             <MainScreen />
