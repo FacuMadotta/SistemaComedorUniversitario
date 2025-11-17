@@ -15,7 +15,7 @@ public class FixedAmountDiscountEvaluator implements BenefitEvaluator {
     @Override
     public boolean verifyColumns(PromotionBenefit b) {
         if (b.getValue() == null || b.getValue() <= 0) {
-            throw new NotFixedAmountException("Fixed amount value must be provided and positive");
+            throw new NotFixedAmountException("El valor del monto fijo debe ser proporcionado y positivo");
         }
         return true;
     }

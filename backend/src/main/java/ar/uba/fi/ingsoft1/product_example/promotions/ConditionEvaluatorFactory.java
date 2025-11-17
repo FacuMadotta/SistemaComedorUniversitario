@@ -15,7 +15,7 @@ public class ConditionEvaluatorFactory {
             case MINIMUM_AMOUNT -> new MinimumAmountConditionEvaluator();
             case SPECIFIC_DAY -> new SpecificDayConditionEvaluator();
             case CATEGORY_COUNT -> new CategoryCountConditionEvaluator(menuRepository);
-            default -> throw new NotEvaluatorException("Invalid condition type: " + type);
+            default -> throw new NotEvaluatorException("Tipo de condición inválido: " + type);
         };
     };
 }

@@ -20,7 +20,7 @@ public class SpecificDayConditionEvaluator implements ConditionEvaluator {
     @Override
     public boolean verifyColumns(PromotionCondition condition) {
         if (condition.getWeek_day() == null) {
-            throw new NotWeekdayException("Week day cannot be null for Specific Day Condition");
+            throw new NotWeekdayException("El día de la semana no puede ser nulo para la condición de día específico");
         }
         return true;
     }

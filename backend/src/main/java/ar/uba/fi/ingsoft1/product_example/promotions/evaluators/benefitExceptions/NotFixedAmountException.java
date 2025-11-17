@@ -2,6 +2,6 @@ package ar.uba.fi.ingsoft1.product_example.promotions.evaluators.benefitExceptio
 
 public class NotFixedAmountException extends IllegalArgumentException {
     public NotFixedAmountException(String message) {
-        super("Invalid Fixed amount benefit: " + message);
+        super("Beneficio de monto fijo inválido: " + message);
     }
 }

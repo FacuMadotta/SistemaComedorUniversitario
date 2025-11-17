@@ -33,13 +33,13 @@ public class ProductDiscountEvaluator implements BenefitEvaluator {
     @Override
     public boolean verifyColumns(PromotionBenefit b) {
         if (b.getTarget_product() == null) {
-            throw new NotTargetProductException("Target product must be provided for benefit");
+            throw new NotTargetProductException("El producto objetivo para el beneficio debe ser proporcionado");
         }
         if (menuRepository.findById(b.getTarget_product().getId()).isEmpty()) {
-            throw new NotTargetProductException("Target product does not exist in the menu");
+            throw new NotTargetProductException("El producto objetivo no existe en el menú");
         }
         if (b.getValue() == null || b.getValue() <= 0) {
-            throw new NotProductPercentageException("Value must be provided and positive for product discount benefit");
+            throw new NotProductPercentageException("El valor para el beneficio de descuento de producto debe ser proporcionado y positivo");
         }
         return true;
     }
