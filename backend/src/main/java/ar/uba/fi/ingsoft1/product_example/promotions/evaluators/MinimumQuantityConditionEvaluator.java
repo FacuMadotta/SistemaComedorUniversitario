@@ -38,19 +38,19 @@ public class MinimumQuantityConditionEvaluator implements ConditionEvaluator {
     @Override
     public boolean verifyColumns(PromotionCondition condition) {
         if (condition.getCondition_value() == null) {
-            throw new InvalidConditionProductIdException("Target product cannot be empty");
+            throw new InvalidConditionProductIdException("El producto objetivo no puede estar vacío");
         }
         Long productId;
         try {
             productId = Long.parseLong(condition.getCondition_value());
         } catch (NumberFormatException e) {
-            throw new InvalidConditionProductIdException("Target product must be a valid product ID");
+            throw new InvalidConditionProductIdException("El producto objetivo debe tener un ID válido");
         }
         if(!menuRepository.existsById(productId)) {
-            throw new InvalidConditionProductIdException("Product with ID " + productId + " does not exist");
+            throw new InvalidConditionProductIdException("El ID de producto " + productId + " no existe");
         }
         if (condition.getAmount() == null || condition.getAmount() <= 0) {
-            throw new NotAmountException("Product amount must be positive for Minimum Quantity Condition");
+            throw new NotAmountException("La cantidad de productos debe ser positiva para la condición de cantidad mínima");
         }
         return true;
     }

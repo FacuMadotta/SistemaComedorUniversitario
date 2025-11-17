@@ -84,4 +84,8 @@ public class PromotionBenefitService {
                 .build();
     }
 
+    public PromotionBenefit getBenefitByPromotionId(Long promotionId) {
+        return promotionBenefitRepository.findByPromotionId(promotionId);
+    }
+
 }

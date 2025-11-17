@@ -44,7 +44,7 @@ export default function SimpleIngredientScreen() {
       },
       onError: (error) => {
         console.error(error);
-        alert("Error al crear el ingrediente ❌");
+        alert(`Error al crear el ingrediente: ${error.message}`);
       },
     });
   };
@@ -87,7 +87,7 @@ export default function SimpleIngredientScreen() {
       },
       onError: (error) => {
         console.error(error);
-        alert("Error al actualizar el ingrediente ❌");
+        alert(`Error al actualizar el ingrediente: ${error.message}`);
       },
     });
   };

@@ -32,13 +32,13 @@ public class BuyXGetYFreeEvaluator implements BenefitEvaluator {
     @Override
     public boolean verifyColumns(PromotionBenefit b) {
         if (b.getTarget_product() == null) {
-            throw new NotTargetProductException("Target product must be provided for benefit");
+            throw new NotTargetProductException("El producto objetivo debe ser proporcionado para el beneficio");
         }
         if (menuRepository.findById(b.getTarget_product().getId()).isEmpty()) {
-            throw new NotTargetProductException("Target product does not exist in the menu");
+            throw new NotTargetProductException("El producto objetivo no existe en el menú");
         }
         if (b.getValue() == null || b.getValue() <= 0) {
-            throw new NotFreeQuantityException("Free quantity must be provided and positive for benefit");
+            throw new NotFreeQuantityException("La cantidad gratuita para el beneficio debe ser proporcionada y positiva");
         }
         return true;
     }

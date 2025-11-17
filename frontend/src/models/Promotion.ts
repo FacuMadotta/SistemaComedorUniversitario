@@ -58,3 +58,31 @@ export const PromotionUpdateRequestSchema = z.object({
 });
 
 export type PromotionUpdateRequest = z.infer<typeof PromotionUpdateRequestSchema>;
+
+export const PromotionConditionSchema = z.object({
+  promotion_id: z.number(),
+  condition_type: z.string(),
+  condition_value: z.string().nullable(),
+  amount: z.number().nullable(),
+  week_day: z.number().nullable(),
+});
+
+export const PromotionBenefitSchema = z.object({
+  promotion_id: z.number(),
+  benefit_type: z.string(),
+  value: z.number(),
+  target_product_id: z.number().nullable(),
+});
+
+export const PromotionWithConditionSchema = z.object({
+  id : z.number(),
+  name: z.string(),
+  description: z.string(),
+  start_date: z.string(),
+  end_date: z.string(),
+  active: z.boolean(),
+  conditions: z.array(PromotionConditionSchema).nullable().optional(),
+  benefits: PromotionBenefitSchema.nullable().optional(),
+});
+
+export type PromotionWithCondition = z.infer<typeof PromotionWithConditionSchema>;

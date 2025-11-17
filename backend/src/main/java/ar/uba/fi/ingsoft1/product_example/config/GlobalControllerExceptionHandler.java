@@ -1,11 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.config;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.ItemNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.IngredientNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.IngredientAlreadyAssociatedException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.IngredientAlreadyExistsException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.IngredientUsedInMenuException;
-import ar.uba.fi.ingsoft1.product_example.common.exception.NotRelationshipException;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -49,35 +44,5 @@ public class GlobalControllerExceptionHandler {
     @ApiResponse(responseCode = "403", description = "Invalid jwt access token supplied", content = @Content)
     public ResponseEntity<String> handleAccessDenied(AccessDeniedException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.FORBIDDEN);
-    }
-
-    @ExceptionHandler(IngredientNotFoundException.class)
-    @ApiResponse(responseCode = "404", description = "Ingredient not found", content = @Content)
-    public ResponseEntity<String> handleIngredientNotFound(IngredientNotFoundException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
-    }
-
-    @ExceptionHandler(IngredientAlreadyAssociatedException.class)
-    @ApiResponse(responseCode = "409", description = "Ingredient already associated with menu", content = @Content)
-    public ResponseEntity<String> handleIngredientAlreadyAssociated(IngredientAlreadyAssociatedException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
-    }
-
-    @ExceptionHandler(IngredientAlreadyExistsException.class)
-    @ApiResponse(responseCode = "409", description = "Ingredient already exists", content = @Content)
-    public ResponseEntity<String> handleIngredientAlreadyExists(IngredientAlreadyExistsException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
-    }
-
-    @ExceptionHandler(IngredientUsedInMenuException.class)
-    @ApiResponse(responseCode = "409", description = "Ingredient is being used in menus", content = @Content)
-    public ResponseEntity<String> handleIngredientUsedInMenu(IngredientUsedInMenuException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
-    }
-
-    @ExceptionHandler(NotRelationshipException.class)
-    @ApiResponse(responseCode = "404", description = "No relationship found between ingredient and menu", content = @Content)
-    public ResponseEntity<String> handleNotRelationship(NotRelationshipException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.NOT_FOUND);
     }
 }

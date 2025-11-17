@@ -38,14 +38,18 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     week_day?: number | null;
   }>({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
 
+  const [editingConditionIndex, setEditingConditionIndex] = useState<number | null>(null);
+
   const [benefit, setBenefit] = useState<{
     benefit_type: string;
     value: string;
     target_product_id?: number | null;  
   }>({ benefit_type: "", value: "0", target_product_id: null });
+  const [initializing, setInitializing] = useState(false);
 
   useEffect(() => {
     if (editingId && promotionQuery.data) {
+      setInitializing(true);
       const p = promotionQuery.data;
       setName(p.name);
       setDescription((p as any).description ?? "");
@@ -53,6 +57,14 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
       setStartDate((p as any).start_date?.split?.("T")?.[0] ?? (p as any).start_date ?? "");
       setEndDate((p as any).end_date?.split?.("T")?.[0] ?? (p as any).end_date ?? "");
   setActive(p.active ?? true);
+      if ((p as any).type) {
+        setType((p as any).type);
+      } else if ((p as any).benefits) {
+        const bt = (p as any).benefits.benefit_type;
+        if (bt === "BUY_X_GET_Y_FREE") setType("2x1");
+        else if (bt === "PERCENTAGE_DISCOUNT" || bt === "FIXED_AMOUNT_DISCOUNT") setType("porcentaje");
+        else if (bt === "PRODUCT_DISCOUNT") setType("porcentaje_producto");
+      }
       // Attempt to map existing conditions/benefits if returned by backend
       if ((p as any).conditions) {
         setConditions((p as any).conditions.map((c: any) => ({
@@ -69,6 +81,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
           target_product_id: (p as any).benefits.target_product_id ?? null,
         });
       }
+      setTimeout(() => setInitializing(false), 0);
     }
   }, [editingId, promotionQuery.data]);
 
@@ -90,6 +103,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
   };
 
   useEffect(() => {
+    if (initializing) return;
     if (type === "2x1") {
       setBenefit((b) => {
         if (b.benefit_type !== "BUY_X_GET_Y_FREE") {
@@ -124,11 +138,29 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     if (!name) return "Nombre requerido";
     if (name.trim().length > 50) return "El nombre no puede superar los 50 caracteres";
     if (!startDate || !endDate) return "Fechas requeridas";
-    if (new Date(startDate) > new Date(endDate)) return "Fecha inicio mayor a fin";
+    const parseYMD = (s?: string) => {
+      if (!s) return null;
+      const datePart = String(s).split("T")[0];
+      const parts = datePart.split("-").map((x) => Number(x));
+      if (parts.length !== 3 || parts.some(isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    };
+
+    const sd = parseYMD(startDate);
+    const ed = parseYMD(endDate);
+    if (!sd || !ed) return "Fechas inválidas";
+    if (sd > ed) return "La fecha de inicio no puede ser mayor que la fecha de fin";
     if ((description ?? "").trim().length > 100) return "La descripción no puede superar los 100 caracteres";
     if (type === "porcentaje_producto") {
       if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción por porcentaje";
       if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese un porcentaje mayor a 0";
+      if (Number(benefit.value) > 100) return "El porcentaje no puede ser mayor a 100";
+    }
+
+    // For percentage discounts on total amount
+    if (benefit.benefit_type === "PERCENTAGE_DISCOUNT") {
+      if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese un porcentaje mayor a 0";
+      if (Number(benefit.value) > 100) return "El porcentaje no puede ser mayor a 100";
     }
     if (type === "2x1" || benefit.benefit_type === "BUY_X_GET_Y_FREE") {
       if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción 2x1";
@@ -270,12 +302,18 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     </option>
                   ))}
                 </select>
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, amount: e.target.value ? Number(e.target.value) : null })} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => {
+                  const v = e.target.value ? Number(e.target.value) : null;
+                  setTempCondition({ ...tempCondition, amount: v !== null ? Math.max(0, v) : null });
+                }} />
               </>
             )}
 
             {tempCondition.condition_type === "MINIMUM_AMOUNT" && (
-              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" step="0.01" placeholder="Monto mínimo" value={tempCondition.amount ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, amount: e.target.value ? Number(e.target.value) : null })} />
+              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" min="0" step="0.01" placeholder="Monto mínimo" value={tempCondition.amount ?? ""} onChange={(e) => {
+                const v = e.target.value ? Number(e.target.value) : null;
+                setTempCondition({ ...tempCondition, amount: v !== null ? Math.max(0, v) : null });
+              }} />
             )}
 
             {tempCondition.condition_type === "SPECIFIC_DAY" && (
@@ -294,16 +332,46 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
             {tempCondition.condition_type === "CATEGORY_COUNT" && (
               <>
                 <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} placeholder="Categoría objetivo" value={tempCondition.condition_value ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, condition_value: e.target.value })} />
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => setTempCondition({ ...tempCondition, amount: e.target.value ? Number(e.target.value) : null })} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => {
+                  const v = e.target.value ? Number(e.target.value) : null;
+                  setTempCondition({ ...tempCondition, amount: v !== null ? Math.max(0, v) : null });
+                }} />
               </>
             )}
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <button type="button" className="secondary-button" onClick={() => {
-                if (!tempCondition.condition_type) return alert('Seleccione un tipo de condición antes de agregar');
-                setConditions([...conditions, tempCondition]);
-                setTempCondition({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
-              }}>Agregar condición</button>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => {
+                  if (!tempCondition.condition_type) return alert('Seleccione un tipo de condición antes de agregar');
+                  if (editingConditionIndex !== null && editingConditionIndex >= 0 && editingConditionIndex < conditions.length) {
+                    const next = [...conditions];
+                    next[editingConditionIndex] = tempCondition;
+                    setConditions(next);
+                    setEditingConditionIndex(null);
+                  } else {
+                    setConditions([...conditions, tempCondition]);
+                  }
+
+                  setTempCondition({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
+                }}
+              >
+                {editingConditionIndex !== null ? "Confirmar edición" : "Agregar condición"}
+              </button>
+
+              {editingConditionIndex !== null && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => {
+                    setEditingConditionIndex(null);
+                    setTempCondition({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
+                  }}
+                >
+                  Cancelar
+                </button>
+              )}
             </div>
           </div>
 
@@ -316,8 +384,34 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     <div style={{ color: '#333' }}>
                       <span>{showCondition(c)}</span>
                     </div>
-                    <div>
-                      <button type="button" className="danger-button" onClick={() => setConditions(conditions.filter((_, i) => i !== idx))}>Eliminar</button>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => {
+                          // populate editor with existing condition
+                          setTempCondition({
+                            condition_type: c.condition_type,
+                            condition_value: c.condition_value,
+                            amount: c.amount ?? null,
+                            week_day: c.week_day ?? null,
+                          });
+                          setEditingConditionIndex(idx);
+                        }}
+                      >
+                        Editar
+                      </button>
+                      <button type="button" className="danger-button" onClick={() => {
+                        setConditions(conditions.filter((_, i) => i !== idx));
+                        if (editingConditionIndex !== null) {
+                          if (editingConditionIndex === idx) {
+                            setEditingConditionIndex(null);
+                            setTempCondition({ condition_type: "", condition_value: undefined, amount: null, week_day: null });
+                          } else if (editingConditionIndex > idx) {
+                            setEditingConditionIndex(editingConditionIndex - 1);
+                          }
+                        }
+                      }}>Eliminar</button>
                     </div>
                   </li>
                 ))}
@@ -352,12 +446,25 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     ))}
                   </select>
                 )}
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" step="0.01" placeholder="% Descuento" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" max="100" step="0.01" placeholder="% Descuento" value={benefit.value} onChange={(e) => {
+                  const raw = e.target.value;
+                  const num = Number(raw);
+                  if (raw === "" || isNaN(num)) {
+                    setBenefit((b) => ({ ...b, value: raw }));
+                  } else {
+                    const clamped = Math.min(100, Math.max(0, num));
+                    setBenefit((b) => ({ ...b, value: String(clamped) }));
+                  }
+                }} />
               </>
             )}
 
             {benefit.benefit_type === "FIXED_AMOUNT_DISCOUNT" && (
-              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" step="0.01" placeholder="Valor a descontar" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
+              <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" min="0" step="0.01" placeholder="Valor a descontar" value={benefit.value} onChange={(e) => {
+                const raw = e.target.value;
+                const num = Number(raw);
+                setBenefit((b) => ({ ...b, value: raw !== "" && !isNaN(num) && num < 0 ? "0" : raw }));
+              }} />
             )}
 
             {benefit.benefit_type === "BUY_X_GET_Y_FREE" && (
@@ -370,7 +477,11 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     </option>
                   ))}
                 </select>
-                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" placeholder="Unidades gratis" value={benefit.value} onChange={(e) => setBenefit((b) => ({ ...b, value: e.target.value }))} />
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" placeholder="Unidades gratis" value={benefit.value} onChange={(e) => {
+                  const raw = e.target.value;
+                  const num = Number(raw);
+                  setBenefit((b) => ({ ...b, value: raw !== "" && !isNaN(num) && num < 0 ? "0" : raw }));
+                }} />
               </>
             )}
           </div>

@@ -51,7 +51,7 @@ class UserService implements UserDetailsService {
         return userRepository
                 .findByUsername(username)
                 .orElseThrow(() -> {
-                    var msg = String.format("Username '%s' not found", username);
+                    var msg = String.format("Nombre de usuario '%s' no encontrado", username);
                     return new UsernameNotFoundException(msg);
                 });
     }

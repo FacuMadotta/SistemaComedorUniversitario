@@ -123,13 +123,11 @@ export function useIngredientUpdate() {
 
 export function useMenuCreateWithIngredients() {
   const getAccessToken = useAccessTokenGetter();
+  const handleResponse = useHandleResponse();
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (payload: { menu: Omit<Menu, "id">; ingredients: { ingredientId: number; quantityNeeded: number }[] }) => {
-      console.log("🔗 Enviando request a:", `${BASE_API_URL}/menu/with-ingredients`);
-      console.log("📦 Payload:", JSON.stringify(payload, null, 2));
-      
       const response = await fetch(`${BASE_API_URL}/menu/with-ingredients`, {
         method: "POST",
         headers: {
@@ -145,20 +143,7 @@ export function useMenuCreateWithIngredients() {
         }),
       });
 
-      console.log("📡 Response status:", response.status);
-      console.log("📡 Response ok:", response.ok);
-      console.log("📡 Response headers:", Object.fromEntries(response.headers.entries()));
-      
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error("❌ Error response text:", errorText);
-        throw new Error(`Backend error ${response.status}: ${errorText}`);
-      }
-      
-      const jsonData = await response.json();
-      console.log("✅ Response JSON:", jsonData);
-      
-      return jsonData as { menu: Menu; ingredients: Stock[] };
+      return handleResponse(response, (json) => json as { menu: Menu; ingredients: Stock[] });
     },
     onSuccess: () => {
       // Invalidar caches cuando se crea un menú con ingredientes

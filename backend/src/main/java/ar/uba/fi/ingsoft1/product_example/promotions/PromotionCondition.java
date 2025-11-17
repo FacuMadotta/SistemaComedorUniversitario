@@ -53,7 +53,7 @@ public class PromotionCondition {
     private Operator operator;
 
     @Column(name = "amount")
-    @Min(value = 1, message = "Amount must be at least 1")
+    @Min(value = 1, message = "La cantidad debe ser al menos 1")
     private Integer amount;
 
     @Column(name = "week_day")

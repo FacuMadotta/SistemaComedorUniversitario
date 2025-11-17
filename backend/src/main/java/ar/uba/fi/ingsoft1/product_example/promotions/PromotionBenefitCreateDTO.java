@@ -23,4 +23,12 @@ public class PromotionBenefitCreateDTO {
 
     private Long target_product_id;
     
+    public static PromotionBenefitCreateDTO fromEntity(PromotionBenefit benefit) {
+        return PromotionBenefitCreateDTO.builder()
+                .promotion_id(benefit.getPromotion().getId())
+                .benefit_type(benefit.getBenefit_type().name())
+                .value(benefit.getValue())
+                .target_product_id(benefit.getTarget_product() != null ? benefit.getTarget_product().getId() : null)
+                .build();
+    }
 }

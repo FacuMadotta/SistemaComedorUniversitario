@@ -37,7 +37,7 @@ class UserRestController {
     }
 
     @PostMapping(produces = "application/json")
-    @Operation(summary = "Create a new user", description = "Create a new user with the provided details. The user will be created as unverified and a verification email will be sent. If an image is not provided it is assigned a default one.")
+    @Operation(summary = "Crear un nuevo usuario", description = "Crear un nuevo usuario con los detalles proporcionados. El usuario se creará como no verificado y se enviará un correo de verificación. Si no se proporciona una imagen, se asignará una predeterminada.")
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<?> signUp(
         @Valid @NonNull @RequestBody UserCreateDTO data,
@@ -63,7 +63,7 @@ class UserRestController {
     }
 
     @PatchMapping("/verification")
-    @Operation(summary = "Verify user email", description = "Verify the email of a user using the token sent to their email address")
+    @Operation(summary = "Verificar email de usuario", description = "Verificar el email de un usuario usando el token enviado a su dirección de correo electrónico")
     ResponseEntity<?> verifyEmail(@RequestParam String token, HttpServletRequest request) {
         Optional<User> userOpt = userService.findByVerificationToken(token);
 
@@ -91,7 +91,7 @@ class UserRestController {
     }
 
     @PatchMapping("/resend-verification")
-    @Operation(summary = "Resend verification email", description = "Resend the email verification link to the user's email address")
+    @Operation(summary = "Reenviar email de verificación", description = "Reenviar el enlace de verificación de email a la dirección de correo electrónico del usuario")
     ResponseEntity<?> resendVerification(@RequestParam String email, HttpServletRequest request) {
         Optional<User> userOpt = userService.findByUsername(email);
 
@@ -112,7 +112,7 @@ class UserRestController {
     }
 
     @PostMapping("/password-reset-request")
-    @Operation(summary = "Request password reset", description = "Request a password reset link to be sent to the user's email address")
+    @Operation(summary = "Solicitar restablecimiento de contraseña", description = "Solicitar un enlace para restablecer la contraseña que será enviado a la dirección de correo electrónico del usuario")
     ResponseEntity<?> requestPasswordReset(
         @Valid @NonNull @RequestBody PasswordResetRequestDTO data,
         HttpServletRequest request
@@ -141,7 +141,7 @@ class UserRestController {
     }
 
     @GetMapping("/password-reset/validate-token")
-    @Operation(summary = "Validate password reset token", description = "Validate the password reset token sent to the user's email address")
+    @Operation(summary = "Validar token de restablecimiento de contraseña", description = "Validar el token de restablecimiento de contraseña enviado a la dirección de correo electrónico del usuario")
     ResponseEntity<?> validatePasswordResetToken(@RequestParam String token, HttpServletRequest request) {
         try {
             TokenValidationResult result = userService.validatePasswordResetToken(token);
@@ -152,7 +152,7 @@ class UserRestController {
     }
 
     @PostMapping("/password-reset")
-    @Operation(summary = "Reset password with token", description = "Set a new password for the user using the password reset token")
+    @Operation(summary = "Restablecer contraseña", description = "Establecer una nueva contraseña para el usuario utilizando el token de restablecimiento de contraseña")
     ResponseEntity<?> resetPassword(
             @Valid @NonNull @RequestBody PasswordResetDTO data,
             HttpServletRequest request
