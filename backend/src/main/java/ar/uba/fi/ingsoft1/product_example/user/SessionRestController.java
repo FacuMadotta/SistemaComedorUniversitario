@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.EmailNotVerifiedException;
 import ar.uba.fi.ingsoft1.product_example.common.exception.IncorrectCredentialsException;
+import ar.uba.fi.ingsoft1.product_example.user.dtos.*;
 
 import java.util.Optional;
 

@@ -1,5 +1,5 @@
 // PasswordResetDTO.java
-package ar.uba.fi.ingsoft1.product_example.user;
+package ar.uba.fi.ingsoft1.product_example.user.dtos;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

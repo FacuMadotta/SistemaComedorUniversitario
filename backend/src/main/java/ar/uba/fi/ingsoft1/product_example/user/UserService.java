@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.user.enums.PasswordResetResult;
 import ar.uba.fi.ingsoft1.product_example.user.enums.TokenValidationResult;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
+import ar.uba.fi.ingsoft1.product_example.user.dtos.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;

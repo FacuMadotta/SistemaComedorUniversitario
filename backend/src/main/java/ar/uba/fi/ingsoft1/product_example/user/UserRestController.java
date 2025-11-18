@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import ar.uba.fi.ingsoft1.product_example.user.enums.PasswordResetRequestResult;
 import ar.uba.fi.ingsoft1.product_example.user.enums.PasswordResetResult;
 import ar.uba.fi.ingsoft1.product_example.user.enums.TokenValidationResult;
+import ar.uba.fi.ingsoft1.product_example.user.dtos.*;
 
 import java.util.Optional;
 import jakarta.servlet.http.HttpServletRequest;

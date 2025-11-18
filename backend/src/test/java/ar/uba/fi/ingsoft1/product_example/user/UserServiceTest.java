@@ -14,6 +14,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import ar.uba.fi.ingsoft1.product_example.user.dtos.*;
+
 class UserServiceTest {
 
     private UserService userService;
