@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
+import ar.uba.fi.ingsoft1.product_example.menu.menu.Menu;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;

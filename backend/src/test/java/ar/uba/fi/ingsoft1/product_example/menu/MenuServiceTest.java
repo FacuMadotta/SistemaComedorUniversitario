@@ -1,5 +1,9 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
+import ar.uba.fi.ingsoft1.product_example.menu.menu.Menu;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuService;
+import ar.uba.fi.ingsoft1.product_example.menu.stock.StockRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;

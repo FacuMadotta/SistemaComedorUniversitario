@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.Operator;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.WeekDay;
-import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
 
 @Service
 public class PromotionConditionService {

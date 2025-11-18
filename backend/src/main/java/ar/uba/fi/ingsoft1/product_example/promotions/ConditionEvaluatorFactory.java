@@ -1,6 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
-import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.MinimumAmountConditionEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.MinimumQuantityConditionEvaluator;
