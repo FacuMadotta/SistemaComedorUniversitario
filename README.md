@@ -40,6 +40,18 @@ Se utiliza Jira para planificar y realizar un seguimiento sobre las tareas a imp
    - [Adminer](http://localhost:20302): Herramienta de gestion de bases de datos, permite visualizar los datos mediante una interfaz.
    - [Swagger](http://localhost:20300/api/swagger-ui/index.html): Herramienta que permite escribir, diseñar, utilizar y consumir APIs RESTful.
 
+## Análisis de Diseño
+
+Antes de iniciar el desarrollo realizamos un análisis completo del flujo y funcionamiento esperado del sitio web. En la carpeta **`/docs`** se encuentran todos los artefactos generados durante esta etapa, incluyendo:
+
+* **UX Personas**
+* **Historias de usuario**
+* **Mapas de empatía**
+
+Estos documentos nos permitieron comprender mejor a nuestros usuarios, sus necesidades y los escenarios de uso del sistema.
+
+Además, en esta misma carpeta se detalla la **metodología de trabajo** adoptada y el progreso documentado de cada **planing poker** y **sprint**, mostrando la evolución del proyecto a lo largo del proceso de desarrollo.
+
 ## CI/CD
 
 El proyecto esta diseñado para hacer un deploy en un servidor en la nube.
