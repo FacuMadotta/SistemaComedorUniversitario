@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useUserInfo } from "@/services/AuthUtils";
 import { useAccessTokenGetter } from "@/services/TokenContext";
-import { getUserById, updateUser, changePassword } from "@/services/UserServices"; // Limpio
+import { getUserById, updateUser, changePassword, cancelEmailChange } from "@/services/UserServices"; // Import cancelEmailChange
 import { useEmailConfirmation } from "@/hooks/useEmailConfirmation";
 import ConfirmEmailModal from "@/components/ConfirmEmailModal/ConfirmEmailModal";
 import { UpdateUserSchema } from "@/models/UpdateUser";
@@ -83,7 +83,7 @@ export default function UserProfile() {
             setTimeout(() => {
               setConfirmModalOpen(false);
               setMessage("Email confirmado correctamente");
-              setTimeout(() => setMessage(null), 2000); // <--- AHORA 5 SEGUNDOS
+              setTimeout(() => setMessage(null), 5000);
               loadUser();
             }, 2500);
           });
@@ -147,7 +147,7 @@ export default function UserProfile() {
           setTimeout(() => {
             setConfirmModalOpen(false);
             setMessage("Email confirmado correctamente");
-            setTimeout(() => setMessage(null), 2000); // <--- AHORA 5 SEGUNDOS
+            setTimeout(() => setMessage(null), 5000);
           }, 2500);
         });
 
@@ -390,7 +390,7 @@ export default function UserProfile() {
           </div>
 
           {message && (
-            <p style={{ color: message.includes("correctamente") ? "green" : "red", marginBottom: 20 }}>
+            <p style={{ color: message.includes("correctamente") || message.includes("reenviado") || message.includes("cancelado") ? "green" : "red", marginBottom: 20 }}>
               {message}
             </p>
           )}
@@ -477,11 +477,30 @@ export default function UserProfile() {
             email={userData.pending_username || editData.username}
             status={confirmStatus}
             error={confirmError}
-            onCancel={() => {
-              stopConfirm();
-              setConfirmModalOpen(false);
-              setMessage("Confirmación ocultada");
-              setTimeout(() => setMessage(null), 2000);
+            onCancel={async () => {
+              try {
+                const token = await getAccessToken();
+                await cancelEmailChange(token);
+
+                stopConfirm();
+                setConfirmModalOpen(false);
+                
+                // Restaurar datos visuales al estado original
+                if (userData) {
+                    setEditData({ ...userData, username: userData.username });
+                    setUserData({ ...userData, pending_username: undefined });
+                }
+                
+                setMessage("Cambio de email cancelado");
+                setTimeout(() => setMessage(null), 2500);
+              } catch (err: any) {
+                // Si hay error, igual cerramos para no trabar la UI
+                console.error(err);
+                stopConfirm();
+                setConfirmModalOpen(false);
+                setMessage(err?.message || "Error cancelando cambio");
+                setTimeout(() => setMessage(null), 2500);
+              }
             }}
             onResend={async () => {
               try {

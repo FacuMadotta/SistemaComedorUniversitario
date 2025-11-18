@@ -91,11 +91,10 @@ class UserRestController {
     @PatchMapping("/resend-verification")
     @Operation(summary = "Reenviar email de verificación", description = "Reenviar el enlace de verificación de email a la dirección de correo electrónico del usuario")
     ResponseEntity<?> resendVerification(@RequestParam String email, HttpServletRequest request) {
-        // 1. Buscar por username (caso registro normal)
         Optional<User> userOpt = userService.findByUsername(email);
 
-        // 2. Si no existe, buscar por pending_username (caso cambio de email)
         if (userOpt.isEmpty()) {
+            // Si no se encuentra por username, buscar por pending_username
             userOpt = userService.findByPendingUsername(email);
         }
 
@@ -105,24 +104,36 @@ class UserRestController {
 
         User user = userOpt.get();
 
-        // Caso especial: Si es un cambio de email (el email pasado coincide con el pending)
+        // Caso especial: el email solicitado coincide con el pendiente
         if (user.getPending_username() != null && user.getPending_username().equals(email)) {
             userService.regenerateVerificationToken(user);
-            // Enviar al email PENDIENTE (el nuevo), no al username (el viejo)
             emailService.sendVerificationMail(user.getPending_username(), user.getVerification_token());
-            return ApiResponse.successEntity("Email de verificación reenviado al nuevo correo");
+            return ApiResponse.successEntity("Email de verificación reenviado");
         }
 
-        // Caso normal: Si el usuario ya está verificado y NO tiene un cambio pendiente con este mail
         if (user.isEmail_verified()) {
             return ApiResponse.errorEntity(HttpStatus.BAD_REQUEST, "Email ya verificado", request.getRequestURI());
         }
 
-        // Flujo estándar para usuarios nuevos no verificados
         userService.regenerateVerificationToken(user);
         emailService.sendVerificationMail(user.getUsername(), user.getVerification_token());
 
         return ApiResponse.successEntity("Email de verificación reenviado");
+    }
+
+    @PostMapping("/modify/cancel-verification")
+    @Operation(summary = "Cancelar cambio de email", description = "Cancela el proceso de cambio de email, eliminando el email pendiente y anulando el token de verificación.")
+    public ResponseEntity<?> cancelEmailChange() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "No autenticado"));
+        }
+
+        userService.cancelEmailChange(userDetails.id());
+
+        return ResponseEntity.ok(Map.of("message", "Cambio de email cancelado correctamente"));
     }
 
     @PostMapping("/password-reset-request")

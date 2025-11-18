@@ -136,6 +136,22 @@ export async function updateUser(token: string, body: any) {
   return res.json();
 }
 
+export async function cancelEmailChange(token: string) {
+  const res = await fetch(`${BASE_API_URL}/users/modify/cancel-verification`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error("Error al cancelar el cambio de email");
+  }
+
+  return res.json();
+}
+
 
 export async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
   const response = await fetch(BASE_API_URL + endpoint, {
@@ -289,4 +305,3 @@ export async function changePassword(token: string, body: { currentPassword: str
 
   return res.json();
 }
-

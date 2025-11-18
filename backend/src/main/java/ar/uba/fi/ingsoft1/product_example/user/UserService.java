@@ -124,6 +124,16 @@ class UserService implements UserDetailsService {
         userRepository.save(user);
     }
 
+    public void cancelEmailChange(Long userId) {
+        Optional<User> userOpt = findById(userId);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            user.setPending_username(null);
+            user.setVerification_token(null);
+            user.setToken_expiration(null);
+            userRepository.save(user);
+        }
+    }
 
     private TokenDTO generateTokens(User user) {
         String accessToken = jwtService.createToken(new JwtUserDetails(
