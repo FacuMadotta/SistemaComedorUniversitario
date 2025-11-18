@@ -103,6 +103,10 @@ class UserService implements UserDetailsService {
         return userRepository.findByUsername(username);
     }
 
+    Optional<User> findByPendingUsername(String pendingUsername){
+        return userRepository.findByPendingUsername(pendingUsername);
+    }
+
     void verifyUser(User user) {
         if (user.getPending_username() != null && !user.getPending_username().isBlank()) {
             user.setUsername(user.getPending_username());

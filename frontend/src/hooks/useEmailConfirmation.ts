@@ -30,8 +30,7 @@ export function useEmailConfirmation() {
         const data = await getUserById(token);
 
         // Prefer explicit flag if backend provides it
-        // @ts-ignore
-        if (data.email_verified === true && data.username === expectedEmail) {
+        if ((data as any).email_verified === true && data.username === expectedEmail) {
           setStatus("confirmed");
           onConfirmed?.();
           return true;

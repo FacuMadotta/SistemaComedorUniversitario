@@ -158,9 +158,9 @@ export default function UserProfile() {
       setEditing(null);
       setMessage("Datos actualizados correctamente");
       setTimeout(() => setMessage(null), 2500);
-    } catch (error: any) {
+      } catch (error: any) {
       const errMsg = error instanceof Error ? error.message : String(error);
-      try { stopConfirm(); } catch (_) {}
+      try { stopConfirm(); } catch { /* ignore errors from stopConfirm */ }
       setConfirmModalOpen(false);
       setMessage(errMsg || "No se pudo actualizar el usuario.");
       setTimeout(() => setMessage(null), 2500);
