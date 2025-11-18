@@ -37,35 +37,35 @@ export const Navigation = () => {
             <Redirect href="/" />
           </Route>
           <Route path="/promotions">
-            {isAdmin ? <PromotionListScreen /> : <Redirect href="/" />}
+            {isAdmin ? <PromotionListScreen /> : <NotFoundScreen />}
           </Route>
           <Route path="/promotions/new">
-            {isAdmin ? <PromotionEditScreen /> : <Redirect href="/" />}
+            {isAdmin ? <PromotionEditScreen /> : <NotFoundScreen />}
           </Route>
           <Route path="/promotions/:id">
-            {({ id }) => isAdmin ? <PromotionEditScreen id={id} /> : <Redirect href="/" />}
+            {({ id }) => isAdmin ? <PromotionEditScreen id={id} /> : <NotFoundScreen />}
           </Route>
           <Route path="/menu">
-            {isChef ? <Redirect href="/" /> : <MenuScreen />}
+            {isChef ? <NotFoundScreen /> : <MenuScreen />}
           </Route>
           <Route path="/stats">
             <StatsAdmin />
-            {isAdmin ? <StatsAdmin /> : <Redirect href="/" />}
+            {isAdmin ? <StatsAdmin /> : <NotFoundScreen />}
           </Route>
           <Route path="/ingredients">
-            {isAdmin ? <IngredientScreen /> : <Redirect href="/" />}
+            {isAdmin ? <IngredientScreen /> : <NotFoundScreen />}
           </Route>
           <Route path="/cart">
-            {isAdmin || isChef ? <Redirect href="/" /> : < CartScreen />}
+            {isAdmin || isChef ? <NotFoundScreen /> : < CartScreen />}
           </Route>
           <Route path="/orders">
-            {isAdmin || isChef ?  < OrderHistoryScreen /> : <Redirect href="/" />}
+            {isAdmin || isChef ?  < OrderHistoryScreen /> : <NotFoundScreen />}
           </Route>
           <Route path="/myorders">
-            {isAdmin || isChef ? <Redirect href="/" /> : < OrderHistoryReadOnly />}
+            {isAdmin || isChef ? <NotFoundScreen /> : < OrderHistoryReadOnly />}
           </Route>
           <Route path="/users">
-            {isAdmin ? <UserListScreen /> : <Redirect href="/" />}
+            {isAdmin ? <UserListScreen /> : <NotFoundScreen />}
           </Route>
           <Route path="/profile">
             <ProfileScreen />
