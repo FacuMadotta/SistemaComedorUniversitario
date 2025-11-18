@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.promotions;
+package ar.uba.fi.ingsoft1.product_example.promotions.exceptions;
 
 public class InvalidBenefitTypeException extends RuntimeException {
     public InvalidBenefitTypeException(String value) {

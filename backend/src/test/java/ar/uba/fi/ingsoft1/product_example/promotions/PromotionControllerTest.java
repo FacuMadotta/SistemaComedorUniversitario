@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionBenefitCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionCreateDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

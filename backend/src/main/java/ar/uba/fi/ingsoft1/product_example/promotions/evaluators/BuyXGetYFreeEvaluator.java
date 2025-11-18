@@ -5,8 +5,8 @@ import ar.uba.fi.ingsoft1.product_example.promotions.BenefitEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionBenefit;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.benefitExceptions.NotFreeQuantityException;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.benefitExceptions.NotTargetProductException;
-import ar.uba.fi.ingsoft1.product_example.promotions.CartDTO;
-import ar.uba.fi.ingsoft1.product_example.promotions.MenuCartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.MenuCartDTO;
 
 public class BuyXGetYFreeEvaluator implements BenefitEvaluator {
 

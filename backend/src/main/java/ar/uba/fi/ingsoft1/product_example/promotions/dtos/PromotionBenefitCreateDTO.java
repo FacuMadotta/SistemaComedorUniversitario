@@ -1,16 +1,15 @@
-package ar.uba.fi.ingsoft1.product_example.promotions;
+package ar.uba.fi.ingsoft1.product_example.promotions.dtos;
 
-import java.math.BigDecimal;
-
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionBenefit;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Builder
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class PromotionBenefitCreateDTO {
 
     private Long promotion_id;

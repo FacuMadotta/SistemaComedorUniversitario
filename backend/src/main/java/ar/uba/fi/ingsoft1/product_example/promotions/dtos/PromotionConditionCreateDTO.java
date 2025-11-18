@@ -1,5 +1,6 @@
-package ar.uba.fi.ingsoft1.product_example.promotions;
+package ar.uba.fi.ingsoft1.product_example.promotions.dtos;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCondition;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Builder;
 import lombok.Getter;

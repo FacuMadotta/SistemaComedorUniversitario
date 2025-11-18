@@ -1,5 +1,10 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.ApplyPromotionResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionUpdateDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.PromotionAlreadyExists;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

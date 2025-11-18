@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.promotions;
+package ar.uba.fi.ingsoft1.product_example.promotions.dtos;
 
 import java.time.LocalDate;
 import java.util.List;

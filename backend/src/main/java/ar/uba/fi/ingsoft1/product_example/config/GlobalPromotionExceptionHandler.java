@@ -1,12 +1,12 @@
 package ar.uba.fi.ingsoft1.product_example.config;
 
 import ar.uba.fi.ingsoft1.product_example.common.exception.PromotionNotFoundException;
-import ar.uba.fi.ingsoft1.product_example.promotions.InvalidBenefitTypeException;
-import ar.uba.fi.ingsoft1.product_example.promotions.InvalidConditionTypeException;
-import ar.uba.fi.ingsoft1.product_example.promotions.InvalidOperatorException;
-import ar.uba.fi.ingsoft1.product_example.promotions.InvalidPromotionBenefitException;
-import ar.uba.fi.ingsoft1.product_example.promotions.InvalidWeekdayException;
-import ar.uba.fi.ingsoft1.product_example.promotions.PromotionAlreadyExists;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.InvalidBenefitTypeException;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.InvalidConditionTypeException;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.InvalidOperatorException;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.InvalidPromotionBenefitException;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.InvalidWeekdayException;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.PromotionAlreadyExists;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.InvalidConditionProductIdException;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.InvalidConditionCategoryValueException;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotAmountException;
