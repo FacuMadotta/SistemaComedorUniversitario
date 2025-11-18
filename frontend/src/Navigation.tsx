@@ -33,6 +33,9 @@ export const Navigation = () => {
           <Route path="/verify-email">
             <VerifyEmailScreen />
           </Route>
+          <Route path="/login">
+            <Redirect href="/" />
+          </Route>
           <Route path="/promotions">
             {isAdmin ? <PromotionListScreen /> : <Redirect href="/" />}
           </Route>
