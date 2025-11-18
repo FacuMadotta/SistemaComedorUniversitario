@@ -1,47 +1,47 @@
-# Read Me First
+# Sistema de Gestion para comedores universitarios
 
-This is a combination of things that can be used as they are, and incredibly contrived examples.
+En este repositorio se encuentra el código fuente desarrollado por estudiantes de la Facultad de Ingeniería de la Universidad de Buenos Aires como parte de un trabajo práctico de la materia Ingeniería de Software I. El sitio permite la creación de usuarios y la gestión de ingredientes, menús, promociones y otros recursos de un comedor universitario.
 
-There are bad practices left in because they allow easy demonstrations, but which would be unacceptable
-in production code. For example, users should not be able to sign up as admins with zero checks
-
-## Subprojects
+## Componentes y Tecnologia Utilizadas
 
 ### [Backend](./backend/README.md)
 
-Java/Spring Boot project used to implement the domain logic
+Proyecto desarrollado en Java/Spring Boot, encargado de implementar la lógica de dominio y gestionar las operaciones del sistema.
 
 ### [Frontend](./frontend/README.md)
 
-Typescript/React project used to present an user-friendly way to interact with the business logic
+Aplicación desarrollada en TypeScript/React, que ofrece una interfaz clara y amigable para interactuar con la lógica de negocio.
 
 ### [Ingress](./ingress/README.md)
 
-Docker only. Redirects http requests to other containers depending on its configuration
+Servicio basado únicamente en Docker, que se encarga de redirigir las solicitudes HTTP a los contenedores correspondientes según su configuración.
+Permite unificar múltiples servicios bajo un mismo dominio.
 
-Used to have multiple containers under a single http domain
+### Base de datos
+Se utiliza el sistema gestor de base de datos PostgreSQL, que permite almacenar de forma persistente la información del sistema.
 
-## Docker
+### Docker
+Se utiliza para garantizar entornos seguros y facilmente desplegables. Cada parte del sistema se ejecuta dentro de su propio contenedor, dando independencia y facilitando la configuracion de los mismos
 
-Docker is an abstraction layer that allows applications to run in a loosely isolated context called a container
+### Git
+Se utiliza como sistema de control de versiones para organizar y facilitar el desarrollo entre varios colaboradores.
 
-Install docker and docker-compose following the instructions in https://docs.docker.com/get-docker/
+### Gestion de tareas
+Se utiliza Jira para planificar y realizar un seguimiento sobre las tareas a implementar. Permite organizar y coordinar el avance del proyecto.
 
-Every project has a Dockerfile that specifies how its code should be run
-
-### Running
-
-To run the whole system in docker compose
-
-1. Review the environment variables in .env
-
-2. Start the system
-   ```bash
+## Ejecucion local del sistema
+1. Ubicarse en el directorio raiz del TP en una terminal
+2. Con docker ejecutando, levantar los contenedores utilizando el siguiente comando:
+```bash
    docker compose up -d --build --remove-orphans
    ```
+3. Ingresar a la [pagina](http://localhost:20300) desde un navegador.
+4. Ademas, se proveen diferentes puertos para ejecutar aplicaciones que nos ayudaron a desarrollar la aplicacion.
+   - [Adminer](http://localhost:20302): Herramienta de gestion de bases de datos, permite visualizar los datos mediante una interfaz.
+   - [Swagger](http://localhost:20300/api/swagger-ui/index.html): Herramienta que permite escribir, diseñar, utilizar y consumir APIs RESTful.
 
 ## CI/CD
 
-This project is designed to deploy to a server we have in the cloud
+El proyecto esta diseñado para hacer un deploy en un servidor en la nube.
 
 ![Server layout, showing how all the containers nest](docs/server.png)
