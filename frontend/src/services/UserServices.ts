@@ -271,3 +271,22 @@ async function validateResetToken(token: string) {
     throw new Error("Error de red al validar token");
   }
 }
+
+export async function changePassword(token: string, body: { currentPassword: string; newPassword: string; newPasswordConfirm: string }) {
+  const res = await fetch(`${BASE_API_URL}/users/modify/password`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({ message: "Error desconocido" }));
+    throw new Error(errorData.message || `Error ${res.status}`);
+  }
+
+  return res.json();
+}
+

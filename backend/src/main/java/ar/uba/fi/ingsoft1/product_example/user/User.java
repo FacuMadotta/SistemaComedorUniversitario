@@ -56,6 +56,9 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private boolean email_verified;
 
+    @Column(unique = true)
+    private String pending_username;
+
     @Column()
     private String verification_token;
 

@@ -104,6 +104,10 @@ class UserService implements UserDetailsService {
     }
 
     void verifyUser(User user) {
+        if (user.getPending_username() != null && !user.getPending_username().isBlank()) {
+            user.setUsername(user.getPending_username());
+            user.setPending_username(null);
+        }
         user.setEmail_verified(true);
         user.setVerification_token(null);
         user.setToken_expiration(null);
@@ -219,5 +223,22 @@ class UserService implements UserDetailsService {
                         user.getRole()
                 ))
                 .toList();
+    }
+
+    public boolean changePassword(Long userId, String currentPassword, String newPassword) {
+        Optional<User> userOpt = findById(userId);
+        if (userOpt.isEmpty()) {
+            throw new IllegalArgumentException("Usuario no encontrado");
+        }
+
+        User user = userOpt.get();
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            return false;
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        return true;
     }
 }

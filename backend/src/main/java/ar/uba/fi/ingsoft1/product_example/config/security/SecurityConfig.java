@@ -72,9 +72,11 @@ public class SecurityConfig {
                         .requestMatchers("/promotions/active").authenticated()
                         .requestMatchers("/promotions/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/users/admin").hasRole("ADMIN")
-                        .requestMatchers("/users/modify/role").hasRole("ADMIN")
-                        .requestMatchers("/users/me").permitAll()
-                        .requestMatchers("/users/modify").permitAll()
+                        // allow both /users/modify/role and /api/users/modify/role
+                        .requestMatchers("/users/modify/role", "/users/modify/role/**", "/api/users/modify/role", "/api/users/modify/role/**").hasRole("ADMIN")
+                        // allow both /users/me and /users/modify (and any subpaths), including /api/* prefix
+                        .requestMatchers("/users/me", "/api/users/me").permitAll()
+                        .requestMatchers("/users/modify", "/users/modify/**", "/api/users/modify", "/api/users/modify/**").permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(sessionManager -> sessionManager
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
