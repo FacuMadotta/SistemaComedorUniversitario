@@ -2,6 +2,10 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import java.util.List;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.ApplyPromotionResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionUpdateDTO;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;

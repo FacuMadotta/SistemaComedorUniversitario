@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.user.enums.PasswordResetResult;
 import ar.uba.fi.ingsoft1.product_example.user.enums.TokenValidationResult;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
+import ar.uba.fi.ingsoft1.product_example.user.dtos.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -103,7 +104,15 @@ class UserService implements UserDetailsService {
         return userRepository.findByUsername(username);
     }
 
+    Optional<User> findByPendingUsername(String pendingUsername){
+        return userRepository.findByPendingUsername(pendingUsername);
+    }
+
     void verifyUser(User user) {
+        if (user.getPending_username() != null && !user.getPending_username().isBlank()) {
+            user.setUsername(user.getPending_username());
+            user.setPending_username(null);
+        }
         user.setEmail_verified(true);
         user.setVerification_token(null);
         user.setToken_expiration(null);
@@ -116,6 +125,16 @@ class UserService implements UserDetailsService {
         userRepository.save(user);
     }
 
+    public void cancelEmailChange(Long userId) {
+        Optional<User> userOpt = findById(userId);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            user.setPending_username(null);
+            user.setVerification_token(null);
+            user.setToken_expiration(null);
+            userRepository.save(user);
+        }
+    }
 
     private TokenDTO generateTokens(User user) {
         String accessToken = jwtService.createToken(new JwtUserDetails(
@@ -219,5 +238,22 @@ class UserService implements UserDetailsService {
                         user.getRole()
                 ))
                 .toList();
+    }
+
+    public boolean changePassword(Long userId, String currentPassword, String newPassword) {
+        Optional<User> userOpt = findById(userId);
+        if (userOpt.isEmpty()) {
+            throw new IllegalArgumentException("Usuario no encontrado");
+        }
+
+        User user = userOpt.get();
+
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            return false;
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        return true;
     }
 }

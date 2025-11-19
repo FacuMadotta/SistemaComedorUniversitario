@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import ar.uba.fi.ingsoft1.product_example.user.enums.PasswordResetRequestResult;
 import ar.uba.fi.ingsoft1.product_example.user.enums.PasswordResetResult;
 import ar.uba.fi.ingsoft1.product_example.user.enums.TokenValidationResult;
+import ar.uba.fi.ingsoft1.product_example.user.dtos.*;
 
 import java.util.Optional;
 import jakarta.servlet.http.HttpServletRequest;
@@ -52,10 +53,10 @@ class UserRestController {
 
             User user = userOpt.get();
 
-        emailService.sendVerificationMail(user.getUsername(), user.getVerification_token());
+            emailService.sendVerificationMail(user.getUsername(), user.getVerification_token());
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-            .body(ApiResponse.success("Usuario creado. Revisa tu email para confirmar la cuenta."));
+            return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Usuario creado. Revisa tu email para confirmar la cuenta."));
 
         } catch (Exception e) {
             return ApiResponse.errorEntity(HttpStatus.BAD_REQUEST, e.getMessage(), request.getRequestURI());
@@ -74,20 +75,18 @@ class UserRestController {
         User user = userOpt.get();
 
         if (user.isVerificationTokenExpired()) {
-            
             userService.regenerateVerificationToken(user);
             emailService.sendVerificationMail(user.getUsername(), user.getVerification_token());
-
             return ApiResponse.errorEntity(HttpStatus.BAD_REQUEST, "Token expirado", request.getRequestURI());
         }
 
-        if (user.isEmail_verified()) {
-    return ApiResponse.successEntity("Email ya verificado");
+        if (user.isEmail_verified() && user.getPending_username() == null) {
+            return ApiResponse.successEntity("Email ya verificado");
         }
 
         userService.verifyUser(user);
 
-    return ApiResponse.successEntity("Email verificado correctamente. Ya puedes iniciar sesión.");
+        return ApiResponse.successEntity("Email verificado correctamente. Ya puedes iniciar sesión.");
     }
 
     @PatchMapping("/resend-verification")
@@ -96,10 +95,22 @@ class UserRestController {
         Optional<User> userOpt = userService.findByUsername(email);
 
         if (userOpt.isEmpty()) {
-    return ApiResponse.errorEntity(HttpStatus.BAD_REQUEST, "Usuario no encontrado", request.getRequestURI());
+            // Si no se encuentra por username, buscar por pending_username
+            userOpt = userService.findByPendingUsername(email);
+        }
+
+        if (userOpt.isEmpty()) {
+            return ApiResponse.errorEntity(HttpStatus.BAD_REQUEST, "Usuario no encontrado", request.getRequestURI());
         }
 
         User user = userOpt.get();
+
+        // Caso especial: el email solicitado coincide con el pendiente
+        if (user.getPending_username() != null && user.getPending_username().equals(email)) {
+            userService.regenerateVerificationToken(user);
+            emailService.sendVerificationMail(user.getPending_username(), user.getVerification_token());
+            return ApiResponse.successEntity("Email de verificación reenviado");
+        }
 
         if (user.isEmail_verified()) {
             return ApiResponse.errorEntity(HttpStatus.BAD_REQUEST, "Email ya verificado", request.getRequestURI());
@@ -108,7 +119,22 @@ class UserRestController {
         userService.regenerateVerificationToken(user);
         emailService.sendVerificationMail(user.getUsername(), user.getVerification_token());
 
-    return ApiResponse.successEntity("Email de verificación reenviado");
+        return ApiResponse.successEntity("Email de verificación reenviado");
+    }
+
+    @PostMapping("/modify/cancel-verification")
+    @Operation(summary = "Cancelar cambio de email", description = "Cancela el proceso de cambio de email, eliminando el email pendiente y anulando el token de verificación.")
+    public ResponseEntity<?> cancelEmailChange() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "No autenticado"));
+        }
+
+        userService.cancelEmailChange(userDetails.id());
+
+        return ResponseEntity.ok(Map.of("message", "Cambio de email cancelado correctamente"));
     }
 
     @PostMapping("/password-reset-request")
@@ -195,7 +221,9 @@ class UserRestController {
             "surname", user.getSurname(),
             "age", user.getAge(),
             "direction", user.getDirection(),
-            "profile_image", user.getProfile_image()
+            "profile_image", user.getProfile_image() != null ? user.getProfile_image() : "",
+            "email_verified", user.isEmail_verified(),
+            "pending_username", user.getPending_username() != null ? user.getPending_username() : ""
         ));
     }
 
@@ -225,7 +253,9 @@ class UserRestController {
                 if (other.isPresent() && other.get().getId() != null && !other.get().getId().equals(user.getId())) {
                     return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "El email ingresado ya existe en el sistema"));
                 }
-                user.setUsername(newUsername);
+                user.setPending_username(newUsername);
+                userService.regenerateVerificationToken(user);
+                emailService.sendVerificationMail(newUsername, user.getVerification_token());
             }
         }
 
@@ -236,6 +266,34 @@ class UserRestController {
         userService.saveUser(user);
 
         return ResponseEntity.ok(Map.of("message", "Usuario actualizado correctamente"));
+    }
+
+    @PatchMapping("/modify/password")
+    public ResponseEntity<?> changePassword(@Valid @RequestBody PasswordChangeDTO data, HttpServletRequest request) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "No autenticado o token inválido"));
+        }
+
+        if (data.newPassword() == null || !data.newPassword().equals(data.newPasswordConfirm())) {
+            return ApiResponse.errorEntity(HttpStatus.BAD_REQUEST, "La nueva contraseña y su confirmación no coinciden", request.getRequestURI());
+        }
+
+        Long userId = userDetails.id();
+
+        try {
+            boolean ok = userService.changePassword(userId, data.currentPassword(), data.newPassword());
+            if (!ok) {
+                return ApiResponse.errorEntity(HttpStatus.BAD_REQUEST, "Contraseña actual incorrecta", request.getRequestURI());
+            }
+            return ApiResponse.successEntity("Contraseña actualizada correctamente");
+        } catch (IllegalArgumentException e) {
+            return ApiResponse.errorEntity(HttpStatus.NOT_FOUND, e.getMessage(), request.getRequestURI());
+        } catch (Exception e) {
+            return ControllerResponseHelper.internalError(request);
+        }
     }
 
     @PatchMapping("/modify/role")

@@ -2,7 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions.enums;
 
 import java.util.Arrays;
 
-import ar.uba.fi.ingsoft1.product_example.promotions.InvalidBenefitTypeException;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.InvalidBenefitTypeException;
 
 public enum BenefitType {
     PERCENTAGE_DISCOUNT("PERCENTAGE_DISCOUNT"),

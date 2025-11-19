@@ -1,10 +1,10 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.evaluators;
 
-import ar.uba.fi.ingsoft1.product_example.menu.Menu;
-import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
-import ar.uba.fi.ingsoft1.product_example.promotions.CartDTO;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.Menu;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.ConditionEvaluator;
-import ar.uba.fi.ingsoft1.product_example.promotions.MenuCartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.MenuCartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCondition;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotAmountException;
 

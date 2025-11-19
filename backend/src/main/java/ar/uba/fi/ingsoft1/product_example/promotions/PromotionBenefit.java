@@ -1,11 +1,9 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
-import java.math.BigDecimal;
-
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import ar.uba.fi.ingsoft1.product_example.menu.Menu;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.Menu;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

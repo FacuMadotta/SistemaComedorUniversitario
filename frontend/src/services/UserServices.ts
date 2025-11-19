@@ -136,6 +136,22 @@ export async function updateUser(token: string, body: any) {
   return res.json();
 }
 
+export async function cancelEmailChange(token: string) {
+  const res = await fetch(`${BASE_API_URL}/users/modify/cancel-verification`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error("Error al cancelar el cambio de email");
+  }
+
+  return res.json();
+}
+
 
 export async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
   const response = await fetch(BASE_API_URL + endpoint, {
@@ -270,4 +286,22 @@ async function validateResetToken(token: string) {
     }
     throw new Error("Error de red al validar token");
   }
+}
+
+export async function changePassword(token: string, body: { currentPassword: string; newPassword: string; newPasswordConfirm: string }) {
+  const res = await fetch(`${BASE_API_URL}/users/modify/password`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({ message: "Error desconocido" }));
+    throw new Error(errorData.message || `Error ${res.status}`);
+  }
+
+  return res.json();
 }
