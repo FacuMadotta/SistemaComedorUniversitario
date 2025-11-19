@@ -103,3 +103,12 @@ En esta misma carpeta también se detalla la **metodología de trabajo**, así c
 El proyecto está diseñado para realizar el despliegue en un servidor en la nube.
 
 ![Server layout, showing how all the containers nest](docs/server.png)
+
+## **Implementacion** 
+
+### Uso de patrones
+
+* Factory: A la hora de implementar evaluadores en promociones, se utiliza factory para decidir que tipo de evaluator instanciar segun el enum de beneficios o condiciones.
+* Strategy: Las instancias de evaluator que se hacen en promociones, implementan una interfaz que permite validar las columnas necesarias para guardar las condiciones/beneficios en la base de datos, chequear el descuento que aplican o evaluar el cumplimiento de las condiciones necesarias
+* Interpreter: Utilizado para chequear un conjunto de varios tipos de condiciones elaboradas, a la hora de chequear si una imagen cuenta con el formato correcto
+  * La clase ProfileImageValidator utiliza el patron interpreter formando un arbol, que anida los validadores de formato jpeg, jpg o svg, con una condicion or, para asi validar que el formato de imagen sea correcto
