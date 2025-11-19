@@ -17,7 +17,7 @@ export function ResetPassword({ onSubmit, submitError, isLoading, isSuccess, onB
       newPassword: "",
     },
     validators: {
-      onChange: ResetPasswordRequestSchema,
+      onSubmit: ResetPasswordRequestSchema,
     },
     onSubmit: async ({ value }: { value: ResetPasswordRequest }) => onSubmit(value),
   });
