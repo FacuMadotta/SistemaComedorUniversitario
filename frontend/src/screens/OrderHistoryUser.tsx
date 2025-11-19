@@ -4,6 +4,7 @@ import { useUserInfo } from "@/services/AuthUtils";
 import { useState } from "react";
 import { useDeleteOrder } from "@/services/orderService";
 import { useMenuList } from "@/services/menuService";
+import { getOrderStatusLabel } from "@/models/Order";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function OrderHistoryReadOnly() {
@@ -95,7 +96,7 @@ export default function OrderHistoryReadOnly() {
             {filteredOrders.map((order) => (
               <li key={order.id} style={{ marginBottom: "1rem" }}>
                 <strong>Pedido #{order.id}</strong> — Total: ${order.price} —{" "}
-                Estado: {order.status}
+                Estado: {getOrderStatusLabel(order.status)}
                  <br />
                  Realizado: {order.timeOrdered ? new Date(order.timeOrdered).toLocaleString([], {
                   day: '2-digit',
