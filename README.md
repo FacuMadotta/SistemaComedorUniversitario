@@ -112,3 +112,9 @@ El proyecto está diseñado para realizar el despliegue en un servidor en la nub
 * Strategy: Las instancias de evaluator que se hacen en promociones, implementan una interfaz que permite validar las columnas necesarias para guardar las condiciones/beneficios en la base de datos, chequear el descuento que aplican o evaluar el cumplimiento de las condiciones necesarias
 * Interpreter: Utilizado para chequear un conjunto de varios tipos de condiciones elaboradas, a la hora de chequear si una imagen cuenta con el formato correcto
   * La clase ProfileImageValidator utiliza el patron interpreter formando un arbol, que anida los validadores de formato jpeg, jpg o svg, con una condicion or, para asi validar que el formato de imagen sea correcto
+
+
+### Roles en Token JWT
+
+Si bien no es recomendable o realista, los token JWT de sesiones contienen dentro suyo los roles respectivos de cada usuario. Esto puede generar que mediante algun programa de edición JWT, el rol autocontenido del token pueda ser modificado, permitiendole a un usuario acceder a más privilegios de los que debería poseer. Sin embargo, nos guiamos por la implementación previa del ejemplo y optamos por mantener esta decisión, para evitar comparar con la base de datos ante cada consulta realizada por un usuario del sistema. A pesar de esto, una mejor práctica hubiera sido implementar una caché, que se encargue de brindar el rol, sin necesidad de guardarlo en el token de sesion, evitando así problemas de seguridad en la página
+
