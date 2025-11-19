@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.menu;
+package ar.uba.fi.ingsoft1.product_example.menu.order;
 
 
 import org.junit.jupiter.api.Test;

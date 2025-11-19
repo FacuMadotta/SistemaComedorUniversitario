@@ -1,10 +1,16 @@
-package ar.uba.fi.ingsoft1.product_example.menu;
+package ar.uba.fi.ingsoft1.product_example.menu.order;
 
-import ar.uba.fi.ingsoft1.product_example.promotions.ApplyPromotionResponseDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.ApplyPromotionResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
 import ar.uba.fi.ingsoft1.product_example.user.EmailService;
 import ar.uba.fi.ingsoft1.product_example.user.UserRepository;
 import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.Menu;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
+import ar.uba.fi.ingsoft1.product_example.menu.ingredients.Ingredient;
+import ar.uba.fi.ingsoft1.product_example.menu.ingredients.IngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.menu.stock.Stock;
+
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -105,7 +111,7 @@ public class OrderServiceTest {
 
         service.updateStatus(1L, OrderStatus.PREPARANDO);
 
-        verify(ingredientRepo).save(argThat(i -> i.getQuantity() == 80L)); // 100 - (2×10)
+        verify(ingredientRepo).save(argThat(i -> i.getQuantity() == 80L));
     }
 
     @Test
@@ -121,7 +127,7 @@ public class OrderServiceTest {
 
         Ingredient ing = new Ingredient();
         ing.setId(5L);
-        ing.setQuantity(5L); // insuficiente
+        ing.setQuantity(5L); 
 
         Stock st = new Stock();
         st.setIngredient(ing);

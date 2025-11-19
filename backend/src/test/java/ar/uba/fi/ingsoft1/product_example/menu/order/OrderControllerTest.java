@@ -1,4 +1,4 @@
-package ar.uba.fi.ingsoft1.product_example.menu;
+package ar.uba.fi.ingsoft1.product_example.menu.order;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class OrderControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private OrderService orderService; // ← CORREGIDO
+    private OrderService orderService; 
 
     @Autowired
     private ObjectMapper objectMapper;
