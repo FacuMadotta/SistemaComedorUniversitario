@@ -15,7 +15,7 @@ export function ForgotPassword({ onSubmit, submitError, isLoading, isSuccess, on
       email: "",
     },
     validators: {
-      onChange: ForgotPasswordRequestSchema,
+      onSubmit: ForgotPasswordRequestSchema,
     },
     onSubmit: async ({ value }: { value: ForgotPasswordRequest }) => onSubmit(value),
   });

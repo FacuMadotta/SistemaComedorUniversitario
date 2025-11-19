@@ -16,7 +16,7 @@ export function Login({ onSubmit, submitError, onForgotPassword }: Props) {
       password: "",
     },
     validators: {
-      onChange: LoginRequestSchema,
+      onSubmit: LoginRequestSchema,
     },
     onSubmit: async ({ value }) => onSubmit(value),
   });
