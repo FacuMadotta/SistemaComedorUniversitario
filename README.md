@@ -4,12 +4,12 @@
 
 ### **Integrantes del proyecto**
 
-* 111691 — @Florencia Lopez Ovenza
-* 111696 — @Manuel Peñalva
-* 111753 — @Diego Cortez
-* 111828 — @Fabricio Batastini
-* 111942 — @Facundo Barrasso
-* 112180 — @Facundo Madotta
+* 111691 — Florencia Lopez Ovenza @mlopezo1
+* 111696 — Manuel Peñalva @Manupenalva
+* 111753 — Diego Cortez @diegoocortez
+* 111828 — Fabricio Batastini @Fbatastini
+* 111942 — Facundo Barrasso @FacundoBarrasso
+* 112180 — Facundo Madotta @fmadotta
 
 ---
 
