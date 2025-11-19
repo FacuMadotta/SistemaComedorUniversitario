@@ -105,16 +105,34 @@ export default function OrderHistoryReadOnly() {
                   minute: '2-digit',
                 }) : "—"}
                 <br />
+                {order.status === "ENTREGADO" ? (
+                    <>
+                      Horario de entrega:{" "}
+                      {order.timeDelivered
+                        ? new Date(order.timeDelivered).toLocaleString([], {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "El pedido todavía no fue entregado"}
+                    </>
+                  ) : (
+                    <>
+                      Horario estimado de entrega:{" "}
+                      {order.estimatedReadyTime
+                        ? new Date(order.estimatedReadyTime).toLocaleString([], {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : "Calculando..."}
+                    </>
+                  )}
 
-                Horario estimado de entrega: {order.estimatedReadyTime
-                  ? new Date(order.estimatedReadyTime).toLocaleString([], {
-                      day: '2-digit',
-                      month: '2-digit',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })
-                  : 'Calculando...'}
                 <button
                   onClick={() => handleDelete(order.id)}
                   disabled={["PREPARANDO", "PARA_RETIRAR", "ENTREGADO", "CANCELADO"].includes(order.status)}

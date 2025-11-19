@@ -258,7 +258,7 @@ export default function SimpleMenuScreen() {
                                 required
                                 min="1"
                                 step="1"
-                                className="form-input-estimated-time"
+                                className="form-input-price"
                                 onWheel={(e) => (e.target as HTMLElement).blur()}
                             />
                         </div>

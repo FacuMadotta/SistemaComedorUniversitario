@@ -8,4 +8,5 @@ export interface Order {
   status: OrderStatus; 
   estimatedReadyTime?: string;
   timeOrdered?: string;
+  timeDelivered?: string;
 }
