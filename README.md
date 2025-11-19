@@ -1,59 +1,105 @@
-# Sistema de Gestion para comedores universitarios
+# Sistema de Gestión para Comedores Universitarios
 
-En este repositorio se encuentra el código fuente desarrollado por estudiantes de la Facultad de Ingeniería de la Universidad de Buenos Aires como parte de un trabajo práctico de la materia Ingeniería de Software I. El sitio permite la creación de usuarios y la gestión de ingredientes, menús, promociones y otros recursos de un comedor universitario.
+## TA046 - Ingeniería de Software I - Curso 2
 
-## Componentes y Tecnologia Utilizadas
+### **Integrantes del proyecto**
 
-### [Backend](./backend/README.md)
+* 111691 — @Florencia Lopez Ovenza
+* 111696 — @Manuel Peñalva
+* 111753 — @Diego Cortez
+* 111828 — @Fabricio Batastini
+* 111942 — @Facundo Barrasso
+* 112180 — @Facundo Madotta
 
-Proyecto desarrollado en Java/Spring Boot, encargado de implementar la lógica de dominio y gestionar las operaciones del sistema.
+---
 
-### [Frontend](./frontend/README.md)
+## **Descripción**
 
-Aplicación desarrollada en TypeScript/React, que ofrece una interfaz clara y amigable para interactuar con la lógica de negocio.
+Este repositorio contiene el código fuente desarrollado por estudiantes de la Facultad de Ingeniería de la Universidad de Buenos Aires como parte del trabajo práctico de la materia *Ingeniería de Software I*.
+El sistema permite la creación de usuarios y la gestión de ingredientes, menús, promociones y otros recursos de un comedor universitario.
 
-### [Ingress](./ingress/README.md)
+---
 
-Servicio basado únicamente en Docker, que se encarga de redirigir las solicitudes HTTP a los contenedores correspondientes según su configuración.
-Permite unificar múltiples servicios bajo un mismo dominio.
+## **Componentes y Tecnologías Utilizadas**
 
-### Base de datos
-Se utiliza el sistema gestor de base de datos PostgreSQL, que permite almacenar de forma persistente la información del sistema.
+### **[Backend](./backend/README.md)**
 
-### Docker
-Se utiliza para garantizar entornos seguros y facilmente desplegables. Cada parte del sistema se ejecuta dentro de su propio contenedor, dando independencia y facilitando la configuracion de los mismos
+Proyecto desarrollado en **Java/Spring Boot**, encargado de implementar la lógica de dominio y gestionar las operaciones del sistema.
 
-### Git
-Se utiliza como sistema de control de versiones para organizar y facilitar el desarrollo entre varios colaboradores.
+### **[Frontend](./frontend/README.md)**
 
-### Gestion de tareas
-Se utiliza Jira para planificar y realizar un seguimiento sobre las tareas a implementar. Permite organizar y coordinar el avance del proyecto.
+Aplicación desarrollada en **TypeScript/React**, que provee una interfaz clara y amigable para interactuar con la lógica de negocio.
 
-## Ejecucion local del sistema
-1. Ubicarse en el directorio raiz del TP en una terminal
-2. Con docker ejecutando, levantar los contenedores utilizando el siguiente comando:
+### **[Ingress](./ingress/README.md)**
+
+Servicio basado en **Docker**, responsable de redirigir las solicitudes HTTP a los contenedores correspondientes, unificando múltiples servicios bajo un mismo dominio.
+
+### **Base de datos**
+
+Se utiliza **PostgreSQL** como sistema gestor para almacenar de forma persistente los datos del sistema.
+
+### **Docker**
+
+Docker se emplea para garantizar entornos seguros y fácilmente desplegables.
+Cada componente del sistema se ejecuta en su propio contenedor, brindando independencia y facilitando la configuración.
+
+### **Git**
+
+Se utiliza **Git** como sistema de control de versiones, lo que permite organizar y facilitar el trabajo colaborativo.
+
+### **Gestión de tareas**
+
+Se utiliza **Jira** para planificar, asignar y seguir las tareas del proyecto. Esto permite coordinar el trabajo y visualizar el progreso de cada sprint.
+
+---
+
+## **Ejecución local del sistema**
+
+1. Ubicarse en el directorio raíz del TP desde una terminal.
+2. Con Docker ejecutándose, levantar los contenedores con el siguiente comando:
+
 ```bash
-   docker compose up -d --build --remove-orphans
-   ```
-3. Ingresar a la [pagina](http://localhost:20300) desde un navegador.
-4. Ademas, se proveen diferentes puertos para ejecutar aplicaciones que nos ayudaron a desarrollar la aplicacion.
-   - [Adminer](http://localhost:20302): Herramienta de gestion de bases de datos, permite visualizar los datos mediante una interfaz.
-   - [Swagger](http://localhost:20300/api/swagger-ui/index.html): Herramienta que permite escribir, diseñar, utilizar y consumir APIs RESTful.
+docker compose up -d --build --remove-orphans
+```
 
-## Análisis de Diseño
+3. Acceder al sitio desde un navegador:
+   👉 **[http://localhost:20300](http://localhost:20300)**
 
-Antes de iniciar el desarrollo realizamos un análisis completo del flujo y funcionamiento esperado del sitio web. En la carpeta **`/docs`** se encuentran todos los artefactos generados durante esta etapa, incluyendo:
+4. Se proveen además varias herramientas útiles para el desarrollo:
+
+   * **Adminer:** [http://localhost:20302](http://localhost:20302)
+     Permite gestionar la base de datos desde una interfaz gráfica.
+   * **Swagger:** [http://localhost:20300/api/swagger-ui/index.html](http://localhost:20300/api/swagger-ui/index.html)
+     Permite documentar y probar la API REST de forma interactiva.
+
+---
+
+## **Análisis de Diseño**
+
+Antes de iniciar el desarrollo, realizamos un análisis completo del flujo y funcionamiento esperado del sistema.
+En la carpeta **`/docs`** se encuentran todos los artefactos generados durante esta etapa, incluyendo:
 
 * **UX Personas**
 * **Historias de usuario**
 * **Mapas de empatía**
 
-Estos documentos nos permitieron comprender mejor a nuestros usuarios, sus necesidades y los escenarios de uso del sistema.
+Estos documentos ayudaron a comprender mejor a los usuarios y sus necesidades.
 
-Además, en esta misma carpeta se detalla la **metodología de trabajo** adoptada y el progreso documentado de cada **planing poker** y **sprint**, mostrando la evolución del proyecto a lo largo del proceso de desarrollo.
+En esta misma carpeta también se detalla la **metodología de trabajo**, así como los registros de cada **Planning Poker** y **Sprint**, mostrando la evolución del proyecto.
 
-## CI/CD
+---
 
-El proyecto esta diseñado para hacer un deploy en un servidor en la nube.
+## **Decisiones Tomadas**
+
+* El encargado también puede cambiar el estado de los pedidos.
+* Un pedido que está siendo preparado no puede ser cancelado.
+* El rol del usuario se envía a través del token (proporcionado por la cátedra).
+* La zona horaria es fija (Argentina), ya que el sistema corresponde a un comedor de la UBA y no consideramos necesario adaptarse a la zona horaria del cliente.
+
+---
+
+## **CI/CD**
+
+El proyecto está diseñado para realizar el despliegue en un servidor en la nube.
 
 ![Server layout, showing how all the containers nest](docs/server.png)
