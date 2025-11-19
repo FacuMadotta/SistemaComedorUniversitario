@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
+import ar.uba.fi.ingsoft1.product_example.menu.menu.Menu;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

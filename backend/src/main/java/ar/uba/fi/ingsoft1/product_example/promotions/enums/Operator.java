@@ -2,7 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions.enums;
 
 import java.util.Optional;
 import java.util.Arrays;
-import ar.uba.fi.ingsoft1.product_example.promotions.InvalidOperatorException;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.InvalidOperatorException;
 
 public enum Operator {
     EQUALS("="),

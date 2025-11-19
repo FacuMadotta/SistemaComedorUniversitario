@@ -1,10 +1,12 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.dtos.MenuCartDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ar.uba.fi.ingsoft1.product_example.menu.Menu;
-import ar.uba.fi.ingsoft1.product_example.menu.MenuRepository;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.Menu;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitType;
 
 import java.util.List;

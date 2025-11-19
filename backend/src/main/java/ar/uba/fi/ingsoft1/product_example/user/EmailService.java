@@ -5,8 +5,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
-import ar.uba.fi.ingsoft1.product_example.menu.Order;
-import ar.uba.fi.ingsoft1.product_example.menu.Menu;
+import ar.uba.fi.ingsoft1.product_example.menu.order.Order;
+import ar.uba.fi.ingsoft1.product_example.menu.menu.Menu;
 
 import java.time.ZoneId;
 import java.util.List;

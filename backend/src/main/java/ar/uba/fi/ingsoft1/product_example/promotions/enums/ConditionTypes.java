@@ -1,6 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.enums;
 
-import ar.uba.fi.ingsoft1.product_example.promotions.InvalidConditionTypeException;
+import ar.uba.fi.ingsoft1.product_example.promotions.exceptions.InvalidConditionTypeException;
 
 public enum ConditionTypes {
     MINIMUM_QUANTITY("MINIMUM_QUANTITY"), //Cantidad mínima en unidades de un producto
