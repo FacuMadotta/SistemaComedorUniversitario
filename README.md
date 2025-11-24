@@ -87,6 +87,25 @@ Estos documentos ayudaron a comprender mejor a los usuarios y sus necesidades.
 
 En esta misma carpeta también se detalla la **metodología de trabajo**, así como los registros de cada **Planning Poker** y **Sprint**, mostrando la evolución del proyecto.
 
+## Metodología de trabajo
+A lo largo del proyecto adoptamos una metodología de trabajo basada en **Scrum**, organizando el desarrollo en sprints y documentando cada instancia en la carpeta **`/docs`**, donde se registran los *Planning Poker*, *Daily Scrums*, *Sprint Reviews* y *Sprint Retrospectives*.
+
+### **Asignación de roles**
+
+Para cada sprint distribuimos los roles Scrum entre los integrantes del grupo de manera rotativa, con el objetivo de que todos pudieran experimentar diferentes responsabilidades.
+La asignación se realizó al azar, con la única restricción de **no repetir roles de alta responsabilidad** (Scrum Master, Product Owner, QA) hasta que cada integrante hubiera pasado por ellos al menos una vez.
+El rol de desarrollador, naturalmente, se repitió entre los miembros del equipo.
+
+### **Rol del QA**
+
+El rol de **Quality Assurance (QA)** tuvo una participación clave en cada sprint. Sus responsabilidades incluyeron:
+
+* Validar el correcto funcionamiento de cada nueva funcionalidad.
+* Verificar criterios de aceptación definidos en las historias de usuario.
+* Probar la integración entre frontend y backend.
+
+El trabajo del QA permitió asegurar que los incrementos entregados en cada sprint cumplieran con los estándares de calidad acordados.
+
 ---
 
 ## **Decisiones Tomadas**
