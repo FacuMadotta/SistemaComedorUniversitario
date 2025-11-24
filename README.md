@@ -114,6 +114,7 @@ El trabajo del QA permitió asegurar que los incrementos entregados en cada spri
 * Un pedido que está siendo preparado no puede ser cancelado.
 * El rol del usuario se envía a través del token (proporcionado por la cátedra).
 * La zona horaria es fija (Argentina), ya que el sistema corresponde a un comedor de la UBA y no consideramos necesario adaptarse a la zona horaria del cliente.
+* Un menu no puede tener un ingrediente repetido, si puede tener mas de 1 en cantidad pero no se puede poner como dos ingredientes. Si eso pasa, aparece un mensaje de error y se crea con solo un ingrediente de esos dos iguales.
 
 ### Roles en Token JWT
 
