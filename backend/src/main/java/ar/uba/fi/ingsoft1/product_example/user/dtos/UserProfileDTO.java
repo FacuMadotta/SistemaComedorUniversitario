@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.user.dtos;
 
 import ar.uba.fi.ingsoft1.product_example.user.validator.ValidProfileImage;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Email;
 
 public record UserProfileDTO(
     @Email(message = "El nombre de usuario debe ser un email válido") 
