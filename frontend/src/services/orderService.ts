@@ -6,6 +6,7 @@ import { Order, OrderStatus } from "../models/Order";
 export interface CreateOrderRequest {
   clientId: number;
   menuQuantities: Record<number, number>;
+  paymentMethod: "CASH" | "CARD";
 }
 
 export interface UpdateOrderStatusRequest {

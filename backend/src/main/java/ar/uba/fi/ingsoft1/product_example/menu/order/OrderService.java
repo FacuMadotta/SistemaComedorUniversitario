@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.menu.ingredients.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.menu.ingredients.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.menu.menu.Menu;
 import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
+import ar.uba.fi.ingsoft1.product_example.menu.order.enums.PaymentMethod;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +42,7 @@ public class OrderService {
 
     private static final int PLUS_TIME_PER_MENU = 5; 
 
-    public Order createOrder(Long clientId, Map<Long, Integer> menuQuantities) {
+    public Order createOrder(Long clientId, Map<Long, Integer> menuQuantities, PaymentMethod paymentMethod) {
 
         long totalPrice = 0;
         int totalMenus = 0;
@@ -78,6 +79,7 @@ public class OrderService {
             .status(OrderStatus.ORDEN_TOMADA)
             .timeOrdered(createdAt)
             .estimatedReadyTime(estimatedReadyTime)
+            .paymentMethod(paymentMethod)
             .build();
 
         return orderRepository.save(order);

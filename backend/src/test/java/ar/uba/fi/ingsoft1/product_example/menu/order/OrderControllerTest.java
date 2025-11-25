@@ -1,6 +1,11 @@
 package ar.uba.fi.ingsoft1.product_example.menu.order;
 
+import ar.uba.fi.ingsoft1.product_example.menu.order.enums.PaymentMethod;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ar.uba.fi.ingsoft1.product_example.menu.order.enums.PaymentMethod;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,7 +79,7 @@ class OrderControllerTest {
                 .menuQuantities(Map.of(1L, 2))
                 .build();
 
-        when(orderService.createOrder(eq(10L), any())).thenReturn(saved);
+        when(orderService.createOrder(eq(10L), any(), PaymentMethod.CARD)).thenReturn(saved);
 
         mockMvc.perform(post("/order")
                         .contentType(MediaType.APPLICATION_JSON)

@@ -63,7 +63,11 @@ export default function AllOrders() {
           <ul>
             {ordersList.map(order => (
               <li key={order.id} style={{ marginBottom: "1rem" }}>
-                <strong>Pedido #{order.id}</strong> - Total: ${order.price} - Estado: {" "}
+                <strong>Pedido #{order.id}</strong>  
+                - Total: ${order.price}  
+                - Pago: {order.paymentMethod === "CASH" ? "Efectivo 💵" : "Tarjeta 💳"}  
+                - Estado:{" "}
+
                 {order.status === "ENTREGADO" ? (
                   <span style={{ color: "gray" }}>{getOrderStatusLabel(order.status)}</span>
                 ) : (

@@ -9,6 +9,7 @@ export interface Order {
   estimatedReadyTime?: string;
   timeOrdered?: string;
   timeDelivered?: string;
+  paymentMethod: "CASH" | "CARD";
 }
 
 export function getOrderStatusLabel(status: OrderStatus | string | undefined): string {

@@ -125,7 +125,9 @@ export default function CartScreen() {
     });
 
     createOrder.mutate(
-      { clientId, menuQuantities },
+      { clientId,
+        menuQuantities,
+        paymentMethod: "CASH"},
       {
         onSuccess: () => {
           alert("Pedido realizado (pago en efectivo) 💵");
@@ -175,7 +177,9 @@ export default function CartScreen() {
     });
 
     createOrder.mutate(
-      { clientId, menuQuantities },
+      { clientId,
+      menuQuantities,
+      paymentMethod: "CARD" },
       {
         onSuccess: () => {
           alert("Pedido realizado y pagado ✅");
