@@ -1,5 +1,8 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.evaluators;
 
+import java.time.LocalTime;
+import java.time.ZoneId;
+
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCondition;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotAmountException;
@@ -7,7 +10,7 @@ import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExcepti
 public class AfterHourEvaluator implements ConditionEvaluator {
     @Override
     public boolean evaluate(PromotionCondition condition, CartDTO cart, String userEmail) {
-        var now = java.time.LocalTime.now();
+        LocalTime now = LocalTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
         int currentHour = now.getHour();
         return currentHour >= condition.getAmount();
     }

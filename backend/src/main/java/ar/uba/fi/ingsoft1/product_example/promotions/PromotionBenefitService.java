@@ -45,6 +45,7 @@ public class PromotionBenefitService {
         existing.setBenefit_type(new_benefit.getBenefit_type());
         existing.setValue(new_benefit.getValue());
         existing.setTarget_product(new_benefit.getTarget_product());
+        existing.setTarget_category(new_benefit.getTarget_category());
         promotionBenefitRepository.save(existing);
     }
 
@@ -84,6 +85,7 @@ public class PromotionBenefitService {
                 .benefit_type(benefitType)
                 .value(benefitDTO.getValue())
                 .target_product(targetProduct)
+                .target_category(benefitDTO.getTarget_category())
                 .build();
     }
 

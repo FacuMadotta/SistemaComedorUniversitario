@@ -45,6 +45,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     benefit_type: string;
     value: string;
     target_product_id?: number | null;  
+    target_category?: string | null;
   }>({ benefit_type: "", value: "0", target_product_id: null });
   const [initializing, setInitializing] = useState(false);
 
@@ -88,6 +89,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
           benefit_type: (p as any).benefits.benefit_type,
           value: String((p as any).benefits.value ?? "0"),
           target_product_id: (p as any).benefits.target_product_id ?? null,
+          target_category: (p as any).benefits.target_category ?? null,
         });
       }
       setTimeout(() => setInitializing(false), 0);
@@ -108,6 +110,8 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
       return `Día específico: ${days[c.week_day ?? 0] ?? c.week_day}`;
     }
     if (type === 'CATEGORY_COUNT') return `Cantidad en categoría "${c.condition_value ?? ''}": ${c.amount ?? ''}`;
+    if (type === 'FIUBA_MAIL') return 'Solo mails @fi.uba.ar';
+    if (type === 'AFTER_HOURS') return `Desde la hora: ${c.amount ?? ''}`;
     return type;
   };
 
@@ -143,6 +147,20 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     }
   }, [type]);
 
+  // Clear incompatible target fields when benefit type changes
+  useEffect(() => {
+    if (benefit.benefit_type === "FREE_CATEGORY_ITEM") {
+      // ensure no product id is sent
+      setBenefit((b) => ({ ...b, target_product_id: null }));
+    } else if (benefit.benefit_type === "BUY_X_GET_Y_FREE") {
+      // ensure no target category is sent
+      setBenefit((b) => ({ ...b, target_category: null }));
+    } else {
+      // for other benefit types, clear both optional fields
+      setBenefit((b) => ({ ...b, target_product_id: b.target_product_id ?? null, target_category: b.target_category ?? null }));
+    }
+  }, [benefit.benefit_type]);
+
   const validate = (): string | null => {
     if (!name) return "Nombre requerido";
     if (name.trim().length > 50) return "El nombre no puede superar los 50 caracteres";
@@ -171,16 +189,34 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
       if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese un porcentaje mayor a 0";
       if (Number(benefit.value) > 100) return "El porcentaje no puede ser mayor a 100";
     }
-    if (type === "2x1" || benefit.benefit_type === "BUY_X_GET_Y_FREE") {
+    // Require target product only when the benefit is a buy X get Y free on a specific product
+    if (benefit.benefit_type === "BUY_X_GET_Y_FREE") {
       if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción 2x1";
       if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese la cantidad de unidades gratis mayor a 0";
     }
     if (conditions) {
-      if (conditions.some(c => (c.condition_type === "MINIMUM_QUANTITY" || c.condition_type === "CATEGORY_COUNT" || c.condition_type === "MINIMUM_AMOUNT") && (c.amount === null || c.amount === undefined))) return "Ingrese una cantidad en las condiciones que lo requieran";
-      if (conditions.some(c => c.amount !== null && c.amount !== undefined && c.amount <= 0)) return "Ingrese una cantidad mayor a 0 en las condiciones que lo requieran";
-      if (conditions.some(c => c.condition_type === "MINIMUM_QUANTITY" && !c.condition_value)) return "Seleccione un producto en las condiciones de cantidad mínima de producto";
-      if (conditions.some(c => c.condition_type === "CATEGORY_COUNT" && !c.condition_value)) return "Ingrese una categoría en las condiciones de cantidad por categoría";
-      if (conditions.some(c => c.condition_type === "SPECIFIC_DAY" && (c.week_day === null || c.week_day === undefined))) return "Seleccione un día específico en las condiciones que lo requieran";
+      // Normalize and validate numeric `amount` values safely (treat "" as null)
+      for (let i = 0; i < conditions.length; i++) {
+        const c = conditions[i];
+        const needsAmount = c.condition_type === "MINIMUM_QUANTITY" || c.condition_type === "CATEGORY_COUNT" || c.condition_type === "MINIMUM_AMOUNT";
+        const raw = c.amount;
+        const hasRaw = raw !== null && raw !== undefined && String(raw) !== "";
+        const numeric = hasRaw ? Number(raw) : null;
+
+        if (needsAmount && (numeric === null || isNaN(numeric))) return `Condición ${i + 1} (${c.condition_type}): ingrese una cantidad válida`;
+        // Allow 0 for AFTER_HOURS (hour can be 0). For other amount-requiring conditions, must be > 0.
+        if (numeric !== null && !isNaN(numeric) && needsAmount && numeric <= 0) return `Condición ${i + 1} (${c.condition_type}): ingrese una cantidad mayor a 0 (valor actual: ${numeric})`;
+        if (c.condition_type === "SPECIFIC_DAY" && (c.week_day === null || c.week_day === undefined)) return `Condición ${i + 1} (SPECIFIC_DAY): seleccione un día específico`;
+        if (c.condition_type === "AFTER_HOURS") {
+          if (numeric === null || isNaN(numeric) || numeric < 0 || numeric > 24) return `Condición ${i + 1} (AFTER_HOURS): ingrese una hora válida (0-24)`;
+        }
+        if (c.condition_type === "MINIMUM_QUANTITY" && !c.condition_value) return `Condición ${i + 1} (MINIMUM_QUANTITY): seleccione un producto objetivo`;
+        if (c.condition_type === "CATEGORY_COUNT" && !c.condition_value) return `Condición ${i + 1} (CATEGORY_COUNT): ingrese una categoría objetivo`;
+      }
+    }
+    if (benefit.benefit_type === "FREE_CATEGORY_ITEM") {
+      if (!benefit.target_category) return "Ingrese la categoría objetivo para el beneficio de producto gratis por categoría";
+      if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese una cantidad de unidades gratis mayor a 0";
     }
     return null;
   };
@@ -189,6 +225,21 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     e?.preventDefault();
     const v = validate();
     if (v) return alert(v);
+
+    const buildBenefitsPayload = () => {
+      if (!benefit || !benefit.benefit_type) return undefined;
+      const base: any = {
+        benefit_type: benefit.benefit_type,
+        value: benefit.value ? Number(benefit.value) : 0,
+      };
+      if (benefit.benefit_type === "BUY_X_GET_Y_FREE") {
+        base.target_product_id = benefit.target_product_id ?? null;
+      }
+      if (benefit.benefit_type === "FREE_CATEGORY_ITEM") {
+        base.target_category = benefit.target_category ?? null;
+      }
+      return base;
+    };
 
     const createPayload: PromotionCreateRequest = {
       name,
@@ -200,15 +251,11 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
         ? conditions.map((c) => ({
             condition_type: c.condition_type,
             condition_value: c.condition_value ?? null,
-            amount: c.amount ?? null,
+            amount: c.amount !== undefined && c.amount !== null && String(c.amount) !== "" ? Number(c.amount) : null,
             week_day: c.week_day ?? null,
           }))
         : undefined,
-      benefits: benefit && benefit.benefit_type ? {
-        benefit_type: benefit.benefit_type,
-        value: benefit.value ? Number(benefit.value) : 0,
-        target_product_id: benefit.target_product_id ?? null,
-      } : undefined,
+      benefits: buildBenefitsPayload(),
     };
 
     const updatePayload: PromotionUpdateRequest = {
@@ -225,11 +272,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
             week_day: c.week_day ?? null,
           }))
         : undefined,
-      benefits: benefit && benefit.benefit_type ? {
-        benefit_type: benefit.benefit_type,
-        value: benefit.value ? Number(benefit.value) : 0,
-        target_product_id: benefit.target_product_id ?? null,
-      } : undefined,
+      benefits: buildBenefitsPayload(),
     };
 
     try {
@@ -299,6 +342,8 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
               <option value="MINIMUM_AMOUNT">Monto mínimo</option>
               <option value="SPECIFIC_DAY">Día específico</option>
               <option value="CATEGORY_COUNT">Cantidad por categoría</option>
+              <option value="FIUBA_MAIL">Mail FIUBA</option>
+              <option value="AFTER_HOURS">Después de la hora</option>
             </select>
 
             {tempCondition.condition_type === "MINIMUM_QUANTITY" && (
@@ -344,6 +389,15 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                 <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" placeholder="Cantidad mínima" value={tempCondition.amount ?? ""} onChange={(e) => {
                   const v = e.target.value ? Number(e.target.value) : null;
                   setTempCondition({ ...tempCondition, amount: v !== null ? Math.max(0, v) : null });
+                }} />
+              </>
+            )}
+
+            {tempCondition.condition_type === "AFTER_HOURS" && (
+              <>
+                <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} type="number" min="0" max="24" placeholder="Hora (0-24)" value={tempCondition.amount ?? ""} onChange={(e) => {
+                  const v = e.target.value ? Number(e.target.value) : null;
+                  setTempCondition({ ...tempCondition, amount: v !== null ? Math.max(0, Math.min(24, v)) : null });
                 }} />
               </>
             )}
@@ -441,6 +495,8 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
               )}
               {type === "porcentaje_producto" && <option value="PRODUCT_DISCOUNT">Porcentaje (por producto)</option>}
               {type === "2x1" && <option value="BUY_X_GET_Y_FREE">Producto gratis</option>}
+              {/* Additional benefit: free item from a category */}
+              <option value="FREE_CATEGORY_ITEM">Producto gratis por categoría</option>
             </select>
 
             {(benefit.benefit_type === "PERCENTAGE_DISCOUNT" || benefit.benefit_type === "PRODUCT_DISCOUNT") && (
@@ -486,6 +542,17 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
                     </option>
                   ))}
                 </select>
+                <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" placeholder="Unidades gratis" value={benefit.value} onChange={(e) => {
+                  const raw = e.target.value;
+                  const num = Number(raw);
+                  setBenefit((b) => ({ ...b, value: raw !== "" && !isNaN(num) && num < 0 ? "0" : raw }));
+                }} />
+              </>
+            )}
+
+            {benefit.benefit_type === "FREE_CATEGORY_ITEM" && (
+              <>
+                <input className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} placeholder="Categoría objetivo" value={benefit.target_category ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, target_category: e.target.value ?? null }))} />
                 <input className="form-input" style={{ minWidth: 160, flex: '0 0 160px' }} type="number" min="0" placeholder="Unidades gratis" value={benefit.value} onChange={(e) => {
                   const raw = e.target.value;
                   const num = Number(raw);

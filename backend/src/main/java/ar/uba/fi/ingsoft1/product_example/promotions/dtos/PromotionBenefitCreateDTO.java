@@ -30,6 +30,7 @@ public class PromotionBenefitCreateDTO {
                 .benefit_type(benefit.getBenefit_type().name())
                 .value(benefit.getValue())
                 .target_product_id(benefit.getTarget_product() != null ? benefit.getTarget_product().getId() : null)
+                .target_category(benefit.getTarget_category())
                 .build();
     }
 }

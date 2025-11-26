@@ -9,6 +9,7 @@ public class FiubaMailConditionEvaluator implements ConditionEvaluator {
 
     @Override
     public boolean evaluate(PromotionCondition condition, CartDTO cart, String userEmail) {
+        System.out.println("Evaluating FiubaMailConditionEvaluator with userEmail: " + userEmail);
         if (userEmail == null) return false;
         return userEmail.endsWith(FIUBA_EMAIL_DOMAIN);
     }

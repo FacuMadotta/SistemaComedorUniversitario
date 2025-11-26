@@ -2,6 +2,8 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import java.util.List;
 
+import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import org.springframework.security.core.Authentication;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.ApplyPromotionResponseDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionCreateDTO;
@@ -16,7 +18,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.bind.annotation.RestController;
-import java.security.Principal;
 
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -69,10 +70,15 @@ public class PromotionController {
 
     @PostMapping("/apply")
     @Operation(summary = "Apply valid promotions to a purchase")
-    public ResponseEntity<ApplyPromotionResponseDTO> applyPromotion(@RequestBody CartDTO cartDTO, Principal principal) {
+    public ResponseEntity<ApplyPromotionResponseDTO> applyPromotion(@RequestBody CartDTO cartDTO, Authentication authentication) {
         String email = null;
-        if (principal != null) {
-            email = principal.getName();
+
+        if (authentication != null) {
+            Object principal = authentication.getPrincipal();
+
+            if (principal instanceof JwtUserDetails userDetails) {
+                email = userDetails.username();
+            }
         }
         ApplyPromotionResponseDTO response = promotionService.applyPromotion(cartDTO, email);
         return ResponseEntity.ok(response);

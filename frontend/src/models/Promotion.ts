@@ -33,6 +33,7 @@ export const PromotionBenefitCreateSchema = z.object({
   benefit_type: z.string(),
   value: z.number(),
   target_product_id: z.number().nullable().optional(),
+  target_category: z.string().nullable().optional(),
 });
 
 export const PromotionCreateRequestSchema = z.object({
@@ -72,6 +73,7 @@ export const PromotionBenefitSchema = z.object({
   benefit_type: z.string(),
   value: z.number(),
   target_product_id: z.number().nullable(),
+  target_category: z.string().nullable(),
 });
 
 export const PromotionWithConditionSchema = z.object({
