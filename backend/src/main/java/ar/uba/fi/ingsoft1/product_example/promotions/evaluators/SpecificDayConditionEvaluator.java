@@ -3,7 +3,6 @@ package ar.uba.fi.ingsoft1.product_example.promotions.evaluators;
 import java.time.LocalDate;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
-import ar.uba.fi.ingsoft1.product_example.promotions.ConditionEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCondition;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.WeekDay;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotWeekdayException;

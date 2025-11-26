@@ -1,9 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.evaluators;
 
 import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
-import ar.uba.fi.ingsoft1.product_example.promotions.BenefitEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitType;
-import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.benefitExceptions.NotEvaluatorException;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

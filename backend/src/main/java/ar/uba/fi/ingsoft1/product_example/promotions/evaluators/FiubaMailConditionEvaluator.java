@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.product_example.promotions.evaluators;
 
-import ar.uba.fi.ingsoft1.product_example.promotions.ConditionEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCondition;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
 

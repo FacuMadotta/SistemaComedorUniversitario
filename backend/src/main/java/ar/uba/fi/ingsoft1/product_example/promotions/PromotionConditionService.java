@@ -4,6 +4,8 @@ import java.util.List;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionConditionCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.ConditionEvaluator;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.ConditionEvaluatorFactory;
 import org.springframework.stereotype.Service;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
