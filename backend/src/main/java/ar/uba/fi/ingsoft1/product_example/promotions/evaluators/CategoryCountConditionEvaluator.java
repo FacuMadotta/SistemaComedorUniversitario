@@ -19,7 +19,7 @@ public class CategoryCountConditionEvaluator implements ConditionEvaluator {
     }
 
     @Override
-    public boolean evaluate(PromotionCondition condition, CartDTO cart) {
+    public boolean evaluate(PromotionCondition condition, CartDTO cart, String userEmail) {
         if (condition.getCondition_value() == null) return false;
         String category = condition.getCondition_value();
         Integer totalInCategory = 0;

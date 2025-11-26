@@ -66,12 +66,12 @@ public class PromotionConditionService {
         return ids;
     }
 
-    public boolean evaluateConditionsForPromotion(Promotion promotion, CartDTO cart) {
+    public boolean evaluateConditionsForPromotion(Promotion promotion, CartDTO cart, String userEmail) {
         List<PromotionCondition> conditions = getConditionsForPromotion(promotion);
 
         for (PromotionCondition condition : conditions) {
             ConditionEvaluator evaluator = ConditionEvaluatorFactory.getEvaluator(condition.getCondition_type(), menuRepository);
-            if (!evaluator.evaluate(condition, cart)) {
+            if (!evaluator.evaluate(condition, cart, userEmail)) {
                 return false;
             }
         }

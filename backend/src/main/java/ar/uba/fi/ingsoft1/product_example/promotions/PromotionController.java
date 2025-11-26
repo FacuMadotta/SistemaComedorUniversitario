@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.bind.annotation.RestController;
+import java.security.Principal;
 
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -68,8 +69,12 @@ public class PromotionController {
 
     @PostMapping("/apply")
     @Operation(summary = "Apply valid promotions to a purchase")
-    public ResponseEntity<ApplyPromotionResponseDTO> applyPromotion(@RequestBody CartDTO cartDTO) {
-        ApplyPromotionResponseDTO response = promotionService.applyPromotion(cartDTO);
+    public ResponseEntity<ApplyPromotionResponseDTO> applyPromotion(@RequestBody CartDTO cartDTO, Principal principal) {
+        String email = null;
+        if (principal != null) {
+            email = principal.getName();
+        }
+        ApplyPromotionResponseDTO response = promotionService.applyPromotion(cartDTO, email);
         return ResponseEntity.ok(response);
     }
 

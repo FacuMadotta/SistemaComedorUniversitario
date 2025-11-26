@@ -14,8 +14,12 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Order createOrder(@RequestBody OrderRequest request) {
-        return orderService.createOrder(request.getClientId(), request.getMenuQuantities(), request.getPaymentMethod());
+    public Order createOrder(@RequestBody OrderRequest request, java.security.Principal principal) {
+        String email = null;
+        if (principal != null) {
+            email = principal.getName();
+        }
+        return orderService.createOrder(request.getClientId(), request.getMenuQuantities(), request.getPaymentMethod(), email);
     }
 
     @GetMapping("/{id}")

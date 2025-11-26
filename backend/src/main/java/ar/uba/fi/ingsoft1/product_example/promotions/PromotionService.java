@@ -111,14 +111,14 @@ public class PromotionService {
         return ( !today.isBefore( promotion.getStart_date() ) ) && ( !today.isAfter( promotion.getEnd_date() ) );
     }
 
-	public ApplyPromotionResponseDTO applyPromotion(CartDTO cartDTO) {
+	public ApplyPromotionResponseDTO applyPromotion(CartDTO cartDTO, String userEmail) {
 
 		List<Promotion> activePromotions = getActivePromotions();
 		Double maxDiscount = 0.0;
 		Promotion bestPromotion = null;
 
 		for (Promotion promo : activePromotions) {
-			boolean allConditionsMet = conditionService.evaluateConditionsForPromotion(promo, cartDTO);
+			boolean allConditionsMet = conditionService.evaluateConditionsForPromotion(promo, cartDTO, userEmail);
 			if (allConditionsMet) {
 				Double discount = benefitService.calculateDiscountForPromotion(promo, cartDTO);
 				if (discount > maxDiscount) {

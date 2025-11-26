@@ -11,7 +11,7 @@ import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExcepti
 public class SpecificDayConditionEvaluator implements ConditionEvaluator {
 
     @Override
-    public boolean evaluate(PromotionCondition condition, CartDTO cart) {
+    public boolean evaluate(PromotionCondition condition, CartDTO cart, String userEmail) {
         int todayValue = LocalDate.now().getDayOfWeek().getValue();
         WeekDay today = WeekDay.fromValue(todayValue);
         return condition.getOperator().evaluate(today, condition.getWeek_day());

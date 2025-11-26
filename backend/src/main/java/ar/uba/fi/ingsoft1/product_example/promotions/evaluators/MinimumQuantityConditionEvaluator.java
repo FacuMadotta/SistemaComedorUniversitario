@@ -14,7 +14,7 @@ public class MinimumQuantityConditionEvaluator implements ConditionEvaluator {
     }
 
     @Override
-    public boolean evaluate(PromotionCondition condition, CartDTO cart) {
+    public boolean evaluate(PromotionCondition condition, CartDTO cart, String userEmail) {
         if (condition.getCondition_value() == null) return false;
 
         Long productId;

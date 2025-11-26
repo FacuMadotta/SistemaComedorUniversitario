@@ -42,7 +42,7 @@ public class OrderService {
 
     private static final int PLUS_TIME_PER_MENU = 5; 
 
-    public Order createOrder(Long clientId, Map<Long, Integer> menuQuantities, PaymentMethod paymentMethod) {
+    public Order createOrder(Long clientId, Map<Long, Integer> menuQuantities, PaymentMethod paymentMethod, String userEmail) {
 
         long totalPrice = 0;
         int totalMenus = 0;
@@ -68,8 +68,8 @@ public class OrderService {
         ZonedDateTime createdAt = ZonedDateTime.now(ZoneId.of("America/Argentina/Buenos_Aires"));
         ZonedDateTime estimatedReadyTime = createdAt.plusMinutes(tiempoTotalEstimado);
 
-
-        Long finalPrice = calculateFinalPrice(menuQuantities);
+    
+        Long finalPrice = calculateFinalPrice(menuQuantities, userEmail);
 
         Order order = Order.builder()
             .clientId(clientId)
@@ -177,7 +177,7 @@ public class OrderService {
         orderRepository.deleteById(id);
     }
 
-    private Long calculateFinalPrice(Map<Long, Integer> menuQuantities) {
+    private Long calculateFinalPrice(Map<Long, Integer> menuQuantities, String userEmail) {
         long totalPrice = 0;
         java.util.List<MenuCartDTO> products = new java.util.ArrayList<>();
             for (Map.Entry<Long, Integer> entry : menuQuantities.entrySet()) {
@@ -196,7 +196,7 @@ public class OrderService {
             .products(products)
             .build();
 
-        ApplyPromotionResponseDTO applyResponse = promotionService.applyPromotion(cart);
+        ApplyPromotionResponseDTO applyResponse = promotionService.applyPromotion(cart, userEmail);
         Double discount = applyResponse != null && applyResponse.getDiscountAmount() != null ? applyResponse.getDiscountAmount() : 0.0;
 
         double finalPriceDouble = (double) totalPrice - discount;

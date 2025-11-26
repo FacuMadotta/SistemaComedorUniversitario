@@ -41,7 +41,7 @@ class PromotionConditionServiceTest {
 
         CartDTO cart = CartDTO.builder().totalAmount(0.0).products(List.of()).build();
 
-        assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart));
+        assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart, null));
     }
 
     @Test
@@ -62,11 +62,11 @@ class PromotionConditionServiceTest {
         MenuCartDTO line2 = MenuCartDTO.builder().productId(2L).quantity(2).unitPrice(5.0).build();
         CartDTO cart = CartDTO.builder().totalAmount(30.0).products(List.of(line1, line2)).build();
 
-        assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart));
+        assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart, null));
 
         MenuCartDTO l3 = MenuCartDTO.builder().productId(1L).quantity(2).unitPrice(10.0).build();
         CartDTO cart2 = CartDTO.builder().totalAmount(20.0).products(List.of(l3)).build();
-        assertFalse(conditionService.evaluateConditionsForPromotion(promo, cart2));
+        assertFalse(conditionService.evaluateConditionsForPromotion(promo, cart2, null));
     }
 
     @Test
@@ -82,10 +82,10 @@ class PromotionConditionServiceTest {
         when(conditionRepository.findByPromotionId(3L)).thenReturn(List.of(cond));
 
         CartDTO cart = CartDTO.builder().totalAmount(60.0).products(List.of()).build();
-        assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart));
+        assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart, null));
 
         CartDTO cart2 = CartDTO.builder().totalAmount(40.0).products(List.of()).build();
-        assertFalse(conditionService.evaluateConditionsForPromotion(promo, cart2));
+        assertFalse(conditionService.evaluateConditionsForPromotion(promo, cart2, null));
     }
 
     @Test
@@ -102,7 +102,7 @@ class PromotionConditionServiceTest {
         when(conditionRepository.findByPromotionId(4L)).thenReturn(List.of(cond));
 
         CartDTO cart = CartDTO.builder().totalAmount(0.0).products(List.of()).build();
-        assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart));
+        assertTrue(conditionService.evaluateConditionsForPromotion(promo, cart, null));
     }
 
         @Test
@@ -123,7 +123,7 @@ class PromotionConditionServiceTest {
         when(menuRepository.findById(1L)).thenReturn(Optional.of(Menu.builder().id(1L).category("Ensaladas").build()));
         when(menuRepository.findById(2L)).thenReturn(Optional.of(Menu.builder().id(2L).category("Ensaladas").build()));
 
-        assertTrue(evaluator.evaluate(condition, cart));
+        assertTrue(evaluator.evaluate(condition, cart, null));
     }
 
     @Test
@@ -142,7 +142,7 @@ class PromotionConditionServiceTest {
 
         when(menuRepository.findById(3L)).thenReturn(Optional.of(Menu.builder().id(3L).category("Ensaladas").build()));
 
-        assertFalse(evaluator.evaluate(condition, cart));
+        assertFalse(evaluator.evaluate(condition, cart, null));
     }
 
     @Test

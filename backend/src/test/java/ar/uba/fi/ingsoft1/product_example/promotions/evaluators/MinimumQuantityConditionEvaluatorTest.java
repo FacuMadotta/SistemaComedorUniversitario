@@ -38,7 +38,7 @@ class MinimumQuantityConditionEvaluatorTest {
                 .products(List.of())
                 .build();
 
-        assertDoesNotThrow(() -> evaluator.evaluate(condition, cart));
+        assertDoesNotThrow(() -> evaluator.evaluate(condition, cart, null));
     }
 
     @Test
