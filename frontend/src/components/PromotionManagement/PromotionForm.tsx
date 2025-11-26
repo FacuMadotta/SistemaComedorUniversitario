@@ -232,7 +232,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
         benefit_type: benefit.benefit_type,
         value: benefit.value ? Number(benefit.value) : 0,
       };
-      if (benefit.benefit_type === "BUY_X_GET_Y_FREE") {
+      if (benefit.benefit_type === "BUY_X_GET_Y_FREE" || benefit.benefit_type === "PRODUCT_DISCOUNT") {
         base.target_product_id = benefit.target_product_id ?? null;
       }
       if (benefit.benefit_type === "FREE_CATEGORY_ITEM") {
