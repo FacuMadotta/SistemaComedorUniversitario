@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.BenefitEvaluator;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

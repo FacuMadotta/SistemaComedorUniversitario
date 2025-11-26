@@ -2,7 +2,6 @@ package ar.uba.fi.ingsoft1.product_example.promotions.evaluators;
 
 import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
-import ar.uba.fi.ingsoft1.product_example.promotions.ConditionEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCondition;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotAmountException;
 
@@ -14,7 +13,7 @@ public class MinimumQuantityConditionEvaluator implements ConditionEvaluator {
     }
 
     @Override
-    public boolean evaluate(PromotionCondition condition, CartDTO cart) {
+    public boolean evaluate(PromotionCondition condition, CartDTO cart, String userEmail) {
         if (condition.getCondition_value() == null) return false;
 
         Long productId;

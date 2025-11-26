@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.ConditionEvaluator;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -9,7 +10,7 @@ class ConditionEvaluatorTest {
 
     static class DummyConditionEvaluator implements ConditionEvaluator {
         @Override
-        public boolean evaluate(PromotionCondition condition, CartDTO cart) {
+        public boolean evaluate(PromotionCondition condition, CartDTO cart, String userEmail) {
             return condition != null && cart != null;
         }
 
@@ -26,10 +27,9 @@ class ConditionEvaluatorTest {
         PromotionCondition condition = new PromotionCondition();
         CartDTO cart = new CartDTO();
 
-        assertThat(evaluator.evaluate(condition, cart)).isTrue();
+        assertThat(evaluator.evaluate(condition, cart, null)).isTrue();
         assertThat(evaluator.verifyColumns(condition)).isTrue();
-
-        assertThat(evaluator.evaluate(null, cart)).isFalse();
+        assertThat(evaluator.evaluate(null, cart, null)).isFalse();
         assertThat(evaluator.verifyColumns(null)).isFalse();
     }
 }

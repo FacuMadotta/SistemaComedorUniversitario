@@ -84,7 +84,8 @@ class OrderControllerTest {
         when(orderService.createOrder(
                 eq(10L),
                 any(),
-                eq(PaymentMethod.CARD)   
+                eq(PaymentMethod.CARD),
+                isNull()   
         )).thenReturn(saved);
 
         mockMvc.perform(post("/order")

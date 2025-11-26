@@ -175,13 +175,13 @@ class PromotionServiceTest {
 
         CartDTO cart = CartDTO.builder().totalAmount(100.0).products(List.of()).build();
 
-        when(conditionService.evaluateConditionsForPromotion(eq(promoA), any())).thenReturn(true);
-        when(conditionService.evaluateConditionsForPromotion(eq(promoB), any())).thenReturn(true);
+        when(conditionService.evaluateConditionsForPromotion(eq(promoA), any(), any())).thenReturn(true);
+        when(conditionService.evaluateConditionsForPromotion(eq(promoB), any(), any())).thenReturn(true);
 
         when(benefitService.calculateDiscountForPromotion(eq(promoA), any())).thenReturn(5.0);
         when(benefitService.calculateDiscountForPromotion(eq(promoB), any())).thenReturn(12.0);
 
-        ApplyPromotionResponseDTO resp = promotionService.applyPromotion(cart);
+        ApplyPromotionResponseDTO resp = promotionService.applyPromotion(cart, null);
 
         assertNotNull(resp);
         assertEquals(12.0, resp.getDiscountAmount());
