@@ -91,6 +91,7 @@ public class PromotionConditionService {
             case MINIMUM_QUANTITY:
             case MINIMUM_AMOUNT:
             case CATEGORY_COUNT:
+            case AFTER_HOURS:
                 operator = Operator.GREATER_OR_EQUAL;
                 break;
             default:

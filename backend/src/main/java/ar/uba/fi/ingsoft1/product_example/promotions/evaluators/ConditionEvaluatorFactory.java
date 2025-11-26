@@ -12,7 +12,7 @@ public class ConditionEvaluatorFactory {
             case SPECIFIC_DAY -> new SpecificDayConditionEvaluator();
             case CATEGORY_COUNT -> new CategoryCountConditionEvaluator(menuRepository);
             case FIUBA_MAIL -> new FiubaMailConditionEvaluator();
-            // case AFTER_HOURS -> new FirstOrderConditionEvaluator();
+            case AFTER_HOURS -> new AfterHourEvaluator();
             default -> throw new NotEvaluatorException("Tipo de condición inválido: " + type);
         };
     };
