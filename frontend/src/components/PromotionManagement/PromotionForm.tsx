@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useMenuList } from "@/services/menuService";
 import { usePromotionCreate, useEditPromotion, usePromotion } from "@/services/promotionService";
 import { PromotionCreateRequest, PromotionUpdateRequest } from "@/models/Promotion";
@@ -48,6 +48,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     target_category?: string | null;
   }>({ benefit_type: "", value: "0", target_product_id: null });
   const [initializing, setInitializing] = useState(false);
+  const productSelectRef = useRef<HTMLSelectElement | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -179,7 +180,8 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     if (sd > ed) return "La fecha de inicio no puede ser mayor que la fecha de fin";
     if ((description ?? "").trim().length > 100) return "La descripción no puede superar los 100 caracteres";
     if (type === "porcentaje_producto") {
-      if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción por porcentaje";
+      const domSelected = productSelectRef.current?.value ? Number(productSelectRef.current.value) : null;
+      if (!benefit.target_product_id && !domSelected) return "Seleccione un producto objetivo para la promoción por porcentaje";
       if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese un porcentaje mayor a 0";
       if (Number(benefit.value) > 100) return "El porcentaje no puede ser mayor a 100";
     }
@@ -191,7 +193,8 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
     }
     // Require target product only when the benefit is a buy X get Y free on a specific product
     if (benefit.benefit_type === "BUY_X_GET_Y_FREE") {
-      if (!benefit.target_product_id) return "Seleccione un producto objetivo para la promoción 2x1";
+      const domSelected = productSelectRef.current?.value ? Number(productSelectRef.current.value) : null;
+      if (!benefit.target_product_id && !domSelected) return "Seleccione un producto objetivo para la promoción 2x1";
       if (!benefit.value || Number(benefit.value) <= 0) return "Ingrese la cantidad de unidades gratis mayor a 0";
     }
     if (conditions) {
@@ -228,15 +231,21 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
 
     const buildBenefitsPayload = () => {
       if (!benefit || !benefit.benefit_type) return undefined;
+      const domSelected = productSelectRef.current?.value ? Number(productSelectRef.current.value) : null;
+      const effectiveTarget = benefit.target_product_id ?? domSelected ?? null;
+
       const base: any = {
         benefit_type: benefit.benefit_type,
         value: benefit.value ? Number(benefit.value) : 0,
       };
-      if (benefit.benefit_type === "BUY_X_GET_Y_FREE" || benefit.benefit_type === "PRODUCT_DISCOUNT") {
-        base.target_product_id = benefit.target_product_id ?? null;
+      if (benefit.benefit_type === "BUY_X_GET_Y_FREE") {
+        base.target_product_id = effectiveTarget;
       }
       if (benefit.benefit_type === "FREE_CATEGORY_ITEM") {
         base.target_category = benefit.target_category ?? null;
+      }
+      if (benefit.benefit_type === "PRODUCT_DISCOUNT") {
+        base.target_product_id = effectiveTarget;
       }
       return base;
     };
@@ -275,6 +284,7 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
       benefits: buildBenefitsPayload(),
     };
 
+    console.log("Submitting promotion payload benefits:", buildBenefitsPayload());
     try {
       if (editingId) {
         await update.mutateAsync({ id: editingId, payload: updatePayload });
@@ -495,14 +505,17 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
               )}
               {type === "porcentaje_producto" && <option value="PRODUCT_DISCOUNT">Porcentaje (por producto)</option>}
               {type === "2x1" && <option value="BUY_X_GET_Y_FREE">Producto gratis</option>}
-              {/* Additional benefit: free item from a category */}
-              <option value="FREE_CATEGORY_ITEM">Producto gratis por categoría</option>
+              {/* Additional benefit: free item from a category (only for 2x1 promotions) */}
+              {type === "2x1" && <option value="FREE_CATEGORY_ITEM">Producto gratis por categoría</option>}
             </select>
 
             {(benefit.benefit_type === "PERCENTAGE_DISCOUNT" || benefit.benefit_type === "PRODUCT_DISCOUNT") && (
               <>
                 {benefit.benefit_type === "PRODUCT_DISCOUNT" && (
-                  <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={benefit.target_product_id ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, target_product_id: e.target.value ? Number(e.target.value) : null }))}>
+                  <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={benefit.target_product_id ?? ""} onChange={(e) => {
+                    const val = e.target.value ? Number(e.target.value) : null;
+                    setBenefit((b) => ({ ...b, target_product_id: val }));
+                  }}>
                     <option value="">-- ninguno --</option>
                     {menus?.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -534,7 +547,10 @@ export const PromotionForm: React.FC<Props> = ({ id, onSaved }) => {
 
             {benefit.benefit_type === "BUY_X_GET_Y_FREE" && (
               <>
-                <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={benefit.target_product_id ?? ""} onChange={(e) => setBenefit((b) => ({ ...b, target_product_id: e.target.value ? Number(e.target.value) : null }))}>
+                <select className="form-input" style={{ minWidth: 220, flex: '0 0 220px' }} value={benefit.target_product_id ?? ""} onChange={(e) => {
+                  const val = e.target.value ? Number(e.target.value) : null;
+                  setBenefit((b) => ({ ...b, target_product_id: val }));
+                }}>
                   <option value="">-- ninguno --</option>
                   {menus?.map((m) => (
                     <option key={m.id} value={m.id}>
