@@ -11,6 +11,8 @@ public class ConditionEvaluatorFactory {
             case MINIMUM_AMOUNT -> new MinimumAmountConditionEvaluator();
             case SPECIFIC_DAY -> new SpecificDayConditionEvaluator();
             case CATEGORY_COUNT -> new CategoryCountConditionEvaluator(menuRepository);
+            case FIUBA_MAIL -> new FiubaMailConditionEvaluator();
+            // case AFTER_HOURS -> new FirstOrderConditionEvaluator();
             default -> throw new NotEvaluatorException("Tipo de condición inválido: " + type);
         };
     };

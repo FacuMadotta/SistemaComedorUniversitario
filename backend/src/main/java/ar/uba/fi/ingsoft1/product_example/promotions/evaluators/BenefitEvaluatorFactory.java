@@ -11,6 +11,7 @@ public class BenefitEvaluatorFactory {
             case FIXED_AMOUNT_DISCOUNT -> new FixedAmountDiscountEvaluator();
             case BUY_X_GET_Y_FREE -> new BuyXGetYFreeEvaluator(menuRepository);
             case PRODUCT_DISCOUNT -> new ProductDiscountEvaluator(menuRepository);
+            case FREE_CATEGORY_ITEM -> new FreeCategoryItemEvaluator(menuRepository);
             default -> throw new NotEvaluatorException(String.valueOf(type));
         };
     }

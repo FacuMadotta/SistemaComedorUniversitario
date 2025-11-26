@@ -53,4 +53,7 @@ public class PromotionBenefit {
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "target_product_id")
     private Menu target_product;
+
+    @Column(name = "target_category")
+    private String target_category;
 }

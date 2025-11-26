@@ -21,6 +21,8 @@ public class PromotionBenefitCreateDTO {
     private Double value;
 
     private Long target_product_id;
+
+    private String target_category;
     
     public static PromotionBenefitCreateDTO fromEntity(PromotionBenefit benefit) {
         return PromotionBenefitCreateDTO.builder()
