@@ -42,4 +42,10 @@ class BenefitExceptionsTest {
         var ex = new NotTargetProductException("producto objetivo inválido");
         assertTrue(ex.getMessage().contains("Producto objetivo inválido en el beneficio:"));
     }
+
+    @Test
+    void notTargetCategoryMessageContainsPrefix() {
+        var ex = new NotTargetCategoryException("categoría inválida");
+        assertTrue(ex.getMessage().contains("Categoría objetivo inválida en el beneficio :"));
+    }
 }

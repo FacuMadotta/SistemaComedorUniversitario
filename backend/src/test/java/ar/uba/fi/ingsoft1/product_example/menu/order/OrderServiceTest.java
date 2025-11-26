@@ -58,7 +58,7 @@ public class OrderServiceTest {
         .discountAmount(50.0)
         .build();
         resp.setDiscountAmount(50.0);
-        when(promoService.applyPromotion(any())).thenReturn(resp);
+        when(promoService.applyPromotion(any(), any())).thenReturn(resp);
 
         when(orderRepo.save(any())).thenAnswer(inv -> {
             Order o = inv.getArgument(0);
@@ -66,7 +66,7 @@ public class OrderServiceTest {
             return o;
         });
 
-        Order order = service.createOrder(3L, quantities, PaymentMethod.CARD);
+        Order order = service.createOrder(3L, quantities, PaymentMethod.CARD, null);
 
         assertEquals(150L, order.getPrice());
 

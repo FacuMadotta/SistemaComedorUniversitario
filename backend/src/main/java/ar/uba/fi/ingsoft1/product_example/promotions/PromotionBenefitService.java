@@ -5,6 +5,7 @@ import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionBenefitCreateDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.BenefitType;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.BenefitEvaluator;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.BenefitEvaluatorFactory;
 
 import org.springframework.stereotype.Service;
@@ -44,6 +45,7 @@ public class PromotionBenefitService {
         existing.setBenefit_type(new_benefit.getBenefit_type());
         existing.setValue(new_benefit.getValue());
         existing.setTarget_product(new_benefit.getTarget_product());
+        existing.setTarget_category(new_benefit.getTarget_category());
         promotionBenefitRepository.save(existing);
     }
 
@@ -83,6 +85,7 @@ public class PromotionBenefitService {
                 .benefit_type(benefitType)
                 .value(benefitDTO.getValue())
                 .target_product(targetProduct)
+                .target_category(benefitDTO.getTarget_category())
                 .build();
     }
 

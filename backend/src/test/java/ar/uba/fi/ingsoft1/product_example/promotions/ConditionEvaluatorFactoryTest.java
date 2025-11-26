@@ -2,11 +2,7 @@ package ar.uba.fi.ingsoft1.product_example.promotions;
 
 import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
-import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.CategoryCountConditionEvaluator;
-import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.MinimumAmountConditionEvaluator;
-import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.MinimumQuantityConditionEvaluator;
-import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.SpecificDayConditionEvaluator;
-import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotEvaluatorException;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.*;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

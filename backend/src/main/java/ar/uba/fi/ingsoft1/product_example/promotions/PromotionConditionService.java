@@ -4,6 +4,8 @@ import java.util.List;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.PromotionConditionCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.ConditionEvaluator;
+import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.ConditionEvaluatorFactory;
 import org.springframework.stereotype.Service;
 
 import ar.uba.fi.ingsoft1.product_example.promotions.enums.ConditionTypes;
@@ -66,12 +68,12 @@ public class PromotionConditionService {
         return ids;
     }
 
-    public boolean evaluateConditionsForPromotion(Promotion promotion, CartDTO cart) {
+    public boolean evaluateConditionsForPromotion(Promotion promotion, CartDTO cart, String userEmail) {
         List<PromotionCondition> conditions = getConditionsForPromotion(promotion);
 
         for (PromotionCondition condition : conditions) {
             ConditionEvaluator evaluator = ConditionEvaluatorFactory.getEvaluator(condition.getCondition_type(), menuRepository);
-            if (!evaluator.evaluate(condition, cart)) {
+            if (!evaluator.evaluate(condition, cart, userEmail)) {
                 return false;
             }
         }
@@ -89,6 +91,7 @@ public class PromotionConditionService {
             case MINIMUM_QUANTITY:
             case MINIMUM_AMOUNT:
             case CATEGORY_COUNT:
+            case AFTER_HOURS:
                 operator = Operator.GREATER_OR_EQUAL;
                 break;
             default:

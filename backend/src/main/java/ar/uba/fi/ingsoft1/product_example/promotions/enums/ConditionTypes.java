@@ -6,7 +6,9 @@ public enum ConditionTypes {
     MINIMUM_QUANTITY("MINIMUM_QUANTITY"), //Cantidad mínima en unidades de un producto
     MINIMUM_AMOUNT("MINIMUM_AMOUNT"), //Cantidad mínima en dinero
     SPECIFIC_DAY("SPECIFIC_DAY"),
-    CATEGORY_COUNT("CATEGORY_COUNT");
+    CATEGORY_COUNT("CATEGORY_COUNT"),
+    FIUBA_MAIL("FIUBA_MAIL"),
+    AFTER_HOURS("AFTER_HOURS");
 
     private final String value;
 
