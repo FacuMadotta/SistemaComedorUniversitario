@@ -26,7 +26,7 @@ export const SignupScreen = () => {
         adminPassword: "",
     },
     validators: {
-      onChange: SignupRequestSchema,
+      onSubmit: SignupRequestSchema,
     },
     onSubmit: async ({ value }) => mutate(value),
   });

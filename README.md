@@ -87,6 +87,25 @@ Estos documentos ayudaron a comprender mejor a los usuarios y sus necesidades.
 
 En esta misma carpeta también se detalla la **metodología de trabajo**, así como los registros de cada **Planning Poker** y **Sprint**, mostrando la evolución del proyecto.
 
+## Metodología de trabajo
+A lo largo del proyecto adoptamos una metodología de trabajo basada en **Scrum**, organizando el desarrollo en sprints y documentando cada instancia en la carpeta **`/docs`**, donde se registran los *Planning Poker*, *Daily Scrums*, *Sprint Reviews* y *Sprint Retrospectives*.
+
+### **Asignación de roles**
+
+Para cada sprint distribuimos los roles Scrum entre los integrantes del grupo de manera rotativa, con el objetivo de que todos pudieran experimentar diferentes responsabilidades.
+La asignación se realizó al azar, con la única restricción de **no repetir roles de alta responsabilidad** (Scrum Master, Product Owner, QA) hasta que cada integrante hubiera pasado por ellos al menos una vez.
+El rol de desarrollador, naturalmente, se repitió entre los miembros del equipo.
+
+### **Rol del QA**
+
+El rol de **Quality Assurance (QA)** tuvo una participación clave en cada sprint. Sus responsabilidades incluyeron:
+
+* Validar el correcto funcionamiento de cada nueva funcionalidad.
+* Verificar criterios de aceptación definidos en las historias de usuario.
+* Probar la integración entre frontend y backend.
+
+El trabajo del QA permitió asegurar que los incrementos entregados en cada sprint cumplieran con los estándares de calidad acordados.
+
 ---
 
 ## **Decisiones Tomadas**
@@ -95,6 +114,12 @@ En esta misma carpeta también se detalla la **metodología de trabajo**, así c
 * Un pedido que está siendo preparado no puede ser cancelado.
 * El rol del usuario se envía a través del token (proporcionado por la cátedra).
 * La zona horaria es fija (Argentina), ya que el sistema corresponde a un comedor de la UBA y no consideramos necesario adaptarse a la zona horaria del cliente.
+* Un menu no puede tener un ingrediente repetido, si puede tener mas de 1 en cantidad pero no se puede poner como dos ingredientes. Si eso pasa, aparece un mensaje de error y se crea con solo un ingrediente de esos dos iguales.
+
+### Roles en Token JWT
+
+Si bien no es recomendable o realista, los token JWT de sesiones contienen dentro suyo los roles respectivos de cada usuario. Esto puede generar que mediante algun programa de edición JWT, el rol autocontenido del token pueda ser modificado, permitiendole a un usuario acceder a más privilegios de los que debería poseer. Sin embargo, nos guiamos por la implementación previa del ejemplo y optamos por mantener esta decisión, para evitar comparar con la base de datos ante cada consulta realizada por un usuario del sistema. A pesar de esto, una mejor práctica hubiera sido implementar una caché, que se encargue de brindar el rol, sin necesidad de guardarlo en el token de sesion, evitando así problemas de seguridad en la página
+
 
 ---
 
@@ -103,3 +128,15 @@ En esta misma carpeta también se detalla la **metodología de trabajo**, así c
 El proyecto está diseñado para realizar el despliegue en un servidor en la nube.
 
 ![Server layout, showing how all the containers nest](docs/server.png)
+
+## **Implementacion** 
+
+### Uso de patrones
+
+* Factory: A la hora de implementar evaluadores en promociones, se utiliza factory para decidir que tipo de evaluator instanciar segun el enum de beneficios o condiciones.
+* Strategy: Las instancias de evaluator que se hacen en promociones, implementan una interfaz que permite validar las columnas necesarias para guardar las condiciones/beneficios en la base de datos, chequear el descuento que aplican o evaluar el cumplimiento de las condiciones necesarias
+* Interpreter: Utilizado para chequear un conjunto de varios tipos de condiciones elaboradas, a la hora de chequear si una imagen cuenta con el formato correcto
+  * La clase ProfileImageValidator utiliza el patron interpreter formando un arbol, que anida los validadores de formato jpeg, jpg o svg, con una condicion or, para asi validar que el formato de imagen sea correcto
+
+
+

@@ -118,6 +118,31 @@ export default function CartScreen() {
     }));
   };
 
+  const handleCashPayment = () => {
+    const menuQuantities: Record<number, number> = {};
+    cart.forEach(item => {
+      menuQuantities[item.id] = item.quantity;
+    });
+
+    createOrder.mutate(
+      { clientId,
+        menuQuantities,
+        paymentMethod: "CASH"},
+      {
+        onSuccess: () => {
+          alert("Pedido realizado (pago en efectivo) 💵");
+          setCart([]);
+          localStorage.removeItem("cart");
+          queryClient.invalidateQueries({ queryKey: ["orders", clientId] });
+          window.location.href = "/myorders";
+        },
+        onError: (error: Error) =>
+          alert(`Error al crear el pedido: ${error.message}`)
+      }
+    );
+  };
+
+
   const handleSubmitPayment = () => {
     const { cardNumber, cvv, expiry, dni, firstName, lastName, direction, titular } = paymentData;
 
@@ -152,7 +177,9 @@ export default function CartScreen() {
     });
 
     createOrder.mutate(
-      { clientId, menuQuantities },
+      { clientId,
+      menuQuantities,
+      paymentMethod: "CARD" },
       {
         onSuccess: () => {
           alert("Pedido realizado y pagado ✅");
@@ -212,6 +239,21 @@ export default function CartScreen() {
                 <button onClick={handleSubmitPayment} style={{ backgroundColor: "#28a745", color: "white", padding: "0.5rem 1rem", border: "none", borderRadius: "4px", cursor: "pointer" }}>
                   Confirmar Pago
                 </button>
+                <button
+                  onClick={handleCashPayment}
+                  style={{
+                    backgroundColor: "#007bff",
+                    color: "white",
+                    padding: "0.75rem 1.5rem",
+                    border: "none",
+                    borderRadius: "4px",
+                    cursor: "pointer",
+                    marginTop: "1rem"
+                  }}
+                >
+                  Pagar en efectivo 💵
+                </button>
+
               </div>
             )}
 

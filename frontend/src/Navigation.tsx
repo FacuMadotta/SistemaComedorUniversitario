@@ -49,7 +49,6 @@ export const Navigation = () => {
             {isChef ? <NotFoundScreen /> : <MenuScreen />}
           </Route>
           <Route path="/stats">
-            <StatsAdmin />
             {isAdmin ? <StatsAdmin /> : <NotFoundScreen />}
           </Route>
           <Route path="/ingredients">

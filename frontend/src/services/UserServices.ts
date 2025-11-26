@@ -163,10 +163,16 @@ export async function auth(method: "PUT" | "POST", endpoint: string, data: objec
     body: JSON.stringify(data),
   });
   if (response.status === 401) {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
-    window.location.href = "/login";
-    throw new Error("Sesión expirada, por favor volvé a iniciar sesión.");
+    if (method === "POST" && endpoint === "/sessions") {
+      const errorData = await response.json().catch(() => ({ message: "Usuario o contraseña incorrectos" }));
+      throw new Error(errorData.message || "Usuario o contraseña incorrectos");
+    } else {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      window.location.href = "/login";
+      throw new Error("Sesión expirada, por favor volvé a iniciar sesión.");
+    }
   }
+  
   if (response.ok) {
     return AuthResponseSchema.parse(await response.json());
   } else {

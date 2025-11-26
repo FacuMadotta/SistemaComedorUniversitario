@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useAllOrders, useUpdateOrderStatus } from "@/services/orderService";
 import { useMenuList } from "@/services/menuService";
-import { OrderStatus } from "@/models/Order";
+import { OrderStatus, getOrderStatusLabel } from "@/models/Order";
 
 export default function AllOrders() {
   const queryClient = useQueryClient();
@@ -63,22 +63,26 @@ export default function AllOrders() {
           <ul>
             {ordersList.map(order => (
               <li key={order.id} style={{ marginBottom: "1rem" }}>
-                <strong>Pedido #{order.id}</strong> - Total: ${order.price} - Estado:{" "}
+                <strong>Pedido #{order.id}</strong>  
+                - Total: ${order.price}  
+                - Pago: {order.paymentMethod === "CASH" ? "Efectivo 💵" : "Tarjeta 💳"}  
+                - Estado:{" "}
+
                 {order.status === "ENTREGADO" ? (
-                  <span style={{ color: "gray" }}>{order.status}</span>
+                  <span style={{ color: "gray" }}>{getOrderStatusLabel(order.status)}</span>
                 ) : (
                   <select
                       value={order.status}
                       disabled={updatingId === order.id}
                       onChange={e => handleStatusChange(order.id, e.target.value as OrderStatus)}>
                 {order.status !== "PREPARANDO" && order.status !== "PARA_RETIRAR" && (
-                    <option value="ORDEN_TOMADA">ORDEN TOMADA</option>
+                    <option value="ORDEN_TOMADA">{getOrderStatusLabel("ORDEN_TOMADA")}</option>
                   )}
                   {order.status !== "PARA_RETIRAR" && (
-                    <option value="PREPARANDO">PREPARANDO</option>
+                    <option value="PREPARANDO">{getOrderStatusLabel("PREPARANDO")}</option>
                   )}
-                    <option value="PARA_RETIRAR">PARA RETIRAR</option>
-                    <option value="ENTREGADO">ENTREGADO</option>
+                    <option value="PARA_RETIRAR">{getOrderStatusLabel("PARA_RETIRAR")}</option>
+                    <option value="ENTREGADO">{getOrderStatusLabel("ENTREGADO")}</option>
                   </select>
                 )}
                 {updatingId === order.id && <span>Actualizando...</span>}

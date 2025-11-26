@@ -11,6 +11,8 @@ import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+import ar.uba.fi.ingsoft1.product_example.menu.order.enums.PaymentMethod;
+
 @Entity
 @Table(name = "orders")
 @Data
@@ -49,6 +51,11 @@ public class Order {
     private ZonedDateTime timeOrdered;
     
     private ZonedDateTime estimatedReadyTime;
+    
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PaymentMethod paymentMethod;
+
 
     @PrePersist
     public void prePersist() {

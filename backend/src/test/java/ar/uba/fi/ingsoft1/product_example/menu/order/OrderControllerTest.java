@@ -1,6 +1,11 @@
 package ar.uba.fi.ingsoft1.product_example.menu.order;
 
+import ar.uba.fi.ingsoft1.product_example.menu.order.enums.PaymentMethod;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ar.uba.fi.ingsoft1.product_example.menu.order.enums.PaymentMethod;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,20 +66,26 @@ class OrderControllerTest {
                 .andExpect(jsonPath("$.clientId").value(99));
     }
 
-    @Test
-    void createOrder_returnsSavedOrder() throws Exception {
+        @Test
+        void createOrder_returnsSavedOrder() throws Exception {
         OrderRequest req = new OrderRequest();
         req.setClientId(10L);
         req.setMenuQuantities(Map.of(1L, 2));
+        req.setPaymentMethod(PaymentMethod.CARD); 
 
         Order saved = Order.builder()
                 .id(88L)
                 .clientId(10L)
                 .price(3000L)
                 .menuQuantities(Map.of(1L, 2))
+                .paymentMethod(PaymentMethod.CARD)
                 .build();
 
-        when(orderService.createOrder(eq(10L), any())).thenReturn(saved);
+        when(orderService.createOrder(
+                eq(10L),
+                any(),
+                eq(PaymentMethod.CARD)   
+        )).thenReturn(saved);
 
         mockMvc.perform(post("/order")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -82,7 +93,8 @@ class OrderControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(88))
                 .andExpect(jsonPath("$.price").value(3000));
-    }
+        }
+
 
     @Test
     void updateStatus_returnsUpdatedOrder() throws Exception {

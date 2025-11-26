@@ -10,6 +10,7 @@ import ar.uba.fi.ingsoft1.product_example.menu.menu.MenuRepository;
 import ar.uba.fi.ingsoft1.product_example.menu.ingredients.Ingredient;
 import ar.uba.fi.ingsoft1.product_example.menu.ingredients.IngredientRepository;
 import ar.uba.fi.ingsoft1.product_example.menu.stock.Stock;
+import ar.uba.fi.ingsoft1.product_example.menu.order.enums.PaymentMethod;
 
 
 import org.junit.jupiter.api.BeforeEach;
@@ -65,7 +66,7 @@ public class OrderServiceTest {
             return o;
         });
 
-        Order order = service.createOrder(3L, quantities);
+        Order order = service.createOrder(3L, quantities, PaymentMethod.CARD);
 
         assertEquals(150L, order.getPrice());
 

@@ -15,7 +15,7 @@ public class OrderController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Order createOrder(@RequestBody OrderRequest request) {
-        return orderService.createOrder(request.getClientId(), request.getMenuQuantities());
+        return orderService.createOrder(request.getClientId(), request.getMenuQuantities(), request.getPaymentMethod());
     }
 
     @GetMapping("/{id}")
