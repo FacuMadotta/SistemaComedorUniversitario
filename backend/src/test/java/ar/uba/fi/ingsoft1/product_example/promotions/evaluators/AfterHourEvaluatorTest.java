@@ -4,12 +4,29 @@ import ar.uba.fi.ingsoft1.product_example.promotions.PromotionCondition;
 import ar.uba.fi.ingsoft1.product_example.promotions.dtos.CartDTO;
 import ar.uba.fi.ingsoft1.product_example.promotions.evaluators.conditionExceptions.NotAmountException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
 
 import java.time.LocalTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.TimeZone;
+
 class AfterHourEvaluatorTest {
+
+    private static TimeZone originalTimeZone;
+
+    @BeforeAll
+    static void setArgentinaTimeZone() {
+        originalTimeZone = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone("America/Argentina/Buenos_Aires"));
+    }
+
+    @AfterAll
+    static void restoreTimeZone() {
+        if (originalTimeZone != null) TimeZone.setDefault(originalTimeZone);
+    }
 
     @Test
     void evaluate_returnsTrue_whenCurrentHourEqualsAmount() {
