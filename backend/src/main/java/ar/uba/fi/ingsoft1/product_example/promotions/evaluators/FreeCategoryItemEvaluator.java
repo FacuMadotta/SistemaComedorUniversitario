@@ -22,10 +22,10 @@ public class FreeCategoryItemEvaluator implements BenefitEvaluator {
         Double totalDiscount = 0.0;
         Map<Integer, Integer> categoryProducts = new HashMap<>();
         if (b.getTarget_category() == null || b.getValue() == null || b.getTarget_category().isEmpty()) return 0.0;
-        String targetCategory = b.getTarget_category();
+        String targetCategory = b.getTarget_category().toLowerCase();
         for (MenuCartDTO prod : cart.getProducts()){
             Long id = prod.getProductId();
-            String category = menuRepository.findById(id).get().getCategory();
+            String category = menuRepository.findById(id).get().getCategory().toLowerCase();
             if (category.equals(targetCategory)){
                 categoryProducts.put(prod.getUnitPrice().intValue(), prod.getQuantity());
             }
